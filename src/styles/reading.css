@@ -1,0 +1,469 @@
+.reader {
+  width: 100%;
+  padding: 0 var(--edge);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.014em;
+}
+.measure {
+  width: min(100%, var(--measure));
+  margin-inline: auto;
+}
+.article-heading {
+  padding-block: clamp(3.2rem, 6.5vw, 5rem) 0.65rem;
+  display: flex;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+  justify-content: space-between;
+}
+.headline {
+  min-width: 0;
+}
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  color: var(--soft);
+  font-size: 0.885rem;
+  font-weight: 510;
+}
+.topics > span {
+  color: var(--accent);
+  font-weight: 600;
+}
+.topics a {
+  padding-block: 0.325rem;
+}
+.topics .translation {
+  color: var(--soft);
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+}
+.article-heading h1 {
+  font-size: clamp(2.05rem, 3.6vw, 2.55rem);
+  letter-spacing: -0.045em;
+  font-weight: 700;
+  line-height: 1.29;
+  text-wrap: balance;
+  margin-top: 0.5rem;
+}
+.article-thumb {
+  position: relative;
+  flex: none;
+  width: clamp(5.75rem, 11vw, 6.55rem);
+  aspect-ratio: 1.13 / 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--inset);
+  cursor: zoom-in;
+}
+.article-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Only article targets need space above them. Padding the viewport also scrolls
+   sticky buttons when they take keyboard focus. */
+html:has(.reader-bar) { scroll-padding-top: 0; }
+.essay .prose :where([id], a, button, input, summary, [tabindex]) {
+  scroll-margin-top: 4.75rem;
+}
+.reader-bar {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: var(--paper);
+}
+.reading-controls {
+  position: relative;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  border-block-end: 1px solid var(--rule);
+  font-size: 0.9rem;
+}
+.read-distance {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.8rem;
+  color: var(--soft);
+  margin-right: auto;
+  font-size: 0.89rem;
+  font-variant-numeric: tabular-nums;
+}
+.article-meta span {
+  white-space: nowrap;
+}
+.article-meta span::before {
+  content: "·";
+  margin-right: 0.8rem;
+}
+.jump-top {
+  display: none;
+}
+.stuck .article-meta {
+  display: none;
+}
+.stuck .jump-top {
+  display: block;
+  min-width: 0;
+  margin-right: auto;
+  padding-block: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.028em;
+  padding-right: .5rem;
+}
+.reading-controls details {
+  width: max-content;
+  flex: none;
+}
+.reading-controls summary {
+  list-style: none;
+  white-space: nowrap;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 550;
+}
+.reading-controls summary::-webkit-details-marker {
+  display: none;
+}
+.reading-controls svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.reading-prefs[inert] {
+  visibility: hidden;
+}
+.reading-prefs summary {
+  margin-right: 0;
+  align-items: baseline;
+  padding-top: 0.6rem;
+}
+.reading-prefs summary span:first-child {
+  font-size: 0.73rem;
+  font-weight: 580;
+}
+.reading-prefs summary span:last-child {
+  font-size: 1.06rem;
+  font-weight: 645;
+}
+.contents summary {
+  width: max-content;
+  gap: 0.45rem;
+  padding-inline: 0.875rem;
+}
+.reading-controls :is(nav, [role="group"]) {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 2;
+  width: min(100%, 22rem);
+  background: var(--paper);
+  max-height: min(54dvh, 26rem);
+  border: 1px solid var(--rule);
+  box-shadow: 0 16px 40px #0000000f;
+  border-radius: 12px;
+  padding: 0.5rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.contents nav a {
+  display: block;
+  font-size: 0.99rem;
+  line-height: 1.45;
+  padding: 0.72rem 0.85rem;
+  font-weight: 545;
+  border-radius: 5px;
+}
+.contents nav [data-level="3"] {
+  padding-left: 2rem;
+  font-size: 0.91rem;
+  color: var(--soft);
+}
+.contents nav [aria-current] {
+  font-weight: 705;
+  color: var(--accent);
+}
+.reading-controls [role="group"] {
+  display: flex;
+  gap: 4px;
+  max-width: 16rem;
+}
+.reading-prefs button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 6px;
+}
+.reading-prefs [aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.essay .prose {
+  --body-size: 1.145rem;
+  --tw-prose-body: var(--ink);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-bold: var(--ink);
+  --tw-prose-links: var(--ink);
+  --tw-prose-hr: var(--rule);
+  --tw-prose-quotes: var(--ink);
+  --tw-prose-code: var(--ink);
+  --tw-prose-bullets: var(--soft);
+  --tw-prose-counters: var(--soft);
+  --tw-prose-quote-borders: var(--rule);
+  max-width: var(--measure);
+  margin-top: 2.7rem;
+  font-size: var(--body-size);
+  line-height: 1.83;
+  font-weight: 420;
+  letter-spacing: -0.011em;
+  text-underline-offset: 0.2em;
+}
+:lang(en).essay .prose {
+  word-break: normal;
+  line-height: 1.78;
+  letter-spacing: 0;
+}
+.essay .prose p:where(:not(.not-prose *)) {
+  margin-block: 1.32em;
+  text-wrap: pretty;
+}
+.essay .prose :is(li, blockquote) {
+  text-wrap: pretty;
+}
+.essay .prose > :first-child {
+  margin-top: 0;
+}
+.essay .prose :where(h1, h2, h3, h4) {
+  text-wrap: balance;
+  line-height: 1.38;
+  letter-spacing: -0.04em;
+  font-weight: 715;
+  margin: 2.4em 0 0.93em;
+  scroll-margin-top: 5.95rem;
+}
+.essay .prose h1,
+.essay .prose h2 {
+  font-size: 1.48em;
+}
+.essay .prose h3 {
+  font-size: 1.25em;
+}
+.essay .prose h4 {
+  font-size: 1.1em;
+}
+.essay .prose :where(h2, h3, h4) + :where(p, ul, ol, h3, h4) {
+  margin-top: 0.8em;
+}
+.essay .prose strong {
+  font-weight: 705;
+}
+.essay .prose a:where(:not(.not-prose *)) {
+  font-weight: 535;
+  text-decoration-color: var(--quiet);
+  text-decoration-thickness: 0.065em;
+}
+.essay .prose sup {
+  font-variant-numeric: tabular-nums;
+}
+.essay .prose blockquote:where(:not(.not-prose *)) {
+  font-style: normal;
+  font-weight: 485;
+  padding-inline-start: 1.3em;
+  margin-block: 1.85em;
+  border-left: 2px solid var(--rule);
+}
+.essay .prose blockquote p::before,
+.essay .prose blockquote p::after {
+  content: none;
+}
+.essay .prose hr {
+  margin-block: 3.6em;
+}
+.essay .prose img {
+  max-width: 100%;
+  height: auto;
+}
+.essay .prose :is(pre, iframe, video) {
+  max-width: 100%;
+}
+.essay .prose pre {
+  font-size: 0.85em;
+  font-variant-ligatures: none;
+  line-height: 1.77;
+  padding: 1.32em;
+  overflow: auto;
+  border-radius: 0.65rem;
+  tab-size: 2;
+}
+.essay .prose :not(pre) > code {
+  color: var(--ink);
+  background: var(--inset);
+  letter-spacing: 0;
+  font-size: 0.88em;
+}
+.essay .table-scroll {
+  overflow: auto;
+  margin-block: 2.5rem;
+}
+.essay .table-scroll table {
+  margin: 0;
+  min-width: min-content;
+}
+.essay .prose table {
+  font-size: 0.9em;
+  line-height: 1.6;
+}
+.essay .prose td,
+.essay .prose th {
+  padding: 0.85em 0.5em;
+  min-width: 6em;
+}
+.essay .prose .source {
+  display: block;
+  color: var(--soft);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+.essay .prose figure:not(.not-prose) {
+  margin-block: 2.45em;
+}
+.essay .prose figure:not(.not-prose) img {
+  margin: 0 auto;
+  border-radius: 0.45rem;
+}
+.zoom-still {
+  display: block;
+  max-width: 100%;
+  margin: auto;
+  cursor: zoom-in;
+}
+.essay .prose figcaption,
+.cell-caption,
+.sides {
+  font-size: 0.91rem;
+  font-weight: 440;
+  color: var(--soft);
+  text-align: center;
+  margin-top: 0.875rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.reader .byline {
+  margin-bottom: 4.5rem;
+}
+.more-reading {
+  margin-block: 3rem 5rem;
+}
+.more-reading h2 {
+  font-size: 1.22rem;
+  font-weight: 670;
+  letter-spacing: -0.036em;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 1rem;
+}
+.reader .portfolio-page {
+  margin: 4.5rem auto 7rem;
+}
+@media (max-width: 42rem) {
+  .essay .prose {
+    --body-size: 1.08rem;
+    line-height: 1.78;
+    margin-top: 2.15rem;
+  }
+  .article-heading {
+    padding: 2.5rem 0 0.5rem;
+    gap: 1rem;
+  }
+  .article-heading h1 {
+    margin-top: 0.5rem;
+    font-size: clamp(1.67rem, 7.4vw, 2.18rem);
+    line-height: 1.26;
+  }
+  .article-thumb {
+    align-self: start;
+    width: clamp(3.3rem, 15vw, 4.5rem);
+    margin-top: 0.3rem;
+  }
+  .reading-controls {
+    min-height: 50px;
+  }
+  .article-meta {
+    font-size: 0.85rem;
+    gap: 0 0.42rem;
+  }
+  .article-meta span::before {
+    margin-right: 0.42rem;
+  }
+  .contents summary {
+    padding-inline: 0.5rem;
+  }
+  .stuck .jump-top {
+    font-size: 0.94rem;
+  }
+  .topics {
+    font-size: 0.89rem;
+  }
+  .essay .prose h1,
+  .essay .prose h2 {
+    font-size: 1.5em;
+  }
+  .essay .prose pre {
+    font-size: 0.82em;
+  }
+  .reader .portfolio-page {
+    margin-block: 2.5rem 5rem;
+  }
+}
+@media (max-width: 23.5rem) {
+  .contents summary {
+    gap: 0.25rem;
+    padding-inline: 0.32rem;
+  }
+  .article-meta {
+    font-size: 0.81rem;
+    gap: 0 0.3rem;
+  }
+}
+:root[data-reading-size="small"] .essay .prose {
+  --body-size: 1rem;
+}
+:root[data-reading-size="large"] .essay .prose {
+  --body-size: 1.34rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .contents nav a:hover,
+  .reading-prefs button[aria-pressed="false"]:hover {
+    background: var(--inset);
+  }
+  .reader-bar summary:hover,
+  .topics a:hover {
+    color: var(--accent);
+  }
+  .essay .prose a:hover {
+    text-decoration-color: currentColor;
+  }
+}

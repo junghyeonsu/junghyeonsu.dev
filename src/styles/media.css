@@ -1,0 +1,315 @@
+.essay .prose :is(.media-row, .comparison, .pull-quote) {
+  margin-block: clamp(2.5rem, 5vw, 4.5rem);
+}
+.essay .prose > :is(.media-row, .comparison, .pull-quote):first-child {
+  margin-top: 0;
+}
+.prose .wide {
+  position: relative;
+  width: min(var(--bleed), 100vw - 2 * var(--edge));
+  margin-inline-start: calc((100% - min(var(--bleed), 100vw - 2 * var(--edge))) / 2);
+}
+.media-items {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(8px, 1.3vw, 16px);
+}
+.media-cell {
+  min-width: 0;
+  line-height: 0;
+}
+.media-cell a {
+  display: block;
+  cursor: zoom-in;
+}
+.essay .prose .media-cell :is(img, video) {
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: auto;
+  aspect-ratio: var(--aspect);
+  object-fit: var(--fit);
+  border-radius: 8px;
+  background: var(--inset);
+}
+.media-row video {
+  color-scheme: dark;
+}
+.movie {
+  position: relative;
+}
+.motion-toggle:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end;
+  padding: 10px;
+  border-radius: 8px;
+  color: white;
+}
+.motion-toggle svg {
+  width: 32px;
+  height: 32px;
+  background: #121212c7;
+  fill: currentColor;
+  padding: 7px;
+  border-radius: 50%;
+}
+.motion-toggle.playing .start,
+.motion-toggle:not(.playing) .pause {
+  display: none;
+}
+.motion-toggle:focus-visible {
+  outline-color: var(--signal);
+}
+.media-cell :focus-visible {
+  outline-offset: -3px;
+  outline-width: 3px;
+}
+.cell-caption {
+  display: block;
+  text-align: start;
+}
+.rail-controls {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 0.5rem;
+}
+.rail-controls span {
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+.rail-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.rail-controls button:disabled {
+  opacity: 0.35;
+  cursor: auto;
+}
+:where(.rail-controls, .comparison, #photo-viewer) svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.media-row figcaption {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+.rail-controls[inert] { visibility: hidden; }
+.sides {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+.sides span:last-child {
+  text-align: end;
+}
+.comparison-images {
+  display: grid;
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--inset);
+}
+.comparison-images img {
+  width: 100%;
+  display: block;
+}
+.comparison .comparison-images img:last-of-type {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  clip-path: inset(0 0 0 var(--reveal));
+}
+.comparison input {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.comparison-images:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.comparison .split {
+  position: absolute;
+  left: var(--reveal);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  box-shadow: 0 0 5px #0004;
+  pointer-events: none;
+}
+.comparison .split svg {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  padding: 8px;
+  background: white;
+  color: #201f1d;
+  box-shadow: 0 2px 12px #0003;
+}
+.pull-quote {
+  padding-block: 1.5rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.pull-quote::before {
+  content: "";
+  display: block;
+  width: 2.2rem;
+  height: 2px;
+  margin: 0 auto 1.6rem;
+  background: var(--signal);
+}
+.pull-quote blockquote {
+  font-size: clamp(1.55rem, 3.35vw, 2.28rem);
+  font-weight: 625;
+  line-height: 1.48;
+  letter-spacing: -0.042em;
+}
+.pull-quote blockquote p {
+  margin: 0;
+}
+@media (max-width: 42rem) {
+  .rail-controls { display: flex; }
+  .rail-controls + figcaption { margin-top: 0; }
+  .media-row[data-mobile="stack"] .media-items {
+    grid-template-columns: 1fr;
+    row-gap: 1.25rem;
+  }
+  .media-row[data-mobile="swipe"] .media-items:has(> .media-cell + .media-cell) {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .media-row[data-mobile="swipe"] .media-cell {
+    flex: 0 0 calc(100% - 1.5rem);
+    scroll-snap-align: center;
+  }
+  .essay .prose figcaption,
+  .cell-caption,
+  .sides {
+    font-size: 0.85rem;
+  }
+  .cell-caption {
+    margin-top: 0.6rem;
+  }
+}
+#photo-viewer {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  background: #141412;
+  color: white;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+#photo-viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+#photo-viewer::backdrop {
+  background: #141412;
+}
+.viewer-controls,
+.viewer-bottom {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.625rem var(--edge);
+  font-size: .925rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.viewer-controls {
+  justify-content: flex-end;
+}
+#photo-viewer :is(button:not([hidden]), a) {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.viewer-controls [aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 0.4rem;
+}
+.viewer-bottom {
+  justify-content: center;
+  min-height: 4.5rem;
+  text-align: center;
+  word-break: keep-all;
+}
+.viewer-bottom p {
+  max-width: min(45rem, 80%);
+  overflow-wrap: anywhere;
+  overflow: auto;
+  max-height: 18dvh;
+}
+.viewer-photo {
+  display: flex;
+  align-items: safe center;
+  justify-content: safe center;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.viewer-photo img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+.viewer-photo.actual-size img {
+  max-width: none;
+  max-height: none;
+  flex: none;
+  cursor: zoom-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #photo-viewer[open] {
+    animation: focus-photo 180ms ease-out;
+  }
+  @keyframes focus-photo {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@media (scripting: none) {
+  .rail-controls, .comparison .split, .comparison input { display: none; }
+  .comparison .comparison-images img:last-of-type {
+    position: static;
+    height: auto;
+    clip-path: none;
+  }
+}

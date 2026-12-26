@@ -1,55 +1,94 @@
 ---
-import ThemeToggler from "@/components/react/ThemeToggler";
+import { dateKey, getArchive, getPosts, postUrl, topic } from "@/lib/posts";
+import HomeLink from "./HomeLink.astro";
+
+interface Props {
+  lang?: "ko" | "en";
+}
+const { lang = Astro.url.pathname.startsWith("/en/") ? "en" : "ko" } = Astro.props;
+const en = lang === "en";
+const path = Astro.url.pathname;
+const location = path.includes("/projects")
+  ? "projects"
+  : path.startsWith("/portfolio")
+    ? "about"
+    : "posts";
+const links = [
+  ["posts", en ? "Posts" : "글", "/"],
+  ["projects", en ? "Projects" : "프로젝트", "/projects"],
+  ["about", en ? "About" : "소개", "/portfolio"],
+];
+const entries = [...(await getArchive()), ...(await getPosts("en"))].map((p) => ({
+  title: p.data.title,
+  href: postUrl(p),
+  year: dateKey(p.data.createdAt).slice(0, 4),
+  tags: p.data.tags.map((tag) => `${topic(tag)} ${tag}`).join(" "),
+}));
+const searchLabel = en ? "Search posts" : "글 검색";
 ---
 
-<header
-  id="header"
-  class="sticky top-0 z-10 flex items-center w-full h-[70px] px-5 gap-4 bg-background transition-all overflow-hidden"
->
-  <!-- Logo -->
-  <a
-    href="/"
-    class="text-2xl font-bold italic tracking-tight hover:underline p-1"
-  >
-    June.
-  </a>
-
-  <!-- Spacer -->
-  <div class="flex-1"></div>
-
-  <!-- Portfolio -->
-  <a
-    href="/portfolio"
-    class="text-sm font-extrabold italic hover:underline p-1"
-  >
-    Portfolio
-  </a>
-
-  <!-- RSS -->
-  <a
-    href="/rss.xml"
-    class="flex items-center justify-center w-10 h-10 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
-    aria-label="RSS Feed"
-  >
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M4 11a9 9 0 0 1 9 9"></path>
-      <path d="M4 4a16 16 0 0 1 16 16"></path>
-      <circle cx="5" cy="19" r="1"></circle>
-    </svg>
-  </a>
-
-  <!-- Theme Toggle -->
-  <ThemeToggler client:load />
+<a class="skip-content" href="#content">
+  {en ? "Skip to content" : "본문으로 건너뛰기"}
+</a>
+<header id="header" class="journal-header">
+  <div class="shell">
+    <HomeLink lang={lang} />
+    <nav aria-label={en ? "Primary" : "주요 메뉴"}>
+      {
+        links.map(([section, name, href]) => (
+          <a href={href} aria-current={location === section ? "page" : undefined}>
+            {name}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="header-tools">
+      <button
+        type="button"
+        aria-label={searchLabel}
+        aria-haspopup="dialog"
+        data-open-search
+        hidden
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <>
+            <circle cx="10.6" cy="10.6" r="7.4" />
+            <path d="m16 16 5.3 5.3" />
+          </>
+        </svg>
+      </button>
+      <button type="button" aria-label={en ? "Dark mode" : "다크 모드"} data-color-mode hidden>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.8 14.1A9.1 9.1 0 0 1 9.9 3.2 9 9 0 1 0 20.8 14.1Z" />
+        </svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+          <>
+            <circle cx="12" cy="12" r="4.2" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5" />
+          </>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <slot />
 </header>
 
-
+<dialog id="post-search" aria-label={searchLabel} data-posts={JSON.stringify(entries)}>
+  <form method="dialog">
+    <input
+      id="find-post"
+      aria-label={searchLabel}
+      type="search"
+      autocomplete="off"
+      placeholder={en ? "Search by title, topic, or year" : "제목, 주제, 연도로 찾기"}
+    />
+    <button value="close" type="submit">
+      {en ? "Close" : "닫기"}
+    </button>
+  </form>
+  <p role="status" />
+  <div class="search-matches" />
+</dialog>
+<script>
+  import "@/scripts/header";
+</script>

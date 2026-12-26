@@ -1,0 +1,31 @@
+---
+import { type Project, type ProjectLanguage, projectHref } from "@/data/projects";
+import ProjectBrand from "./ProjectBrand.astro";
+
+interface Props {
+  project: Project;
+  lang: ProjectLanguage;
+  sections: [string, string][];
+}
+
+const { project, lang, sections } = Astro.props;
+const en = lang === "en";
+const other = en ? "ko" : "en";
+---
+
+<a class="skip-content" href="#content">{en ? "Skip to content" : "본문으로 건너뛰기"}</a>
+<header class="product-header">
+  <a class="product-name" href="#top"><ProjectBrand project={project} /></a>
+  <nav aria-label={en ? "On this page" : "페이지 목차"}>
+    {sections.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+  </nav>
+  <div class="product-links">
+    <a class="product-language" href={projectHref(project, other)} lang={other} hreflang={other}>{en ? "한국어" : "English"}</a>
+    <a class="project-return" href={`/projects#${project}`}>
+      <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M17 10H3m6-6-6 6 6 6" />
+      </svg>
+      {en ? "Projects" : "프로젝트"}
+    </a>
+  </div>
+</header>

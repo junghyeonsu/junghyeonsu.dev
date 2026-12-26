@@ -1,0 +1,12 @@
+---
+import June from "@/assets/june.svg";
+
+interface Props {
+  lang: "ko" | "en";
+}
+const { lang } = Astro.props;
+---
+
+<a class="signature" href="/" aria-label={lang === "en" ? "June, home" : "정현수 홈"}>
+  <June width="65" height="22" aria-hidden="true" />
+</a>

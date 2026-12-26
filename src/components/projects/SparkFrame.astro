@@ -1,0 +1,20 @@
+---
+import { frames } from "@/data/spark-frames";
+
+interface Props {
+  shot: keyof typeof frames;
+}
+
+const { shot } = Astro.props;
+const { x, y, width } = frames[shot];
+const pos = (a: number, b: number) => `${((a * 100) / b).toFixed(3)}%`;
+---
+
+<span
+  class="spark-frame"
+  aria-hidden="true"
+  style={{
+    "background-position": `${pos(x, 2000 - width)} ${pos(y, 1090 - 57)}`,
+    "background-size": `${pos(2000,width)} ${pos(1090,57)}`,
+  }}
+></span>

@@ -1,0 +1,182 @@
+---
+import type { ProjectLanguage } from "@/data/projects";
+import { coverFiles, spark } from "@/data/spark";
+import { exampleCaption, thumbnailOptions } from "@/data/spark-comparison";
+
+interface Props {
+  lang: ProjectLanguage;
+}
+
+const { lang } = Astro.props;
+const { publishing, workspace } = spark[lang];
+const base = "/projects/spark/stills/";
+const references = [2, 5];
+---
+
+<section class="project-section compare" id="publishing" aria-labelledby="publishing-title">
+  <div class="section-copy">
+    <h2 id="publishing-title">{publishing.title}</h2>
+    <p>{publishing.text}</p>
+  </div>
+  <div class="preview">
+    <div class="toolbar">
+      <fieldset>
+        <legend class="sr-only">{publishing.options}</legend>
+        {thumbnailOptions.map(({ file, [lang]: option }, i) => (
+          <label>
+            <input type="radio" class="sr-only" name="thumbnail" value={i} checked={i === 0} />
+            <img src={base + file} alt="" width="56" height="32" loading="lazy" />
+            {publishing.candidate} {i + 1}
+            <span class="sr-only">{option.alt}</span>
+          </label>
+        ))}
+      </fieldset>
+      <label class="swap">
+        <input type="checkbox" class="sr-only" role="switch" />
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h14m-4-4 4 4-4 4M17 14H3m4-4-4 4 4 4" />
+        </svg>
+        {publishing.swap}
+      </label>
+      <label class="theme">
+        <input type="checkbox" class="sr-only" role="switch" aria-label={publishing.theme} checked />
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="moon" d="M20.5 15A9 9 0 0 1 9 3.5 9 9 0 1 0 20.5 15Z" />
+          <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+        </svg>
+      </label>
+    </div>
+    <div class="video-list" role="group" aria-label={publishing.feed}>
+      {references.map(i => (
+        <figure>
+          <img src={base + coverFiles[i] + ".jpg"} width="960" height="540" alt="" loading="lazy" />
+          <figcaption>{workspace.covers[i][0]}<small>{publishing.reference}</small></figcaption>
+        </figure>
+      ))}
+      <figure class="own-video" aria-live="polite" aria-atomic="true">
+        <div class="own-photo">
+          {thumbnailOptions.map(({ file, [lang]: option }) => (
+            <img src={base + file} width="960" height="540" alt={option.alt} loading="lazy" />
+          ))}
+        </div>
+        <figcaption>
+          <span class="preview-title">{thumbnailOptions.map(({ [lang]: option }) => <span>{option.title}</span>)}</span>
+          <small>{publishing.mine}</small>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+  <p class="example-credit">{exampleCaption[lang]}</p>
+</section>
+
+<style>
+  .compare .section-copy { max-width: 36rem; }
+  .preview {
+    --fg: #191a1c;
+    --sub: #5c5d62;
+    --bg: #fff;
+    --line: #e3e4e7;
+    --tint: #e9ecf8;
+    --active: #2846ac;
+    margin-top: clamp(1.75rem, 3.5vw, 3rem);
+    border: 1px solid var(--line);
+    border-radius: clamp(1rem, 1.7vw, 1.35rem);
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .preview:has(.theme input:checked) {
+    --fg: #f6f6f8;
+    --sub: #b3b4bd;
+    --bg: #191a1c;
+    --line: #363639;
+    --tint: #2c3043;
+    --active: #b1befd;
+  }
+  .toolbar, fieldset, label { display: flex; align-items: center; }
+  .toolbar {
+    padding: 1.12rem clamp(1rem, 2.75vw, 2.1rem);
+    border-bottom: 1px solid var(--line);
+    gap: .55rem;
+    font-size: .91rem;
+    line-height: 1.4;
+    font-weight: 550;
+    letter-spacing: -.02em;
+  }
+  fieldset { gap: .36rem; margin-right: auto; min-width: 0; }
+  label {
+    gap: .58rem;
+    min-height: 44px;
+    padding: .42rem .86rem;
+    border-radius: .76rem;
+    color: var(--sub);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  fieldset label { padding-left: .5rem; }
+  label img { border-radius: .34rem; width: 3.5rem; height: auto; aspect-ratio: 16 / 9; }
+  label:has(:focus-visible) { outline: 2px solid var(--active); outline-offset: 2px; }
+  label:has(:checked):not(.theme) { color: var(--active); background: var(--tint); }
+  label.theme { width: 44px; padding: 0; justify-content: center; }
+  .theme:has(:checked) .sun, .theme:not(:has(:checked)) .moon { display: none; }
+  .video-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(.82rem, 1.65vw, 1.35rem);
+    padding: clamp(1.8rem, 4vw, 3.5rem) clamp(1.38rem, 3vw, 2.5rem);
+  }
+  .video-list figure { min-width: 0; }
+  .own-video { grid-area: 1 / 2; }
+  .own-photo, .preview-title { display: grid; }
+  .own-photo > *, .preview-title > * { grid-area: 1 / 1; }
+  .video-list img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: .66rem; }
+  figcaption {
+    margin-top: .87rem;
+    font-weight: 600;
+    font-size: clamp(.97rem, 1.4vw, 1.12rem);
+    line-height: 1.42;
+    text-wrap: pretty;
+    letter-spacing: -.026em;
+  }
+  small { display: block; font-size: .84rem; font-weight: 465; color: var(--sub); margin-top: .35rem; }
+  .own-video small { color: var(--active); }
+  .example-credit { text-align: center; font-size: .91rem; color: var(--soft); line-height: 1.65; margin: 1rem auto 0; text-wrap: balance; }
+  /* Both titles occupy the same grid cell so the toolbar stays put, even on a phone. */
+  .preview:has([value="0"]:checked) .own-photo img:last-child,
+  .preview:has([value="1"]:checked) .own-photo img:first-child,
+  .preview:has([value="0"]:checked):not(:has(.swap :checked)) .preview-title span:last-child,
+  .preview:has([value="1"]:checked):not(:has(.swap :checked)) .preview-title span:first-child,
+  .preview:has([value="0"]:checked):has(.swap :checked) .preview-title span:first-child,
+  .preview:has([value="1"]:checked):has(.swap :checked) .preview-title span:last-child { visibility: hidden; }
+  @media (hover: hover) {
+    label:hover { background-color: color-mix(in srgb, var(--fg) 7%, transparent); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    label { transition: background-color .16s, color .16s, scale .16s ease-out; }
+    label:active { scale: .97; }
+  }
+  @media (max-width: 46rem) {
+    .video-list { grid-template-columns: minmax(0, 1fr); gap: 1.35rem; padding: 1.45rem 1rem; }
+    .video-list figure { display: grid; grid-template-columns: 43% minmax(0, 1fr); align-items: start; gap: .85rem; }
+    .video-list img { border-radius: .49rem; }
+    .own-video { grid-area: 2 / 1; }
+    figcaption { margin: 0; font-size: clamp(.86rem, 3.7vw, 1rem); }
+    small { font-size: .76rem; }
+    .toolbar { flex-wrap: wrap; row-gap: .3rem; column-gap: .2rem; font-size: .84rem; padding: .78rem .72rem; }
+    fieldset { gap: .13rem; }
+    .swap { padding-inline: .55rem; }
+    label { gap: .43rem; }
+  }
+  @media (max-width: 36rem) {
+    .toolbar { display: grid; grid-template-columns: 1fr auto; }
+    fieldset { grid-column: 1 / -1; gap: .5rem; width: 100%; }
+    fieldset label { flex: 1; justify-content: center; padding-inline: .35rem; }
+    .swap { justify-self: start; }
+  }
+  @media (max-width: 23.5rem) {
+    .video-list { padding-inline: .8rem; gap: 1rem; }
+    .video-list figure { gap: .6rem; grid-template-columns: 40% minmax(0, 1fr); }
+    .toolbar { padding-inline: .56rem; }
+    fieldset { gap: .24rem; }
+    label img { width: 2.6rem; }
+  }
+</style>

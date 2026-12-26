@@ -1,0 +1,37 @@
+---
+import type { Tone } from "@/data/projects";
+
+interface Props {
+  name: string;
+  count: number;
+  tone: Tone;
+  covers?: string[];
+  about?: string;
+  class?: string;
+  style?: string;
+}
+
+const { name, count, tone, covers = [], about, class: className, style } = Astro.props;
+---
+
+<span class:list={["folder", className]} data-tone={tone} style={style}>
+  <span class="folder-back">
+    <svg viewBox="0 0 132 24" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M0 24V16A16 16 0 0 1 16 0H88C99 0 103 6 108 13C113 20 119 24 132 24Z"></path>
+    </svg>
+  </span>
+  {
+    covers.map((cover) => (
+      <span class="sheet">
+        <img src={`/projects/xref/${cover}.webp`} alt="" />
+      </span>
+    ))
+  }
+  <slot />
+  <span class="folder-front">
+    <span class="folder-name">{name}<sup>{count}</sup></span>
+    {about && <span class="folder-about">{about}</span>}
+  </span>
+</span>

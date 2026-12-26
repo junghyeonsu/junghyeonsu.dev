@@ -7,15 +7,12 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  noindex?: boolean;
 }
-
-const { title, description, image } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description} image={image}>
+<BaseLayout {...Astro.props} journal>
   <Header />
-  <div class="flex flex-col items-center justify-center max-w-[900px] mx-auto px-4">
-    <slot />
-  </div>
+  <main id="content" class="journal shell"><slot /></main>
   <Footer />
 </BaseLayout>

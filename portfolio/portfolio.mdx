@@ -1,18 +1,19 @@
 ---
 slug: portfolio
 title: 정현수
-description: 정현수를 소개합니다.
+description: 당근에서 디자인 엔지니어로 일하는 정현수예요. SEED와 제가 만든 도구를 소개해요.
 createdAt: "2023/09/05"
 updatedAt: ""
 featured: false
 ---
 
 <h1 className="text-2xl md:text-4xl font-bold leading-snug mb-6">
-  정현수 <span className="text-gray-400 text-base font-normal">June.jung</span>
+  정현수 <span className="text-[var(--soft)] text-base font-normal">June.jung</span>
 </h1>
 
-만드는 것을 좋아합니다. 복잡한 문제를 단순하게 풀고, 그 과정을 글로 남기는 것을 좋아합니다.<br />
-디자인시스템을 만들고, 확장하고, 생산성 폭발을 위한 일을 하고 있습니다.
+당근에서 디자인 엔지니어로 일해요. 동료들과 [SEED 디자인 시스템](/projects/seed)을 만들고, 그 과정에서 배운 걸 글로 남겨요.
+
+개인 프로젝트로는 컨텐츠 제작에 쓰는 [Spark](/projects/spark)와 디자인 레퍼런스를 모으는 [xref](/projects/xref)를 만들었어요.
 
 <br />
 <br />
@@ -29,33 +30,40 @@ featured: false
 
 ## Selected Work
 
-<ProjectSection title="당근 디자인시스템 관측 도구 및 확장된 디자인시스템 구축" startYear={2026}>
+<ProjectSection title="Lynx용 SEED와 새 웹사이트" startYear={2026}>
 
-- Seed Observability Platform — 디자인시스템 관측 도구 제작중
-- 웹, Lynx 디자인시스템 확장 예정
+당근 앱에서 쓰는 [Lynx용 컴포넌트](https://seed-design.io/lynx)를 만들고 [SEED 웹사이트](https://seed-design.io/)를 개편했어요. <EvidenceRef n={1} to="e-seed-project" /> 2026년 7월에 팀과 함께 새 로고와 웹사이트를 공개했어요. <EvidenceRef n={2} to="e-seed-brand" /> <EvidenceRef n={3} to="e-seed-site" />
 
-</ProjectSection>
-
-<ProjectSection title="당근 디자인시스템 AI Integration" startYear={2025}>
-
-- Docs MCP 제작 — 디자인시스템 의사결정 및 가이드라인을 AI 에이전트에 노출 <EvidenceRef n={1} to="e-docs-mcp" />
-- 모든 문서에 LLMs.txt 제공으로 AI 도구 호환성 확보 <EvidenceRef n={2} to="e-llms-txt" />
-- n8n 기반 디자인시스템 CS 자동 아카이브, 디자인시스템 의사결정 지식화 자동화 워크플로우 구축
-- SEED Helpdesk 슬랙 챗봇으로 반복 문의 대응 자동화
+지금은 당근에서 SEED를 어떻게 쓰는지 살펴보는 도구를 만들고 있어요.
 
 <EvidenceRail>
-  <EvidenceCard id="e-docs-mcp" type="link" title="Docs MCP" href="https://seed-design.io/ai-integration/docs-mcp" />
-  <EvidenceCard id="e-llms-txt" type="link" title="LLMs.txt" href="https://seed-design.io/ai-integration/llms-txt" />
+  <EvidenceCard id="e-seed-project" type="link" title="SEED 프로젝트 보기" href="/projects/seed" thumb="/projects/seed/keyboard.webp" />
+  <EvidenceCard id="e-seed-brand" type="link" title="브랜딩팀이 쓴 글 읽기" href="https://seed-design.io/updates/why-design-system-needs-branding" thumb="/projects/seed/stationery.webp" />
+  <EvidenceCard id="e-seed-site" type="link" title="새 SEED 웹사이트 열기" href="https://seed-design.io/" thumb="/projects/seed/homepage.webp" />
 </EvidenceRail>
 
 </ProjectSection>
 
-<ProjectSection title="당근 디자인시스템 구축" startYear={2024}>
+<ProjectSection title="SEED 문서와 AI 연결" startYear={2025}>
 
-- 다양한 플랫폼(iOS, Android, Web)을 위한 당근 디자인시스템 구축 및 유지보수 <EvidenceRef n={1} to="e-seed-design" />
-- [seed-design.io](https://seed-design.io) 문서 사이트 구축 <EvidenceRef n={2} to="e-docs" />
-- React 기반 컴포넌트 라이브러리 설계 및 구현
-- `@seed-design/cli` 도구 제작 — `init`, `add`, `add-all` 명령어로 컴포넌트 자동 설치 <EvidenceRef n={3} to="e-cli" />
+- 에이전트가 SEED 가이드와 결정 배경을 찾아볼 수 있도록 Docs MCP를 만들었어요. <EvidenceRef n={1} to="e-docs-mcp" />
+- AI 도구를 위해 전체 문서 목록을 `llms.txt`로도 제공해요. <EvidenceRef n={2} to="e-llms-txt" />
+- SEED에 들어온 문의와 답변을 모아 팀의 결정을 기록하는 워크플로를 n8n으로 만들었어요.
+- 자주 들어오는 질문에는 슬랙에서 SEED Helpdesk 봇이 답해요.
+
+<EvidenceRail>
+  <EvidenceCard id="e-docs-mcp" type="link" title="Docs MCP" href="https://seed-design.io/ai-integration/docs-mcp" />
+  <EvidenceCard id="e-llms-txt" type="link" title="llms.txt" href="https://seed-design.io/llms.txt" />
+</EvidenceRail>
+
+</ProjectSection>
+
+<ProjectSection title="React용 SEED와 문서 사이트" startYear={2024}>
+
+- 팀에서 iOS와 Android, 웹에 쓰는 SEED를 함께 만들고 관리해요. <EvidenceRef n={1} to="e-seed-gh" />
+- [SEED 문서 사이트](https://seed-design.io)를 만들었어요. <EvidenceRef n={2} to="e-docs" />
+- 웹에서 쓰는 React 컴포넌트 라이브러리를 설계하고 구현했어요.
+- 프로젝트를 설정하고 컴포넌트를 설치할 수 있게 `@seed-design/cli`의 `init`, `add`, `add-all` 명령을 만들었어요. <EvidenceRef n={3} to="e-seed-cli" />
 
 <EvidenceRail>
   <EvidenceCard id="e-seed-gh" type="github" title="seed-design" href="https://github.com/daangn/seed-design" />
@@ -66,27 +74,27 @@ featured: false
 
 </ProjectSection>
 
-<ProjectSection title="당근 디자인시스템 전사 마이그레이션 리딩" startYear={2024} endYear={2025}>
+<ProjectSection title="당근의 SEED 마이그레이션" startYear={2024} endYear={2025}>
 
-- Codemod — [19개 Codemod Transformer](https://seed-design.io/react/developer-tools/codemods/available-transforms) 개발 및 릴리즈, CLI 한 줄로 파운데이션 마이그레이션 <EvidenceRef n={1} to="e-codemod" />
-- Migration Figma Plugin — Icon, Foundation, Component 마이그레이션을 위한 플러그인 제작 <EvidenceRef n={2} to="e-migration-figma-plugin" />
-- 당근 전사 웹뷰 직접 마이그레이션 (부동산, 중고차, 알바, 광고, 당근페이 등 39개 서비스)
-- 아이콘 전사 마이그레이션 리딩 — 새 아이콘 네이밍 규칙 수립
-- 아이콘 패키지 배포 — 모노크롬, 멀티컬러 아이콘 배포 지원, 메타데이터 시스템 구축 (React, Vue 패키지) <EvidenceRef n={3} to="e-icon-library" />
+- 명령 한 줄로 파운데이션 코드를 바꿀 수 있게 [코드 변환 도구 19개](https://seed-design.io/react/developer-tools/codemods/available-transforms)를 만들어 배포했어요. <EvidenceRef n={1} to="e-codemod" />
+- Figma에서도 아이콘과 파운데이션, 컴포넌트를 교체할 수 있도록 플러그인을 만들었어요. <EvidenceRef n={2} to="e-migration-figma-plugin" />
+- 부동산, 중고차, 알바, 광고, 당근페이를 비롯해 39개 서비스의 웹뷰를 직접 마이그레이션했어요.
+- 아이콘에 이름을 붙이는 규칙을 정하고 당근 전체의 아이콘 교체를 이끌었어요.
+- React와 Vue에서 단색 아이콘과 다색 아이콘을 배포할 수 있도록 메타데이터를 관리하는 도구도 만들었어요. <EvidenceRef n={3} to="e-icon-library" />
 
 <EvidenceRail>
   <EvidenceCard id="e-codemod" type="link" title="Codemod" href="https://seed-design.io/react/developer-tools/codemods/available-transforms" />
   <EvidenceCard id="e-migration-figma-plugin" type="image" title="Migration Figma Plugin" thumb="/portfolio/figma-migration-plugin.webp" />
-  <EvidenceCard id="e-icon-library" type="link" title="아이콘 라이브러리" href="https://seed-design.io/docs/foundation/iconography/library" />
+  <EvidenceCard id="e-icon-library" type="link" title="아이콘 라이브러리" href="https://seed-design.io/foundations/iconography/library" />
 </EvidenceRail>
 
 </ProjectSection>
 
 <ProjectSection title="Asset Town" startYear={2023}>
 
-- 당근 브랜딩 에셋(모션, 일러스트) 관리 플랫폼 기획 및 개발
-- Sanity CMS 기반 어드민 → 자동 CDN 배포 파이프라인 구축
-- Figma Plugin → 브랜딩 에셋 탐색 및 사용 가능하도록 구축 <EvidenceRef n={1} to="e-at-figma" />
+당근에서 쓰는 모션과 일러스트를 한곳에서 관리하는 도구를 기획하고 개발했어요.
+Sanity 어드민에 파일을 올리면 CDN에 자동으로 배포돼요.
+Figma에서도 에셋을 찾아 바로 쓸 수 있게 플러그인을 만들었어요. <EvidenceRef n={1} to="e-at-figma" />
 
 <EvidenceRail>
   <EvidenceCard id="e-at-figma" type="image" title="에셋타운 피그마 플러그인" thumb="/portfolio/asset-town-figma-plugin.webp" />
@@ -94,25 +102,25 @@ featured: false
   <EvidenceCard id="e-at-intro" type="post" title="Asset Town 소개" href="/posts/asset-town-introduction" />
   <EvidenceCard id="e-at-sanity" type="post" title="Sanity 어드민" href="/posts/asset-town-admin-with-sanity" />
   <EvidenceCard id="e-at-cdn" type="post" title="CDN 제공하기" href="/posts/asset-town-provide-cdn-using-webhook-and-cloudflare" />
-  <EvidenceCard id="e-at-figma" type="post" title="Figma 플러그인" href="/posts/asset-town-figma-plugin" />
+  <EvidenceCard id="e-at-figma-post" type="post" title="Figma 플러그인" href="/posts/asset-town-figma-plugin" />
 </EvidenceRail>
 
 </ProjectSection>
 
 <ProjectSection title="Asset Storage" startYear={2023}>
 
-- 피그마에서 이미지를 클라우드에 올리고 public URL을 즉시 받는 서비스 제작 <EvidenceRef n={1} to="e-at-figma" />
+Figma에서 이미지를 클라우드에 올리면 바로 공유할 수 있는 주소를 알려 주는 서비스를 만들었어요. <EvidenceRef n={1} to="e-storage-figma" />
 
 <EvidenceRail>
-  <EvidenceCard id="e-at-cdn" type="image" title="에셋 스토리지 피그마 플러그인" thumb="/portfolio/asset-storage-figma-plugin.webp" />
+  <EvidenceCard id="e-storage-figma" type="image" title="에셋 스토리지 피그마 플러그인" thumb="/portfolio/asset-storage-figma-plugin.webp" />
 </EvidenceRail>
 
 </ProjectSection>
 
 <ProjectSection title="Icona" startYear={2023}>
 
-- Figma 아이콘 → 코드 자동 변환 및 배포 시스템 제작
-- 모노크롬/멀티컬러 분리 배포, iOS/Android Sync Workflow 구축
+Figma에서 그린 아이콘을 코드로 변환해 자동으로 배포하는 도구를 만들었어요.
+단색 아이콘과 다색 아이콘을 따로 배포하고, iOS와 Android에 동기화하는 워크플로를 만들었어요.
 
 <EvidenceRail>
   <EvidenceCard id="e-icona-figma-plugin" type="image" title="Icona 피그마 플러그인" thumb="/portfolio/icona-figma-plugin.webp" />
@@ -125,9 +133,9 @@ featured: false
 
 <ProjectSection title="당근 그로스 캠페인" startYear={2025} startMonth={6}>
 
-- 식빵게임 시즌1, 2, 3 클라이언트 개발 <EvidenceRef n={1} to="e-bread-game-season1" /> <EvidenceRef n={2} to="e-bread-game-season2" /> <EvidenceRef n={3} to="e-bread-game-season3" />
-- 숫자게임 시즌1, 2 클라이언트 개발 <EvidenceRef n={4} to="e-number-game-season1" /> <EvidenceRef n={5} to="e-number-game-season2" />
-- 비밀저금통 클라이언트 개발 <EvidenceRef n={6} to="e-secret-bank" />
+- 식빵게임 시즌 1부터 3까지 클라이언트를 개발했어요. <EvidenceRef n={1} to="e-bread-game-season1" /> <EvidenceRef n={2} to="e-bread-game-season2" /> <EvidenceRef n={3} to="e-bread-game-season3" />
+- 숫자게임 시즌 1과 2의 클라이언트를 만들었어요. <EvidenceRef n={4} to="e-number-game-season1" /> <EvidenceRef n={5} to="e-number-game-season2" />
+- 비밀저금통 클라이언트도 맡았어요. <EvidenceRef n={6} to="e-secret-bank" />
 
 <EvidenceRail>
   <EvidenceCard id="e-bread-game-season1" type="image" title="식빵게임 시즌1" thumb="/portfolio/bread-game-season-1.webp" />
@@ -142,8 +150,8 @@ featured: false
 
 <ProjectSection title="당근폼" startYear={2024}>
 
-- 당근 앱 내 설문 웹뷰 클라이언트 개발 <EvidenceRef n={1} to="e-survey-webview" />
-- 섹션, Hidden field, 조건부 라우팅, 이미지/파일 업로드 기능 구현
+당근 앱에서 설문에 응답하는 웹뷰를 개발했어요. <EvidenceRef n={1} to="e-survey-webview" />
+문항을 섹션으로 나누고, 답변에 따라 다음 질문을 바꿀 수 있게 했어요. 숨김 필드와 이미지, 파일 업로드도 구현했어요.
 
 <EvidenceRail>
   <EvidenceCard id="e-survey-webview" type="image" title="당근폼 웹뷰" thumb="/portfolio/karrot-form.webp" />
@@ -153,8 +161,8 @@ featured: false
 
 <ProjectSection title="당근 리브랜딩 캠페인 랜딩" startYear={2023} startMonth={8} endYear={2023} endMonth={9}>
 
-- 리브랜딩 캠페인 랜딩 페이지 개발 <EvidenceRef n={1} to="e-landing-page" />
-- 팀 당근 블로그, 당근 테크 블로그 회고 작성 <EvidenceRef n={2} to="e-rebrand" /> <EvidenceRef n={3} to="e-team-daangn" />
+당근 리브랜딩 캠페인의 랜딩 페이지를 만들었어요. <EvidenceRef n={1} to="e-landing-page" />
+팀 당근 블로그와 당근 테크 블로그에 작업 과정을 썼어요. <EvidenceRef n={2} to="e-rebrand" /> <EvidenceRef n={3} to="e-team-daangn" />
 
 <EvidenceRail>
   <EvidenceCard id="e-landing-page" type="link" title="당근 리브랜딩 랜딩페이지" href="https://brandnew.daangn.com/" thumb="/portfolio/daangn-rebranding-landing-page.webp" />

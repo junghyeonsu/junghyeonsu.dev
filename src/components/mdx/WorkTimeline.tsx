@@ -92,7 +92,7 @@ export default function WorkTimeline({ items }: WorkTimelineProps) {
   return (
     <div className="my-6">
       <div className="relative overflow-x-clip">
-        <div className="flex justify-between text-[10px] text-gray-400 dark:text-gray-500 mb-1">
+        <div className="flex justify-between text-xs text-[var(--soft)] mb-1">
           {years.map((year) => (
             <span key={year}>{year}</span>
           ))}
@@ -133,7 +133,7 @@ export default function WorkTimeline({ items }: WorkTimelineProps) {
                   <span>{item.team}</span>
                   <span className="text-gray-300 dark:text-gray-600 mx-1">·</span>
                   <span className="text-gray-300 dark:text-gray-500">{item.role}</span>
-                  <span className="text-gray-400 dark:text-gray-500 ml-1.5">({duration})</span>
+                  <span className="text-[var(--soft)] ml-1.5">({duration})</span>
                 </span>
               </div>
             );
@@ -151,18 +151,18 @@ export default function WorkTimeline({ items }: WorkTimelineProps) {
             {item.companyLogo && (
               <img
                 src={item.companyLogo}
-                alt={item.company}
+                alt=""
                 className="w-4 h-4 object-contain flex-shrink-0"
                 draggable={false}
               />
             )}
             <div className="flex items-baseline gap-1.5 flex-wrap flex-1 min-w-0">
               <span className="text-sm font-medium">{item.company}</span>
-              <span className="text-sm text-gray-400 dark:text-gray-500">·</span>
+              <span className="text-sm text-[var(--soft)]">·</span>
               <span className="text-sm">{item.team}</span>
-              <span className="text-sm text-gray-400 dark:text-gray-500">·</span>
-              <span className="text-sm text-gray-500 dark:text-gray-400">{item.role}</span>
-              <span className="text-xs text-gray-400 dark:text-gray-500 ml-1">
+              <span className="text-sm text-[var(--soft)]">·</span>
+              <span className="text-sm text-[var(--soft)]">{item.role}</span>
+              <span className="text-xs text-[var(--soft)] ml-1">
                 {item.startYear}.{String(item.startMonth).padStart(2, "0")} –{" "}
                 {item.endYear
                   ? `${item.endYear}.${String(item.endMonth).padStart(2, "0")}`

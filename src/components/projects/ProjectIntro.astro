@@ -1,0 +1,14 @@
+---
+interface Props {
+  name: string;
+  title: string;
+  subtitle?: string;
+}
+const { name, title, subtitle } = Astro.props;
+---
+
+<div class="product-intro">
+  <h1><span class="sr-only">{name}. </span>{title}</h1>
+  {subtitle && <p class="subtitle">{subtitle}</p>}
+  <slot />
+</div>

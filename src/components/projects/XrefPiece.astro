@@ -1,0 +1,31 @@
+---
+import Folder from "./Folder.astro";
+
+/** Where each cover lies before it is collected: the middle of the card in percent of the scene, then its tilt. */
+const covers = [
+  { cover: "onlook", x: 31, y: 30, lean: -9 },
+  { name: "Variant", x: 9.5, y: 80, lean: 6 },
+  { cover: "subframe", x: 90, y: 62, lean: 7 },
+  { cover: "mainframe", x: 11, y: 58, lean: -5 },
+  { cover: "stitch", x: 86, y: 86, lean: -6 },
+  { cover: "elyx", x: 63, y: 32, lean: 5 },
+  { name: "Magic Patterns", x: 91, y: 38, lean: -7 },
+  { cover: "magicpath", x: 10, y: 34, lean: 7 },
+  { cover: "doop", x: 79, y: 14, lean: 8 },
+  { cover: "polymet", x: 20, y: 11, lean: -7 },
+  { cover: "paper", x: 49, y: 10, lean: 3 },
+  { cover: "wonder", x: 48, y: 33, lean: -3 },
+];
+---
+
+<div class="gather">
+  <Folder name="Design tools" count={covers.length} tone="purple" class="gather-folder">
+    {
+      covers.map(({ cover, name, x, y, lean }) => (
+        <span class="loose" data-x={x} data-y={y} data-lean={lean}>
+          {cover ? <img src={`/projects/xref/${cover}.webp`} alt="" /> : <span class="word">{name}</span>}
+        </span>
+      ))
+    }
+  </Folder>
+</div>

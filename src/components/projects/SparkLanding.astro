@@ -1,0 +1,80 @@
+---
+import type { ProjectLanguage } from "@/data/projects";
+import { spark } from "@/data/spark";
+import ProjectLayout from "@/layouts/ProjectLayout.astro";
+import SparkCompare from "./SparkCompare.astro";
+import SparkPiece from "./SparkPiece.astro";
+import SparkWorkspace from "./SparkWorkspace.astro";
+import "@/styles/spark.css";
+
+interface Props {
+  lang: ProjectLanguage;
+}
+
+const { lang } = Astro.props;
+const copy = spark[lang];
+const { publishing, editor, upload, performance, review } = copy;
+---
+
+<ProjectLayout
+  project="spark"
+  {lang}
+  title={copy.title}
+  subtitle={copy.intro}
+  description={copy.description}
+  image={`/projects/spark/cover-${lang}.jpg`}
+  analytics={false}
+  sections={[
+    ["workspace", lang === "ko" ? "앱 화면" : "Gallery"],
+    ["publishing", publishing.title],
+    ["editor", editor.label],
+    ["performance", performance.title],
+  ]}
+>
+  <SparkPiece {lang} />
+  <SparkCompare {lang} />
+  <section class="project-section editor-section" id="editor" aria-labelledby="editor-title">
+    <div class="section-copy">
+      <h2 id="editor-title">{editor.title}</h2>
+      <p>{editor.text}</p>
+    </div>
+    <SparkWorkspace {copy} />
+  </section>
+  <div class="project-section split release-steps">
+    <section id="upload" class="section-copy">
+      <h2>{upload.title}</h2>
+      <p>{upload.text}</p>
+    </section>
+    <section id="performance" class="section-copy">
+      <h2>{performance.title}</h2>
+      <p>{performance.text}</p>
+      <p>{performance.compare}</p>
+    </section>
+  </div>
+  <section class="project-section split" id="direction" aria-labelledby="lesson-title">
+    <div class="section-copy">
+      <h2 id="lesson-title">{review.title}</h2>
+      <p>{review.next}</p>
+      <a class="project-link" href="/projects/spark/learned.webp" target="_blank" rel="noopener" data-zoom-single data-zoom-alt={review.lessonAlt}>{review.lessons}</a>
+    </div>
+    <figure class="lesson">
+      <div class="lesson-bar">
+        <span>{review.preview}</span>
+        <a href="/posts/2026-vibe-design/">{review.source}</a>
+      </div>
+      <blockquote class="lesson-page" cite="/posts/2026-vibe-design/">
+        <p aria-hidden="true">{review.passage[0]}</p>
+        <p><mark>{review.passage[1]}</mark></p>
+        <p aria-hidden="true">{review.passage[2]}</p>
+      </blockquote>
+      <label>
+        <span>{copy.rule}</span>
+        <span class="decision">
+          <input type="checkbox" role="switch" checked aria-label={copy.keepRule} />
+          <span>{copy.keepRule}</span><span>{copy.skipRule}</span>
+        </span>
+      </label>
+      <figcaption>{review.privacy}</figcaption>
+    </figure>
+  </section>
+</ProjectLayout>

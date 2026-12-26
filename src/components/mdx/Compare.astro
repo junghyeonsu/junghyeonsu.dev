@@ -1,0 +1,44 @@
+---
+import { dimensionsOf, type Still, urlOf } from "@/lib/media";
+
+interface Props {
+  before: Still;
+  after: Still;
+  caption?: string;
+  wide?: boolean;
+  start?: number;
+}
+const { before, after, caption, wide = true, start = 50 } = Astro.props;
+const en = Astro.url.pathname.startsWith("/en/");
+const a = before.caption || (en ? "Before" : "이전");
+const b = after.caption || (en ? "After" : "이후");
+if (
+  !before.alt?.trim() ||
+  !after.alt?.trim() ||
+  !before.src ||
+  !after.src ||
+  !Number.isFinite(start) ||
+  start < 0 ||
+  start > 100
+)
+  throw new Error("Compare needs both images with alt text and a start between 0 and 100.");
+---
+
+<figure class:list={["not-prose", "comparison", { wide }]} style={`--reveal:${start}%`}>
+  <div class="comparison-images">
+    <img {...await dimensionsOf(before.src)} loading="lazy" decoding="async" src={urlOf(before.src)} alt={before.alt} />
+    <img {...await dimensionsOf(after.src)} loading="lazy" decoding="async" src={urlOf(after.src)} alt={after.alt} />
+    <span class="split" aria-hidden="true"
+      ><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"></path></svg></span
+    >
+    <input
+      type="range"
+      min="0"
+      max="100"
+      value={start}
+      aria-label={en ? "Compare " + a + " and " + b : a + " 화면과 " + b + " 화면 비교"}
+    />
+  </div>
+  <div class="sides"><span>{a}</span><span>{b}</span></div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

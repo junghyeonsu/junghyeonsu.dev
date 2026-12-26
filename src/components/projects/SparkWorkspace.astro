@@ -1,0 +1,103 @@
+---
+import { coverFiles, type spark } from "@/data/spark";
+import SparkReview from "./SparkReview.astro";
+import SparkWeek from "./SparkWeek.astro";
+import "@/styles/workspace.css";
+
+interface Props {
+  copy: (typeof spark)[keyof typeof spark];
+}
+const { copy } = Astro.props;
+const desk = copy.workspace;
+const views = [
+  {
+    key: "video",
+    name: copy.board,
+    file: "board.webp",
+    alt: copy.boardAlt,
+    icon: "M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Zm0 0L2 5l18-3 1 4L3 9Zm4-5 3 4m3-5 3 4",
+  },
+  {
+    key: "script",
+    name: desk.script,
+    file: "stills/script.png",
+    alt: desk.scriptAlt,
+    icon: "M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10m-7-7 7 7h-5a2 2 0 0 1-2-2V3Zm-5 9h3m-3 4h8",
+  },
+  {
+    key: "covers",
+    name: desk.reference,
+    file: "stills/covers.png",
+    alt: desk.referencesAlt,
+    icon: "M4 4h16v16H4z M4 17l5-5 3 3 4-5 4 5 M9 8h.1",
+  },
+  {
+    key: "workflow",
+    name: copy.week.title,
+    file: "stills/flow.png",
+    alt: desk.workflowAlt,
+    icon: "M3 3h7v7H3z M14 14h7v7h-7z M6.5 10v4a3.5 3.5 0 0 0 3.5 3.5h4",
+  },
+];
+---
+
+<section class="spark-workspace" aria-label={copy.tour}>
+  <div class="workbench">
+    <div class="desk-sidebar">
+      <div class="window-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+      <img class="window-brand" src="/projects/spark/wordmark.svg" width="98" height="31" alt="Spark" />
+      <fieldset class="desk-nav">
+        <legend class="sr-only">{desk.name}</legend>
+        {views.map(({ key, icon }, i) => (
+          <label>
+            <input class="sr-only" type="radio" name="view" value={key} checked={i === 0} aria-controls={`panel-${key}`} />
+            <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
+            {desk.tabs[i]}
+          </label>
+        ))}
+      </fieldset>
+    </div>
+    <div class="desk-views">
+      {views.map(({ key, name, file, alt }) => (
+        <section id={`panel-${key}`} class="desk-view" aria-labelledby={`label-${key}`}>
+          <div class="view-title">
+            <h3 id={`label-${key}`}>{name}</h3>
+            <a href={`/projects/spark/${file}`} target="_blank" rel="noopener" data-zoom-single data-zoom-alt={alt} aria-label={desk.image}>
+              <span>{desk.image}</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+            </a>
+          </div>
+          {key === "video" && <SparkReview copy={copy} />}
+          {key === "script" && (
+            <div class="desk-script">
+              <h4>{desk.question}</h4>
+              {desk.scriptLines.map((line) => <p>{line}</p>)}
+              <small>{desk.excerpt}</small>
+            </div>
+          )}
+          {key === "covers" && (
+            <fieldset class="desk-covers">
+              <legend>{desk.pick}</legend>
+              {desk.covers.map(([title, note], i) => (
+                <>
+                  <label>
+                    <input type="radio" class="sr-only" name="poster" checked={i === 0} aria-label={title} aria-describedby={`describe-${i}`} />
+                    <img src={`/projects/spark/stills/${coverFiles[i]}.jpg`} width="960" height="540" loading="lazy" alt={title} />
+                  </label>
+                  <figure>
+                    <a href={`/projects/spark/stills/${coverFiles[i]}.jpg`} target="_blank" rel="noopener" data-zoom-single data-zoom-alt={title} aria-label={title}>
+                      <img src={`/projects/spark/stills/${coverFiles[i]}.jpg`} width="960" height="540" loading="lazy" alt={title} />
+                    </a>
+                    <figcaption id={`describe-${i}`}><strong>{title}</strong>{note}</figcaption>
+                  </figure>
+                </>
+              ))}
+            </fieldset>
+          )}
+          {key === "workflow" && <SparkWeek copy={copy.week} />}
+        </section>
+      ))}
+    </div>
+  </div>
+  <p class="desk-hint">{desk.guide}</p>
+</section>

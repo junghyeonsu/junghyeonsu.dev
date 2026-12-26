@@ -1,0 +1,30 @@
+---
+import type { spark } from "@/data/spark";
+
+interface Props {
+  copy: (typeof spark)[keyof typeof spark]["week"];
+}
+const { copy } = Astro.props;
+---
+
+<section class="week" aria-label={copy.title}>
+  <div class="week-copy">
+    <p>{copy.body}</p>
+    <p>{copy.edit}</p>
+    <a class="project-link" href="/projects/spark/weekly.webp" target="_blank" rel="noopener" data-zoom-single data-zoom-alt={copy.screenAlt}>{copy.screen}</a>
+  </div>
+
+  <figure class="short">
+    <fieldset class="clips">
+      <legend class="sr-only">{copy.pick}</legend>
+      {copy.shots.map((name, index) => (
+        <label>
+          <input class="sr-only" type="radio" name="opening" checked={index === 0} />
+          <img src={`/projects/spark/shot-${index}.webp`} width="540" height="960" loading="lazy" alt="" />
+          <span>{name}</span>
+        </label>
+      ))}
+    </fieldset>
+    <figcaption>{copy.example}</figcaption>
+  </figure>
+</section>

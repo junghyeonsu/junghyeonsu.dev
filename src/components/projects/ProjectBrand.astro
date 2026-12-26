@@ -1,0 +1,40 @@
+---
+import SeedLogo from "@/assets/seed-logo.svg";
+import SparkLogo from "@/assets/spark-wordmark.svg";
+import type { Project } from "@/data/projects";
+import Wordmark from "./Wordmark.astro";
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+---
+
+<span class="project-brand">
+  {project === "spark" && <SparkLogo class="spark-signature" role="img" aria-label="Spark" />}
+  {project === "xref" && <Wordmark />}
+  {project === "seed" && <SeedLogo class="seed-signature" role="img" aria-label="SEED Design System" />}
+</span>
+
+<style>
+  .project-brand {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--brand-size, clamp(1.44rem, 2vw, 1.86rem));
+    line-height: 1;
+  }
+  .project-brand :global(.spark-signature) { height: 1.15em; width: auto; }
+  .project-brand :global(.spark-signature g) { fill: currentColor; }
+  .project-brand :global(.seed-signature) { height: 1.05em; width: auto; }
+  :global(.dark) .project-brand :global(.seed-signature) { filter: invert(1); }
+  .project-brand :global(.wordmark) {
+    display: inline-flex;
+    align-items: center;
+    gap: .21em;
+    font-size: 1em;
+    font-weight: 810;
+    letter-spacing: -.065em;
+    line-height: 1;
+  }
+  .project-brand :global(.wordmark svg) { width: 1.15em; height: 1.15em; }
+</style>

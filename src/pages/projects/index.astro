@@ -1,0 +1,55 @@
+---
+import Footer from "@/components/astro/Footer.astro";
+import Header from "@/components/astro/Header.astro";
+import Handle from "@/components/projects/Handle.astro";
+import ProjectBrand from "@/components/projects/ProjectBrand.astro";
+import SeedPiece from "@/components/projects/SeedPiece.astro";
+import XrefPiece from "@/components/projects/XrefPiece.astro";
+import { projectHref, projects } from "@/data/projects";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import "@/styles/tones.css";
+import "@/styles/projects.css";
+---
+
+<BaseLayout journal title="프로젝트" description="제가 쓰려고 만든 Spark와 xref, 당근에서 동료들과 만든 SEED 디자인 시스템을 소개해요.">
+  <Header />
+  <main id="content" class="projects-index">
+    <header class="projects-lead shell">
+      <h1>프로젝트</h1>
+      <nav aria-label="프로젝트 바로가기">
+        {projects.map(({ piece, name }) => <a href={`#${piece}`}>{piece === "seed" ? "SEED" : name}</a>)}
+      </nav>
+    </header>
+    {projects.map(({ piece, name, scope, description }) => (
+      <article class="work" id={piece} aria-labelledby={`${piece}-name`}>
+        <div class="work-text shell">
+          <h2 id={`${piece}-name`}>
+            <a href={projectHref(piece)}>
+              <ProjectBrand project={piece} />
+              <svg class="open-piece" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M4 16 16 4M5 4h11v11" />
+              </svg>
+            </a>
+          </h2>
+          <span class="work-scope">{scope === "personal" ? "개인 프로젝트" : "당근"}</span>
+          <p>{description}</p>
+        </div>
+        <div class="work-piece" data-piece={piece === "xref" ? piece : undefined}>
+          <a class:list={["work-scene", piece === "seed" && "seed-paper"]} href={projectHref(piece)} aria-label={`${name} 자세히 보기`}>
+            {piece === "spark" && (
+              <img class="work-spark" src="/projects/spark/board.webp" alt="Spark에서 영상 75장면과 에이전트 주석을 한눈에 보는 편집 화면" width="2000" height="1090" fetchpriority="high" />
+            )}
+            {piece === "xref" && <XrefPiece />}
+            {piece === "seed" && <SeedPiece lang="ko" />}
+          </a>
+          {piece === "xref" && <Handle name={name} ends={["링크 12개", "컬렉션 하나"]} />}
+        </div>
+      </article>
+    ))}
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  import "@/scripts/pieces";
+</script>

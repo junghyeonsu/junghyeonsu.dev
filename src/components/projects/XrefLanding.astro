@@ -1,0 +1,250 @@
+---
+import type { ProjectLanguage } from "@/data/projects";
+import { copy, folderColors, listed, memo } from "@/data/xref-landing";
+import { previewCollections } from "@/data/xref-preview";
+import ProjectLayout from "@/layouts/ProjectLayout.astro";
+import Folder from "./Folder.astro";
+import ProjectFilm from "./ProjectFilm.astro";
+import Wordmark from "./Wordmark.astro";
+import XrefDoor from "./XrefDoor.astro";
+import "@/styles/tones.css";
+import "@/styles/landing.css";
+
+interface Props {
+  lang: ProjectLanguage;
+}
+
+const { lang } = Astro.props;
+const { description, hero, wall, ask, save, decided, connect, door } = copy[lang];
+const collections = previewCollections(lang, wall);
+const shelf = collections.map(({ name, count, tone, covers }) => ({ name, count, tone, covers }));
+const tools = shelf[3];
+/** The rest of the fan, from the outside in. */
+const fanned = [
+  { ...shelf[2], place: -2 },
+  { ...shelf[0], place: 2 },
+  { ...shelf[1], place: -1 },
+  { ...shelf[4], place: 1 },
+];
+const { instant, color, open } = decided;
+---
+
+<ProjectLayout
+  project="xref"
+  {lang}
+  {description}
+  title={hero.title}
+  image={`/projects/xref/cover-${lang}.png`}
+  sections={[["library", hero.library], ["ask", hero.ask], ["connect", hero.connect]]}
+>
+  <a slot="action" class="project-cta" href="#library">
+    {hero.open}
+    <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14m-6-6 6 6 6-6" /></svg>
+  </a>
+  <ProjectFilm
+    slot="action"
+    {lang}
+    file={`/projects/xref/motion-${lang}`}
+    label={lang === "ko" ? "소개 영상" : "Watch film"}
+    seconds={22}
+    description={lang === "ko"
+      ? "메뉴가 늦게 열린다고 말하자 AI가 모션 컬렉션에서 메모 세 개를 찾아요. 예시 속 메뉴가 열리는 시간이 0.5초에서 0.18초로 줄어요."
+      : "An agent finds three saved notes on motion and uses them to shorten a sample menu animation from 500 to 180 milliseconds."}
+  />
+  <XrefDoor copy={door} collections={collections} />
+
+  <section class="opening" data-tone="purple" aria-labelledby="collection-heading">
+    <div class="stage">
+      <div class="hero">
+        <h2 id="collection-heading">{hero.explore}</h2>
+        <p class="lead">{wall.why}</p>
+      </div>
+      <div class="fan" aria-hidden="true">
+        {
+          fanned.map(({ place, ...folder }) => (
+            <Folder {...folder} covers={folder.covers.slice(-2)} style={`--n:${place}`} />
+          ))
+        }
+        <Folder {...tools} class="folder-main" style="--n:0" />
+      </div>
+      <div class="wall-paint" aria-hidden="true"></div>
+      <div class="wall">
+        <div class="wall-head">
+          <h2>{tools.name}<sup>{tools.count}</sup></h2>
+          <p class="wall-by">{wall.result}</p>
+        </div>
+        <div class="hang">
+          {
+            wall.refs.map(({ cover, title, why }) => (
+              <figure class="ref">
+                <span class="pic">
+                  <img src={`/projects/xref/${cover}.webp`} alt="" />
+                </span>
+                <figcaption>
+                  <strong>{title}</strong>
+                  {why}
+                </figcaption>
+              </figure>
+            ))
+          }
+          <p class="hang-note">{wall.note}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="plain" aria-labelledby="ask">
+    <h2 id="ask">{ask.title}</h2>
+    <div class="asked" data-state="answered">
+      <div class="question">
+        <p><span>{ask.question}</span></p>
+        <button class="send" type="button" aria-label={ask.send}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 19V5M6 11l6-6 6 6"></path>
+          </svg>
+        </button>
+      </div>
+      <ol class="listed" aria-hidden="true">
+        {
+          listed.map(({ name, tone, opened }, index) => (
+            <li class:list={[opened && "is-opened"]} style={`--k:${index}`}>
+              <span class="mini" data-tone={tone} />
+              {name}
+            </li>
+          ))
+        }
+      </ol>
+      <p class="trace">{ask.trace}</p>
+      <ul class="answers">
+        {
+          ask.picks.map(({ title, why, cover, quote }, index) => (
+            <li style={`--k:${index}`}>
+              <span class="pic">
+                {cover ? <img src={`/projects/xref/${cover}.webp`} alt="" /> : <span class="post"><q>{quote}</q></span>}
+              </span>
+              <h3>{title}</h3>
+              <p>{why}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <p class="note">{ask.note}</p>
+  </section>
+
+  <section class="room" data-tone="butter" aria-labelledby="save">
+    <div class="save">
+      <div>
+        <h2 id="save">{save.title}</h2>
+        <p class="said">{save.said}</p>
+        <p class="lead">{save.about}</p>
+      </div>
+      <div class="drop">
+        <Folder name={shelf[0].name} count={shelf[0].count + 1} tone={shelf[0].tone} class="drop-folder">
+          <span class="dropped"><span class="word">rauno.me/craft</span></span>
+        </Folder>
+        <figure class="memo">
+          <figcaption>{save.memo}</figcaption>
+          <blockquote lang="en">{memo}</blockquote>
+          <p>{save.note}</p>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <div class="plain">
+    <article class="decision">
+      <div>
+        <h2>{instant.title}</h2>
+        <p>{instant.about}</p>
+      </div>
+      <div class="demo demo-instant" data-open="false">
+        {
+          [instant.ours, instant.other].map((name, index) => (
+            <div class:list={["screen", index === 1 && "is-slow"]}>
+              <span class="screen-name">{name}</span>
+              <span class="lines"><i /><i /><i /><i /></span>
+              <span class="palette">
+                <b>{instant.field}</b>
+                <i />
+                <i />
+                <i />
+              </span>
+            </div>
+          ))
+        }
+        <button class="keycap" type="button" aria-label={instant.press}><kbd>⌘</kbd><kbd>K</kbd></button>
+      </div>
+    </article>
+
+    <article class="decision">
+      <div>
+        <h2>{color.title}</h2>
+        <p>{color.about}</p>
+      </div>
+      <div class="demo demo-color">
+        <div class="app" aria-hidden="true">
+          <span class="app-bar"><Wordmark /><i /><b /></span>
+          <Folder {...shelf[1]} tone="oxblood" class="painted" />
+        </div>
+        <fieldset class="swatches">
+          <legend>{color.pick}</legend>
+          {
+            Object.entries(folderColors).map(([tone, label], index) => (
+              <label data-tone={tone}>
+                <input type="radio" name="tone" value={tone} checked={index === 0} aria-label={label[lang]} />
+              </label>
+            ))
+          }
+        </fieldset>
+      </div>
+    </article>
+
+    <article class="decision">
+      <div>
+        <h2>{open.title}</h2>
+        <p>{open.about}</p>
+      </div>
+      <div class="demo demo-open" data-open="true" data-leaving={open.leaving} data-coming={open.coming}>
+        <figure>
+          <figcaption>{open.home}</figcaption>
+          <Folder {...shelf[2]} />
+          <label class="switch">
+            <input type="checkbox" role="switch" checked />
+            <span>{open.toggle}</span>
+          </label>
+        </figure>
+        <figure class="copied">
+          <figcaption>{open.site}</figcaption>
+          <Folder {...shelf[2]} />
+          <output></output>
+        </figure>
+      </div>
+    </article>
+  </div>
+
+  <section class="room" id="connect" data-tone="graphite" aria-labelledby="connect-title">
+    <div class="connect">
+      <div>
+        <h2 id="connect-title">{connect.title}</h2>
+        <p class="lead">{connect.lead}</p>
+      </div>
+      <ul class="ways">
+        {
+          connect.ways.map(({ title, about }) => (
+            <li>
+              <h3>{title}</h3>
+              <p>{about}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="note">{connect.note}</p>
+    </div>
+  </section>
+</ProjectLayout>
+
+<script>
+  import "@/scripts/opening";
+  import "@/scripts/landing";
+</script>

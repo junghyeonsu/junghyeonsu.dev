@@ -8,6 +8,17 @@ import {
   transformerNotationDiff,
 } from "@shikijs/transformers";
 
+// Some essays predate the layout's page title and start their sections at h1.
+// Shift that entire outline together, before Astro extracts headings for the table of contents.
+function sectionHeadings() {
+  return (tree) => {
+    if (!tree.children.some((node) => node.type === "heading" && node.depth === 1)) return;
+    for (const node of tree.children) {
+      if (node.type === "heading") node.depth = Math.min(6, node.depth + 1);
+    }
+  };
+}
+
 export default defineConfig({
   site: "https://junghyeonsu.com",
   integrations: [
@@ -17,10 +28,12 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    ssr: { noExternal: ["@seed-design/css"] },
   },
   markdown: {
+    remarkPlugins: [sectionHeadings],
     shikiConfig: {
-      theme: "github-dark",
+      theme: "github-dark-high-contrast",
       transformers: [
         transformerNotationHighlight(),
         transformerNotationDiff(),

@@ -1,0 +1,219 @@
+---
+import type { ProjectLanguage } from "@/data/projects";
+import { screens } from "@/data/spark-screens";
+
+interface Props {
+  lang: ProjectLanguage;
+}
+
+const { lang } = Astro.props;
+const en = lang === "en";
+---
+
+<section class="spark-gallery" id="workspace" aria-label={en ? "Spark screenshots" : "Spark 기능별 화면"}>
+  <fieldset class="screen-picker">
+    <legend class="sr-only">{en ? "Choose a feature" : "기능 선택"}</legend>
+    {screens.map(({ id, [lang]: { label } }, index) => (
+      <label>
+        <input class="sr-only" type="radio" name="feature" value={id} checked={index === 0} aria-controls={`screen-${id}`} />
+        {label}
+      </label>
+    ))}
+  </fieldset>
+  <div class="screen-reel" data-zoom-track>
+    {screens.map(({ id, file, size, [lang]: { caption, alt } }, index) => {
+      const src = `/projects/spark/${file}`;
+      return (
+        <figure class="screen-slide" id={`screen-${id}`}>
+          <a
+            class="screen-photo"
+            style={{ "--ratio": size[0] / size[1] }}
+            href={src}
+            aria-label={(en ? "Enlarge screenshot. " : "크게 보기. ") + alt}
+            target="_blank"
+            rel="noopener"
+            data-zoom-src={src}
+            data-zoom-alt={alt}
+          >
+            <picture>
+              {id !== "edit" && (
+                <source media="(max-width: 37.5rem)" srcset={`/projects/spark/stills/${id}-mobile.webp`} />
+              )}
+              <img
+                src={src}
+                alt={alt}
+                width={size[0]}
+                height={size[1]}
+                fetchpriority={index === 0 ? "high" : "auto"}
+                loading={index === 0 ? "eager" : "lazy"}
+              />
+            </picture>
+          </a>
+          <figcaption>{caption}</figcaption>
+        </figure>
+      );
+    })}
+  </div>
+</section>
+
+<script>
+  for (const gallery of document.querySelectorAll<HTMLElement>(".spark-gallery")) {
+    const reel = gallery.querySelector<HTMLElement>(".screen-reel");
+    if (!reel) continue;
+    const choices = [...gallery.querySelectorAll<HTMLInputElement>(".screen-picker input")];
+    const photos = [...reel.querySelectorAll<HTMLAnchorElement>(".screen-photo")];
+
+    const select = (index: number) => {
+      choices[index].checked = true;
+      photos.forEach((photo, i) => {
+        photo.tabIndex = i === index ? 0 : -1;
+      });
+    };
+    const show = (index: number) => {
+      reel.scrollLeft = reel.clientWidth * index;
+      select(index);
+    };
+    choices.forEach((choice, index) => {
+      choice.addEventListener("change", () => show(index));
+      photos[index].addEventListener("focus", () => show(index));
+    });
+    let width = reel.clientWidth;
+    const sync = () => {
+      // WebKit can retain a pixel offset after rotation instead of the selected photo.
+      if (width !== reel.clientWidth) {
+        width = reel.clientWidth;
+        reel.scrollLeft = width * choices.findIndex((choice) => choice.checked);
+        return;
+      }
+      const index = Math.round(reel.scrollLeft / width);
+      if (choices[index] && !choices[index].checked) select(index);
+    };
+    reel.addEventListener("scroll", sync, { passive: true });
+    new ResizeObserver(sync).observe(reel);
+    select(0);
+    sync();
+  }
+</script>
+
+<style>
+  .spark-gallery {
+    scroll-margin-top: 1.5rem;
+    width: 100%;
+    margin-inline: auto;
+    min-width: 0;
+    --radius: clamp(.8rem, 1.4vw, 1.32rem);
+  }
+  .screen-picker {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    column-gap: clamp(.15rem, .42vw, .62rem);
+    min-inline-size: 0;
+    margin: 0 auto clamp(1.25rem, 2.6vw, 2.5rem);
+    color: var(--ink);
+  }
+  .screen-picker label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    border-radius: 2rem;
+    padding-inline: clamp(.95rem, 1.45vw, 1.4rem);
+    font-size: 1rem;
+    letter-spacing: -.024em;
+    font-weight: 565;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .screen-picker label:has(:checked) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .screen-picker label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .screen-reel {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .screen-slide {
+    position: relative;
+    min-width: 0;
+    flex: none;
+    width: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    scroll-margin-block-start: 6.2rem;
+    margin: 0;
+  }
+  .screen-photo {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    isolation: isolate;
+    /* Fit each app window without cropping it or adding bars. */
+    width: min(100%, calc(min(62.5%, max(25rem, 79svh)) * var(--ratio)));
+    aspect-ratio: var(--ratio);
+    margin-inline: auto;
+    background: #191a1c;
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 1px #16172b24;
+  }
+  .screen-photo[data-zoom-src] { cursor: zoom-in; }
+  .screen-photo:focus-visible { outline: 3px solid #a9c7ff; outline-offset: -5px; }
+  .screen-photo picture { display: contents; }
+  .screen-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+  }
+  .screen-slide figcaption {
+    color: var(--soft);
+    text-align: center;
+    line-height: 1.6;
+    margin: 1.25rem auto 0;
+    font-size: 1rem;
+    font-weight: 480;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+    padding-inline: .5rem;
+  }
+  @media (hover: hover) {
+    .screen-picker label:not(:has(:checked)):hover { background: color-mix(in srgb,var(--ink) 7%,transparent); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .screen-picker label { transition: background-color 150ms, color 150ms, scale 130ms ease-out; }
+    .screen-picker label:active { scale:.97; }
+  }
+  @media (max-width: 37.5rem) {
+    .screen-picker { column-gap: .1rem; margin-bottom: 1.2rem; }
+    .screen-picker label { font-size: .92rem; padding-inline: clamp(.43rem, 2.65vw, .88rem); }
+    .screen-picker:lang(en) label {
+      font-size: clamp(.8125rem, 3.65vw, .89rem);
+      padding-inline: clamp(.22rem, 1.55vw, .72rem);
+    }
+    .screen-slide figcaption { font-size: .935rem; margin-top: 1rem; }
+    .screen-photo { width: 100%; aspect-ratio: 1; }
+    /* The original 2000 × 1090 editor capture has a 396px notes pane on the right. */
+    #screen-edit img {
+      position: absolute;
+      max-width: none;
+      height: auto;
+      width: calc(100% * 2000 / 396);
+      right: 0;
+      top: calc(-100% * 280 / 396);
+    }
+  }
+  @media (scripting: none) {
+    .screen-picker { display: none; }
+    .screen-reel { display: grid; gap: 2rem; }
+  }
+  @media (forced-colors: active) {
+    .screen-picker label:has(:checked) { outline: 2px solid Highlight; }
+  }
+</style>

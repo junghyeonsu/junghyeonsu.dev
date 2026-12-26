@@ -1,24 +1,24 @@
 ---
 import Footer from "@/components/astro/Footer.astro";
 import Header from "@/components/astro/Header.astro";
+import Lightbox from "@/components/astro/Lightbox.astro";
 import BaseLayout from "./BaseLayout.astro";
+import "@/styles/reading.css";
 
 interface Props {
-  title?: string;
+  title: string;
   description?: string;
   image?: string;
+  lang?: "ko" | "en";
 }
-
-const { title, description, image } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description} image={image}>
-  <Header />
-  <main
-    class="flex items-start relative w-full max-w-[800px] xl:max-w-[1100px] mx-auto my-[50px] px-5"
-    style="word-break: keep-all; overflow-wrap: break-word; line-height: 1.7; letter-spacing: -0.04px;"
-  >
+<BaseLayout {...Astro.props} journal>
+  <slot name="head" slot="head" />
+  <Header lang={Astro.props.lang} />
+  <main id="content" class="reader">
     <slot />
   </main>
+  <Lightbox />
   <Footer />
 </BaseLayout>

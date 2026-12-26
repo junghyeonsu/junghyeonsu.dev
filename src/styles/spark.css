@@ -1,0 +1,174 @@
+/* The blue mark and warm paper belong to Spark. Align the page with June's reading column. */
+.spark {
+  --ink: #191a1d;
+  --muted: #585961;
+  --rule: #d9d9d7;
+  position: relative;
+  isolation: isolate;
+  --blue: #425dc2;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  letter-spacing: -0.025em;
+}
+.dark .spark {
+  --ink: #f6f5f1;
+  --muted: #bbbdc6;
+  --rule: #414246;
+  --blue: #acbaff;
+}
+html:has(.spark) { scroll-padding-top: 0; }
+.spark :focus-visible {
+  outline: 3px solid #748eff;
+  outline-offset: 4px;
+}
+.spark button { cursor: pointer; }
+.spark button:disabled { opacity: 0.54; cursor: default; }
+
+.spark::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(49rem, 77vw, 78rem);
+  background:
+    linear-gradient(to bottom, transparent 65%, var(--paper) 100%),
+    radial-gradient(ellipse 41% 30% at 5% 58%, #ffdbcfba 3%, transparent 77%),
+    radial-gradient(ellipse 50% 39% at 80% 57%, #fff0d9 16%, transparent 80%),
+    radial-gradient(ellipse 57% 24% at 41% 25%, #dffeff 0, transparent 89%),
+    radial-gradient(ellipse 25% 12% at 74% 11%, #fff7f3 0, transparent 83%),
+    radial-gradient(ellipse 68% 60% at 4% -6%, #bceafb 0, transparent 85%),
+    linear-gradient(163deg, #d8effe 2%, #fbfdff 35%, #fffcf5 47%, #c1dbff 84%);
+}
+.dark .spark::before {
+  background:
+    linear-gradient(transparent 55%, var(--paper) 100%),
+    radial-gradient(ellipse 60% 50% at 5% 40%, #303965, transparent),
+    radial-gradient(ellipse 60% 45% at 85% 55%, #46313e, transparent),
+    linear-gradient(148deg, #152c3f, #15191f 60%, #2d315e);
+}
+
+.spark .product-intro { padding-bottom: clamp(1.38rem, 1.9vw, 1.92rem); }
+.spark .spark-gallery { width: var(--product-width); }
+.spark .screen-reel { filter: drop-shadow(0 22px 24px #24283d1e); }
+.spark .editor-section { width: 100%; }
+.editor-section .section-copy {
+  width: min(66rem, 100% - var(--edge) * 2);
+  margin: 0 auto clamp(1.75rem, 3.5vw, 3rem);
+}
+.editor-section .section-copy p { max-width: 36rem; }
+.spark .release-steps { align-items: start; }
+.release-steps > section { scroll-margin-top: 12svh; }
+@media (max-width: 52rem) {
+  .spark .release-steps { gap: 3.55rem; }
+}
+@media (max-width: 37.5rem) {
+  .spark .spark-gallery { width: calc(100% - 2rem); }
+}
+.spark-frame {
+  display: block;
+  background: #25262b url("/projects/spark/board.webp") no-repeat;
+  border-radius: 5px;
+}
+.lesson { min-width: 0; container-type: inline-size; }
+.lesson-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  font-size: .9rem;
+  color: var(--soft);
+}
+.lesson-bar a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
+.lesson-page {
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  align-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: clamp(.8rem, 2.6cqw, 1.1rem);
+  background: #f3f1e9;
+  color: #23211a;
+  padding: 1.25rem 12%;
+  line-height: 1.58;
+  font-size: clamp(.91rem, 3.1cqw, 1.14rem);
+  letter-spacing: -.034em;
+  gap: 1em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  box-shadow: inset 0 0 0 1px #1a190f10;
+}
+.lesson-page p:first-child { align-self: end; }
+.lesson-page p:last-child { align-self: start; }
+.lesson-page mark { background: transparent; color: inherit; box-decoration-break: clone; }
+.lesson:has(input:checked) .lesson-page p[aria-hidden] { opacity: 0; }
+.lesson:has(input:checked) .lesson-page p:nth-child(2) {
+  font-weight: 680;
+  transform: scale(1.16);
+}
+.lesson:has(input:checked) mark { background: #ffe389; }
+@media (max-width: 26rem) {
+  .lesson-page { aspect-ratio: auto; min-height: 15.5rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lesson-page p { transition: opacity .17s ease-out, transform .25s var(--ease-out); }
+  .lesson-page mark { transition: background-color .2s; }
+}
+.lesson figcaption {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--muted);
+  margin-top: 1.25rem;
+  text-wrap: balance;
+}
+.lesson label {
+  display: block;
+  border-bottom: 1px solid var(--rule);
+  padding: 1.4rem 0.4rem;
+  font-size: 1.065rem;
+  cursor: pointer;
+  font-weight: 570;
+}
+.decision { display: flex; gap: 0.72rem; align-items: center; margin-top: 0.64rem; font-size: 0.94rem; }
+.decision input {
+  appearance: none;
+  border-radius: 100px;
+  width: 2.2rem;
+  padding: 3px;
+  background: #747580;
+  cursor: pointer;
+}
+.decision input::before {
+  display: block;
+  content: "";
+  width: 0.94rem;
+  height: 0.94rem;
+  background: white;
+  border-radius: 50%;
+}
+.decision input:checked { background: #526cd6; }
+.decision input:checked::before { transform: translateX(calc(1.26rem - 6px)); }
+.decision input:not(:checked) + span, .decision input:checked + span + span { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .decision input::before { transition: transform 170ms var(--ease-out); }
+}
+@media (forced-colors: active) {
+  .decision input { appearance: auto; }
+  .decision input::before { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spark button, .spark-notes .spark-frame {
+    transition: opacity .17s, color .17s, scale .17s var(--ease-out), translate .18s var(--ease-out);
+  }
+  .spark button:active { scale: .96; }
+  .spark-notes fieldset label:has(:checked) + .spark-note { animation: spark-in .22s var(--ease-out); }
+  @keyframes spark-in {
+    from { opacity: 0; transform: translateY(4px); }
+  }
+}

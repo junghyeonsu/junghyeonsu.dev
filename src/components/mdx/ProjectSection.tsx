@@ -41,7 +41,7 @@ export default function ProjectSection({
     <section className="mb-8 last:mb-0">
       <header className="mb-3">
         <h3 className="text-base font-semibold m-0 leading-tight">{title}</h3>
-        <span className="text-xs text-gray-400 dark:text-gray-500">{period}</span>
+        <span className="text-xs text-[var(--soft)]">{period}</span>
       </header>
       <div className="text-sm leading-relaxed">{children}</div>
     </section>

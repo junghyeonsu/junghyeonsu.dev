@@ -1,32 +1,23 @@
 ---
 import { getCollection, render } from "astro:content";
-import { mdxComponents } from "@/components/mdx";
+import MdxContent from "@/components/mdx/MdxContent.astro";
 import PostLayout from "@/layouts/PostLayout.astro";
 
 const portfolioEntries = await getCollection("portfolio");
 const portfolio = portfolioEntries[0];
 
-// biome-ignore lint/suspicious/noImplicitAnyLet: Content type is inferred from render
-let Content;
-
-if (portfolio) {
-  const rendered = await render(portfolio);
-  Content = rendered.Content;
-}
+const Content = portfolio ? (await render(portfolio)).Content : undefined;
 ---
 
-<PostLayout
-  title="포트폴리오"
-  description="정현수 포트폴리오"
->
+<PostLayout title="포트폴리오" description="정현수 포트폴리오">
   <article class="portfolio-page w-full max-w-[800px] mx-auto">
     {
       Content ? (
         <div class="portfolio-content">
-          <Content components={mdxComponents} />
+          <MdxContent Content={Content} />
         </div>
       ) : (
-        <p>포트폴리오를 불러올 수 없습니다.</p>
+        <p>포트폴리오를 불러오지 못했어요.</p>
       )
     }
   </article>
@@ -43,15 +34,11 @@ if (portfolio) {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: #9ca3af;
+    color: var(--soft);
     margin-top: 3rem;
     margin-bottom: 1rem;
     border: none;
     padding: 0;
-  }
-
-  :global(.dark) .portfolio-content :global(h2) {
-    color: #6b7280;
   }
 
   .portfolio-content :global(h2:first-of-type) {
@@ -76,7 +63,7 @@ if (portfolio) {
   }
 
   .portfolio-content :global(li::marker) {
-    color: #9ca3af;
+    color: var(--soft);
   }
 
   :global(.dark) .portfolio-content :global(li::marker) {
@@ -96,7 +83,7 @@ if (portfolio) {
   }
 
   .portfolio-content :global(a:hover) {
-    text-decoration-color: #9ca3af;
+    text-decoration-color: var(--soft);
   }
 
   :global(.dark) .portfolio-content :global(a) {

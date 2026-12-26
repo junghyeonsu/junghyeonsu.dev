@@ -99,12 +99,10 @@ function Overlay({ title, isExternal }: { title: string; isExternal: boolean }) 
 
 function Thumbnail({
   thumb,
-  title,
   showGithubPlaceholder,
   showSeedPlaceholder,
 }: {
   thumb?: string;
-  title: string;
   showGithubPlaceholder: boolean;
   showSeedPlaceholder: boolean;
 }) {
@@ -120,7 +118,7 @@ function Thumbnail({
     return (
       <img
         src={thumb}
-        alt={title}
+        alt=""
         className="w-full h-full object-cover"
         loading="lazy"
         draggable={false}
@@ -183,7 +181,7 @@ function EvidenceCard({ id, type, title, href, thumb }: EvidenceCardProps) {
   const isExternal = isExternalHref(href);
   const isClickable = !!href;
   const showGithubPlaceholder = type === "github" && !thumb;
-  const showSeedPlaceholder = type === "link" && isSeedHref(href);
+  const showSeedPlaceholder = !thumb && type === "link" && isSeedHref(href);
   const isZoomable = type === "image" && !!thumb && !href;
 
   const cardClasses =
@@ -201,7 +199,6 @@ function EvidenceCard({ id, type, title, href, thumb }: EvidenceCardProps) {
       >
         <Thumbnail
           thumb={thumb}
-          title={title}
           showGithubPlaceholder={showGithubPlaceholder}
           showSeedPlaceholder={showSeedPlaceholder}
         />
@@ -222,7 +219,6 @@ function EvidenceCard({ id, type, title, href, thumb }: EvidenceCardProps) {
       >
         <Thumbnail
           thumb={thumb}
-          title={title}
           showGithubPlaceholder={showGithubPlaceholder}
           showSeedPlaceholder={showSeedPlaceholder}
         />
@@ -235,7 +231,6 @@ function EvidenceCard({ id, type, title, href, thumb }: EvidenceCardProps) {
     <div id={id} className={cardClasses}>
       <Thumbnail
         thumb={thumb}
-        title={title}
         showGithubPlaceholder={showGithubPlaceholder}
         showSeedPlaceholder={showSeedPlaceholder}
       />
