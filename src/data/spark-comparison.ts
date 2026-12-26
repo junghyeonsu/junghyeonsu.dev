@@ -1,36 +1,40 @@
-// Both pairings come from the One More Round outline. These are examples, not a published feed.
+// Two title and thumbnail pairs from the same edit. The first is the one picked in Spark.
 export const exampleCaption = {
-  ko: "〈한 판 더〉를 기획할 때 쓴 제목과 썸네일로 만든 예시예요.",
-  en: "These sample titles and thumbnails are from the outline for One More Round.",
+  ko: "〈지식 신분제〉의 실제 시안이에요. 바꾼 내용은 이 페이지에서만 보여요.",
+  en: "These are drafts for The Knowledge Divide. Your changes stay on this page.",
 };
 
 export const thumbnailOptions = [
   {
-    file: "02-B.jpg",
+    file: "access-denied.webp",
     ko: {
-      alt: "같은 룰 다른 게임. 나란히 놓인 A와 B 키캡",
-      title: "똑같이 4.87m인데, 왜 한쪽만 더 아까울까?",
+      label: "초록 모니터",
+      alt: "모니터에 초록색으로 빛나는 ‘권한이 없습니다.’ 문구와 그 뒤로 희미하게 보이는 클로드 로고",
+      title: "AI한테 같은 걸 물어도 누군가는 답을 못 받는다",
     },
     en: {
-      alt: "Two keycaps marked A and B under the words Same rules, different games",
-      title: "Both throws went 4.87 m. Why does only one feel like a near miss?",
+      label: "Monitor",
+      alt: "Green lettering on a monitor reads “Access denied.” A faint Claude logo sits behind it.",
+      title: "We ask AI the same question. Only some of us get an answer.",
     },
   },
   {
-    file: "02-A.jpg",
+    file: "bookshelf.webp",
     ko: {
-      alt: "한 판 더라고 적힌 주황색 엔터 키",
-      title: "‘한 판 더’를 누르게 만들면 좋은 게임일까?",
+      label: "책가도",
+      alt: "책가도 속 책 더미 위에 놓인 노트북과 클로드 로고, 세로로 적힌 ‘지식 신분제’",
+      title: "AI 앞에서 우리는 평등할까?",
     },
     en: {
-      alt: "An orange Enter key marked One more round",
-      title: "Is a game good if it makes you want one more round?",
+      label: "Bookshelf",
+      alt: "A laptop with the Claude logo sits among stacks of books in a traditional Korean painting. The lettering reads “The Knowledge Divide.”",
+      title: "Are we all equal when it comes to AI?",
     },
   },
 ] as const satisfies readonly [ThumbnailOption, ThumbnailOption];
 
 interface ThumbnailOption {
   file: string;
-  ko: { alt: string; title: string };
-  en: { alt: string; title: string };
+  ko: { label: string; alt: string; title: string };
+  en: { label: string; alt: string; title: string };
 }

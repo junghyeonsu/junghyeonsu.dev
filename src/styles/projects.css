@@ -83,20 +83,10 @@
   aspect-ratio: 1.62;
   container-type: inline-size;
 }
-#spark .work-scene {
-  background: radial-gradient(ellipse at 85% 25%, #ffe8ce 3%, transparent 55%), linear-gradient(135deg, #bcdffe, #e2e8fa 54%, #c6d6ff);
-}
-.work-spark {
-  width: 88%;
-  height: auto;
-  border-radius: 1.05cqw;
-  box-shadow: 0 1px 3px #13132b3b, 0 3.6cqw 6.5cqw -1.6cqw #1c244a5e;
-}
 #xref .work-scene { background: #ff652e; }
 #seed .work-scene { min-height: 22rem; }
 @media (max-width: 40rem) {
   .work-scene { aspect-ratio: 1.35; }
-  .work-spark { width: 94%; border-radius: 1.35cqw; }
 }
 @media (hover: hover) {
   .projects-lead a:hover { text-decoration: underline; }

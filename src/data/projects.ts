@@ -15,7 +15,7 @@ export const projects = [
     name: "Spark",
     scope: "personal",
     description:
-      "컨텐츠 제작에 쓰는 Mac 앱이에요. 대본을 읽으며 녹음하고, 에이전트와 함께 영상을 편집해요.",
+      "대본을 읽고 녹음하면 에이전트가 목소리에 맞춰 영상을 편집해요. 제목과 썸네일까지 한곳에서 고르는 Mac 앱이에요.",
   },
   {
     piece: "xref",

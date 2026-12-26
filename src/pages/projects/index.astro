@@ -4,6 +4,7 @@ import Header from "@/components/astro/Header.astro";
 import Handle from "@/components/projects/Handle.astro";
 import ProjectBrand from "@/components/projects/ProjectBrand.astro";
 import SeedPiece from "@/components/projects/SeedPiece.astro";
+import SparkPiece from "@/components/projects/SparkPiece.astro";
 import XrefPiece from "@/components/projects/XrefPiece.astro";
 import { projectHref, projects } from "@/data/projects";
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -34,16 +35,14 @@ import "@/styles/projects.css";
           <span class="work-scope">{scope === "personal" ? "개인 프로젝트" : "당근"}</span>
           <p>{description}</p>
         </div>
-        <div class="work-piece" data-piece={piece === "xref" ? piece : undefined}>
-          <a class:list={["work-scene", piece === "seed" && "seed-paper"]} href={projectHref(piece)} aria-label={`${name} 자세히 보기`}>
-            {piece === "spark" && (
-              <img class="work-spark" src="/projects/spark/board.webp" alt="Spark에서 영상 75장면과 에이전트 주석을 한눈에 보는 편집 화면" width="2000" height="1090" fetchpriority="high" />
-            )}
-            {piece === "xref" && <XrefPiece />}
-            {piece === "seed" && <SeedPiece lang="ko" />}
-          </a>
-          {piece === "xref" && <Handle name={name} ends={["링크 12개", "컬렉션 하나"]} />}
-        </div>
+        {piece === "spark" ? <SparkPiece /> : (
+          <div class="work-piece" data-piece={piece === "xref" ? piece : undefined}>
+            <a class:list={["work-scene", piece === "seed" && "seed-paper"]} href={projectHref(piece)} aria-label={`${name} 자세히 보기`}>
+              {piece === "xref" ? <XrefPiece /> : <SeedPiece lang="ko" />}
+            </a>
+            {piece === "xref" && <Handle name={name} ends={["링크 12개", "컬렉션 하나"]} />}
+          </div>
+        )}
       </article>
     ))}
   </main>

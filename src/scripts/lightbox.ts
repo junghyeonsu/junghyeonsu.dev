@@ -45,10 +45,14 @@ function initViewer() {
     item.addEventListener("click", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
       e.preventDefault();
-      // Keep swipes inside the current folder or search result.
+      // A gallery can have its own sequence alongside the other images on the page.
+      const track = item.closest("[data-zoom-track]");
       items = item.hasAttribute("data-zoom-single")
         ? [item]
-        : openers.filter((opener) => opener.getClientRects().length > 0);
+        : openers.filter(
+            (opener) =>
+              opener.closest("[data-zoom-track]") === track && opener.getClientRects().length > 0,
+          );
       show(items.indexOf(item));
       dialog.showModal();
     });

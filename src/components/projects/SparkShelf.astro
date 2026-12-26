@@ -1,0 +1,222 @@
+---
+import type { ProjectLanguage } from "@/data/projects";
+import { coverFiles, spark } from "@/data/spark";
+import { thumbnailOptions } from "@/data/spark-comparison";
+import SparkScreen from "./SparkScreen.astro";
+
+interface Props {
+  lang: ProjectLanguage;
+}
+const { lang } = Astro.props;
+const { workspace, references } = spark[lang];
+const base = "/projects/spark/stills/";
+const saved = coverFiles.map((file, i) => ({
+  src: `${base}${file}.jpg`,
+  alt: workspace.covers[i][0],
+  caption: workspace.covers[i].join(" · "),
+}));
+const drafts = thumbnailOptions.map((option) => ({
+  src: base + option.file,
+  alt: option[lang].alt,
+  caption: option[lang].title,
+}));
+// The front of the stack opens into the two middle slots.
+const prints = [saved[2], saved[0], saved[5], saved[3], saved[1], ...drafts, saved[4]];
+const order = [-3, -1, 2, 3, -2, 0, 1, 4];
+---
+
+<section class="proofs" id="references" aria-labelledby="references-title">
+  <div class="proof-stage">
+    <div class="chapter-heading">
+      <h2 id="references-title">{references.title}</h2>
+      <p>{references.text}</p>
+      <div class="proof-links">
+        <SparkScreen {lang} screen="reference" />
+        <a href="#publishing">{references.open} ↓</a>
+      </div>
+    </div>
+    <div class="proof-pack">
+      <button class="unfold" type="button" hidden aria-controls="proof-grid">
+        <span>{lang === "ko" ? "8장 펼쳐 보기" : "View all 8"} ↓</span>
+      </button>
+      <div id="proof-grid" class="proof-grid" data-zoom-track>
+        {prints.map(({ src, caption, alt }, i) => (
+          <a data-place={order[i]} href={src} target="_blank" rel="noopener" data-zoom-src={src} data-zoom-alt={caption}>
+            <img src={src} alt={alt} width="960" height="540" loading="lazy" />
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { still } from "@/scripts/still";
+
+  function spread(shelf: HTMLElement) {
+    const stage = shelf.querySelector<HTMLElement>(".proof-stage")!;
+    const grid = shelf.querySelector<HTMLElement>(".proof-grid")!;
+    const unfold = shelf.querySelector<HTMLButtonElement>(".unfold")!;
+    const prints = [...grid.querySelectorAll<HTMLAnchorElement>("a")];
+    let animations: Animation[] = [];
+    let track = 0;
+    let queued = false;
+    let previous = -1;
+
+    function paint() {
+      queued = false;
+      if (!track) return;
+      const distance = -shelf.getBoundingClientRect().top;
+      const progress = grid.matches(":has(:focus-visible)") ? 1 : Math.min(1, Math.max(0, distance / track));
+      if (progress === previous) return;
+      previous = progress;
+      const open = progress >= .64;
+      if (unfold.hidden !== open) {
+        // Treat the entire stack as one target while the prints overlap.
+        const keyboard = unfold.matches(":focus-visible");
+        unfold.hidden = open;
+        grid.inert = !open;
+        if (keyboard) prints[0].focus({ preventScroll: true });
+      }
+      for (const animation of animations) animation.currentTime = progress * 1000;
+    }
+
+    function schedule() {
+      if (track && !queued) {
+        queued = true;
+        requestAnimationFrame(paint);
+      }
+    }
+
+    function measure() {
+      for (const animation of animations) animation.cancel();
+      animations = [];
+      track = 0;
+      previous = -1;
+      unfold.hidden = true;
+      grid.inert = false;
+      shelf.removeAttribute("data-live");
+      if (still.matches || stage.offsetHeight > innerHeight + 1) return;
+
+      shelf.dataset.live = "";
+      track = shelf.offsetHeight - stage.offsetHeight;
+      const compact = grid.clientWidth < 700;
+      const width = Math.min(grid.clientWidth * (compact ? .64 : .35), grid.clientHeight * 1.22);
+      for (const link of prints) {
+        const slot = Number(link.dataset.place);
+        const distance = Math.abs(slot);
+        const scale = (width / link.offsetWidth) * (1 - distance * .055);
+        const x = (grid.clientWidth - link.offsetWidth) / 2 - link.offsetLeft;
+        const y = (grid.clientHeight - link.offsetHeight) / 2 - link.offsetTop;
+        const spread = slot * width * (compact ? .11 : .25) * (slot > 0 ? .78 : 1);
+        const fan = `translate(${x + spread}px, ${y + distance * width * .029}px) rotate(${slot * 7}deg) scale(${scale})`;
+        const anim = link.animate([
+          { transform: fan, offset: 0 },
+          { transform: fan, offset: .06, easing: "cubic-bezier(.4,0,.16,1)" },
+          { transform: "none", offset: .83 + distance * .035 },
+        ], { duration: 1000, fill: "both" });
+        anim.pause();
+        link.style.zIndex = String(10 - distance);
+        animations.push(anim);
+      }
+      paint();
+    }
+
+    unfold.addEventListener("click", () => {
+      const top = scrollY + shelf.getBoundingClientRect().top + track;
+      scrollTo({ top, behavior: "smooth" });
+    });
+    grid.addEventListener("focusin", schedule);
+    grid.addEventListener("focusout", schedule);
+    addEventListener("scroll", schedule, { passive: true });
+    still.addEventListener("change", measure);
+    new ResizeObserver(measure).observe(stage);
+  }
+
+  const shelf = document.querySelector<HTMLElement>(".proofs");
+  if (shelf) spread(shelf);
+</script>
+
+<style>
+  .proofs {
+    background: #ffe4af;
+    color: #302215;
+    --soft: #59402b;
+    margin-top: var(--space);
+  }
+  :global(.dark) .proofs { background: #3b2a1e; color: #ffefd0; --soft: #e8d0b9; }
+  .proof-stage {
+    display: grid;
+    min-height: 100svh;
+    align-content: center;
+    justify-items: center;
+    gap: clamp(2.4rem, 7svh, 5.2rem);
+    overflow: clip;
+    padding: clamp(3.2rem, 9svh, 7.5rem) var(--product-edge);
+    text-align: center;
+  }
+  [data-live] .proof-stage { position: sticky; top: 0; }
+  [data-live]::after { display: block; content: ""; height: 90svh; }
+  .proof-links { display: flex; align-items: center; justify-content: center; gap: .2rem 1.6rem; flex-wrap: wrap; margin-top: 1rem; }
+  .proof-links > a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 620; font-size: .94rem; }
+  .proof-links > a:hover { text-decoration: underline; text-underline-offset: .25em; }
+  .proof-pack {
+    position: relative;
+    width: min(100%, 81rem, 185svh);
+  }
+  .unfold {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    border-radius: 1rem;
+    outline-color: currentColor;
+  }
+  .unfold span {
+    position: absolute;
+    bottom: -.75rem;
+    left: 50%;
+    translate: -50% 0;
+    padding: .62rem 1.14rem;
+    border-radius: 2rem;
+    white-space: nowrap;
+    font-size: .93rem;
+    font-weight: 620;
+    color: #352411;
+    background: #fffaf0;
+    box-shadow: 0 3px 12px #3d220d22;
+  }
+  .unfold:hover span { background: #fff; }
+  .proof-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(.8rem, 1.6vw, 1.6rem);
+  }
+  .proof-grid a {
+    position: relative;
+    display: block;
+    border-radius: clamp(.62rem, 1.1vw, 1.12rem);
+    cursor: zoom-in;
+    box-shadow: 0 1px 2px #4c210a1a, 0 2px 8px #39170814, 0 16px 26px -9px #4218043b;
+  }
+  .proof-grid img { display: block; width: 100%; height: auto; border-radius: inherit; }
+  .proof-grid a:focus-visible { outline-color: currentColor; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .proof-grid a { transition: translate .25s var(--ease-out); }
+    .proof-grid a:hover { translate: 0 -7px; }
+  }
+  @media (max-width: 50rem) {
+    .proof-pack { width: min(100%, 32rem); }
+    [data-live] .proof-pack { width: min(100%, 48svh); }
+    .proof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .unfold span { bottom: 10%; }
+    .proof-stage { gap: 2.15rem; padding-block: 2.5rem; }
+  }
+  @media (min-width: 36rem) and (max-width: 50rem) and (max-height: 32rem) {
+    .proof-pack { width: 100%; }
+    .proof-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    .proof-stage { min-height: auto; }
+  }
+</style>

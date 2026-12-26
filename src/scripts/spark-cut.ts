@@ -1,0 +1,172 @@
+import { still } from "./still";
+
+function initCut(cut: HTMLElement) {
+  const stage = cut.querySelector<HTMLElement>(".cut-stage")!;
+  const cards = [...stage.querySelectorAll("button")];
+  const titles = cards.map((card) => card.querySelector("img")!.alt);
+  const list = cut.querySelector("ol")!;
+  const original = [...list.querySelectorAll("li")];
+  const order = [...original];
+  const status = cut.querySelector<HTMLElement>('[role="status"]')!;
+  const track = cut.querySelector<HTMLElement>(".cut-track")!;
+  const strips = [...track.querySelectorAll("span")];
+  const slider = track.querySelector("input")!;
+  const clock = cut.querySelector<HTMLElement>(".cut-time span")!;
+  const play = cut.querySelector<HTMLButtonElement>("[data-play]")!;
+  const reset = cut.querySelector<HTMLButtonElement>("[data-revert]")!;
+  const duration = Number(slider.max);
+  const length = duration / cards.length;
+  const time = (s: number) => `0:${String(Math.floor(s)).padStart(2, "0")}`;
+  let frame = 0;
+  let elapsed = 0;
+  let current: HTMLLIElement | undefined;
+
+  function describe() {
+    const shot = Number(stage.dataset.active);
+    cards.forEach((card, i) => {
+      const action = i === shot ? play.ariaLabel : time(order.indexOf(original[i]) * length);
+      card.ariaLabel = `${titles[i]} · ${action}`;
+    });
+  }
+
+  function seek(position: number) {
+    elapsed = Math.min(duration, position);
+    slider.valueAsNumber = elapsed;
+    track.style.setProperty("--cursor", `${(elapsed / duration) * 100}%`);
+    const timestamp = time(elapsed);
+    const index = Math.min(order.length - 1, Math.floor(elapsed / length));
+    const shot = order[index];
+    const changed = current !== shot;
+    if (changed) {
+      current = shot;
+      stage.dataset.active = shot.dataset.shot;
+      order.forEach((row, i) => {
+        if (row === shot) row.setAttribute("aria-current", "true");
+        else row.removeAttribute("aria-current");
+        const card = cards[Number(row.dataset.shot)];
+        card.dataset.place = String((i - index + order.length) % order.length);
+      });
+    }
+    if (changed || clock.textContent !== timestamp) {
+      clock.textContent = timestamp;
+      const title = titles[Number(shot.dataset.shot)];
+      slider.ariaValueText = `${timestamp} / ${time(duration)} · ${title}`;
+    }
+    if (!frame) {
+      const ended = elapsed >= duration;
+      play.dataset.state = ended ? "ended" : "paused";
+      play.ariaLabel = ended ? play.dataset.replay! : play.dataset.play!;
+    }
+    if (changed || !frame) describe();
+  }
+
+  function pause(position = elapsed) {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    seek(position);
+  }
+
+  play.addEventListener("click", () => {
+    if (frame) return pause();
+    if (elapsed === duration) seek(0);
+    play.ariaLabel = play.dataset.pause!;
+    play.dataset.state = "playing";
+    describe();
+    const start = performance.now() - elapsed * 1000;
+    function tick(now: number) {
+      const next = (now - start) / 1000;
+      if (next >= duration) return pause(duration);
+      seek(Math.max(0, next));
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  });
+  slider.addEventListener("input", () => pause(slider.valueAsNumber));
+  slider.addEventListener("pointerdown", () => pause());
+
+  // Tap a side shot to cue it, or tap the center to play the current cut.
+  let start: PointerEvent | undefined;
+  let swiped = false;
+  stage.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    start = event;
+    swiped = false;
+  });
+  stage.addEventListener("pointercancel", () => {
+    start = undefined;
+  });
+  stage.addEventListener("pointerup", (event) => {
+    if (!start || start.pointerId !== event.pointerId) return;
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    start = undefined;
+    if (!current || Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    swiped = true;
+    const index = (order.indexOf(current) + (dx < 0 ? 1 : -1) + order.length) % order.length;
+    pause(index * length);
+  });
+  cards.forEach((card, index) => {
+    card.addEventListener("click", (event) => {
+      if (swiped && event.detail) return;
+      if (original[index] === current) play.click();
+      else pause(order.indexOf(original[index]) * length);
+    });
+  });
+
+  // Keep DOM, reading order, filmstrip, and playback in the same sequence.
+  function reorder(focus: HTMLButtonElement) {
+    const before = order.map((row) => row.getBoundingClientRect().top);
+    list.append(...order);
+    order.forEach((row, i) => {
+      const top = before[i] - row.getBoundingClientRect().top;
+      if (top && !still.matches) {
+        row.animate([{ transform: `translateY(${top}px)` }, { transform: "none" }], {
+          duration: 275,
+          easing: "cubic-bezier(.22,1,.36,1)",
+        });
+      }
+      strips[Number(row.dataset.shot)].style.order = String(i);
+      row.querySelector("small")!.textContent = time(i * length);
+      for (const move of row.querySelectorAll<HTMLButtonElement>("[data-move]")) {
+        move.disabled = !order[i + Number(move.dataset.move)];
+      }
+    });
+    current = undefined;
+    pause(0);
+    reset.disabled = order.every((shot, index) => shot === original[index]);
+    const target = focus.disabled
+      ? (focus.closest("li") ?? order[0]).querySelector<HTMLButtonElement>(".shot-skip")!
+      : focus;
+    target.focus({ preventScroll: true });
+    status.textContent = order.map((row) => titles[Number(row.dataset.shot)]).join(", ");
+  }
+
+  for (const row of order) {
+    row
+      .querySelector(".shot-skip")!
+      .addEventListener("click", () => pause(order.indexOf(row) * length));
+    for (const move of row.querySelectorAll<HTMLButtonElement>("[data-move]")) {
+      move.addEventListener("click", () => {
+        const i = order.indexOf(row);
+        const j = i + Number(move.dataset.move);
+        [order[i], order[j]] = [order[j], order[i]];
+        reorder(move);
+      });
+    }
+  }
+  reset.addEventListener("click", () => {
+    order.splice(0, order.length, ...original);
+    reorder(reset);
+  });
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting && frame) pause();
+  }).observe(stage);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pause();
+  });
+  for (const part of cut.querySelectorAll<HTMLElement>("[inert]")) part.inert = false;
+  seek(0);
+}
+
+const room = document.querySelector<HTMLElement>("[data-cut]");
+if (room) initCut(room);

@@ -1,6 +1,7 @@
 /* The blue mark and warm paper belong to Spark. Align the page with June's reading column. */
 .spark {
   --ink: #191a1d;
+  --space: clamp(5rem, 9.5vw, 9rem);
   --muted: #585961;
   --rule: #d9d9d7;
   position: relative;
@@ -52,28 +53,92 @@ html:has(.spark) { scroll-padding-top: 0; }
     linear-gradient(148deg, #152c3f, #15191f 60%, #2d315e);
 }
 
-.spark .product-intro { padding-bottom: clamp(1.38rem, 1.9vw, 1.92rem); }
-.spark .spark-gallery { width: var(--product-width); }
-.spark .screen-reel { filter: drop-shadow(0 22px 24px #24283d1e); }
-.spark .editor-section { width: 100%; }
-.editor-section .section-copy {
-  width: min(66rem, 100% - var(--edge) * 2);
-  margin: 0 auto clamp(1.75rem, 3.5vw, 3rem);
+.spark .product-intro { padding-bottom: clamp(2.1rem, min(5.9svh, 4vw), 4.3rem); }
+.spark .product-intro h1 { font-size: clamp(2.5rem, 5.15vw, 5.15rem); }
+.spark .product-intro .subtitle { margin-top: 1rem; font-weight: 475; }
+@media (max-width: 57rem) {
+  .spark .product-header nav { gap: 1.24rem; }
 }
-.editor-section .section-copy p { max-width: 36rem; }
-.spark .release-steps { align-items: start; }
+.spark .spark-workspace { width: min(75rem, var(--product-width)); }
+.spark .story-block { width: min(75rem, 100% - 2 * var(--product-edge)); margin-inline: auto; }
+.spark .chapter-heading h2 {
+  font-size: clamp(2rem, 3.84vw, 3.72rem);
+  font-weight: 665;
+  letter-spacing: -.05em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.spark .chapter-heading p {
+  max-width: 31em;
+  margin-top: 1.18rem;
+  font-size: clamp(1.06rem, 1.42vw, 1.23rem);
+  line-height: 1.68;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.spark .desk-hint {
+  margin: 1.38rem auto 0;
+  padding-inline: .75rem;
+  text-align: center;
+  font-size: .94rem;
+  color: var(--muted);
+  text-wrap: balance;
+}
+.spark .release-steps {
+  width: min(75rem, 100% - 2 * var(--product-edge));
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: clamp(4rem, 7vw, 7rem) auto var(--space);
+}
+.release-steps h2 { font-size: clamp(1.6rem, 2.1vw, 2.05rem); }
 .release-steps > section { scroll-margin-top: 12svh; }
+.upload-preview {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  border-top: 1px solid var(--rule);
+  margin-top: 1.6rem;
+  padding-top: 1.35rem;
+  font-size: 1rem;
+  line-height: 1.48;
+}
+.upload-preview img { width: 100%; height: auto; border-radius: .6rem; }
+.upload-preview small { color: var(--soft); font-size: .825rem; }
+.upload-preview strong { display: block; margin-block: .25rem .4rem; font-weight: 635; }
+.change-pair { color: var(--blue); font-size: .875rem; font-weight: 590; }
+.upload-preview:hover .change-pair { text-decoration: underline; text-underline-offset: .18em; }
 @media (max-width: 52rem) {
-  .spark .release-steps { gap: 3.55rem; }
+  .spark .release-steps { grid-template-columns: minmax(0, 1fr); gap: 3.55rem; }
 }
 @media (max-width: 37.5rem) {
-  .spark .spark-gallery { width: calc(100% - 2rem); }
+  .spark .spark-workspace { width: calc(100% - 2rem); }
+  .spark .product-intro h1 { font-size: clamp(1.92rem, 8.66vw, 2.92rem); }
+  .spark .product-intro .subtitle { max-width: 18rem; }
+  .spark .product-intro .project-actions { margin-top: 1.15rem; }
+  .spark .chapter-heading p { margin-top: .88rem; }
 }
 .spark-frame {
   display: block;
   background: #25262b url("/projects/spark/board.webp") no-repeat;
   border-radius: 5px;
 }
+.lesson-band {
+  --ink: #faf9f8;
+  --soft: #c4c6cf;
+  --rule: #404146;
+  --muted: #bec1ce;
+  color: var(--ink);
+  background: #17191f;
+}
+.lesson-inner {
+  padding-block: var(--space);
+  display: grid;
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  gap: clamp(2.5rem, 6vw, 7rem);
+  align-items: center;
+}
+@media (max-width: 52rem) { .lesson-inner { grid-template-columns: minmax(0, 1fr); } }
 .lesson { min-width: 0; container-type: inline-size; }
 .lesson-bar {
   display: flex;

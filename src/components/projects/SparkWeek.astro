@@ -1,30 +1,273 @@
 ---
-import type { spark } from "@/data/spark";
+import type { ProjectLanguage } from "@/data/projects";
+import { spark } from "@/data/spark";
+import SparkScreen from "./SparkScreen.astro";
 
 interface Props {
-  copy: (typeof spark)[keyof typeof spark]["week"];
+  lang: ProjectLanguage;
 }
-const { copy } = Astro.props;
+const { lang } = Astro.props;
+const { week } = spark[lang];
+const shots = week.shots.map((name, i) => ({ name, src: `/projects/spark/shot-${i}.webp` }));
 ---
 
-<section class="week" aria-label={copy.title}>
-  <div class="week-copy">
-    <p>{copy.body}</p>
-    <p>{copy.edit}</p>
-    <a class="project-link" href="/projects/spark/weekly.webp" target="_blank" rel="noopener" data-zoom-single data-zoom-alt={copy.screenAlt}>{copy.screen}</a>
+<section id="workspace" class="spark-workspace" aria-label={week.label}>
+  <div class="cut-room" data-cut>
+    <div class="cut-bar">
+      <div class="cut-brand" aria-hidden="true">
+        <span class="window-lights"><i></i><i></i><i></i></span>
+        <img src="/projects/spark/wordmark.svg" width="98" height="31" alt="" />
+      </div>
+      <h2>{week.title}</h2>
+      <SparkScreen {lang} screen="workflow" compact />
+    </div>
+    <div class="cut-body">
+      <div class="cut-stage" data-active="0" inert>
+        {shots.map(({ name, src }, i) => (
+          <button type="button" data-place={i}>
+            <img src={src} width="540" height="960" alt={name} fetchpriority="high" draggable="false" />
+          </button>
+        ))}
+      </div>
+      <div class="cut-sequence">
+        <h3>{week.edit}</h3>
+        <p>{week.body}</p>
+        <ol inert>
+          {shots.map(({ name, src }, i) => (
+            <li data-shot={i} aria-current={i === 0 ? "true" : undefined}>
+              <button type="button" class="shot-skip">
+                <img src={src} alt="" width="540" height="960" />
+                <span>{name}<small>0:0{i * 2}</small></span>
+              </button>
+              {[-1, 1].map((step) => (
+                <button type="button" data-move={step} aria-label={`${name} · ${step === -1 ? week.earlier : week.later}`} disabled={i + step < 0 || i + step >= shots.length}>
+                  <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true">
+                    <path d="M10 3v14M4 9l6-6 6 6"/>
+                  </svg>
+                </button>
+              ))}
+            </li>
+          ))}
+        </ol>
+        <span class="sr-only" role="status"></span>
+      </div>
+    </div>
+    <div class="cut-transport" inert>
+      <button type="button" data-play={week.play} data-pause={week.pause} data-replay={week.replay} aria-label={week.play}>
+        <svg width="21" height="21" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path class="start" d="M5 3.9a1 1 0 0 1 1.52-.85l10 6.1a1 1 0 0 1 0 1.7l-10 6.1A1 1 0 0 1 5 16.1Z"/>
+          <path class="stop" d="M4 4h4v12H4zm8 0h4v12h-4z"/>
+          <path class="repeat" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 4v5h5M3.2 8.3A7 7 0 1 1 4 14"/>
+        </svg>
+      </button>
+      <span class="cut-time" aria-hidden="true"><span>0:00</span><span> / 0:06</span></span>
+      <div class="cut-track">
+        {shots.map(({ src }) => <span style={{ backgroundImage: `url("${src}")` }}></span>)}
+        <input aria-label={week.seek} type="range" min="0" max="6" step=".05" value="0" />
+      </div>
+      <button type="button" data-revert aria-label={week.reset} title={week.reset} disabled>
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 0 10h-2" transform="translate(0 -1)"/>
+        </svg>
+      </button>
+    </div>
   </div>
-
-  <figure class="short">
-    <fieldset class="clips">
-      <legend class="sr-only">{copy.pick}</legend>
-      {copy.shots.map((name, index) => (
-        <label>
-          <input class="sr-only" type="radio" name="opening" checked={index === 0} />
-          <img src={`/projects/spark/shot-${index}.webp`} width="540" height="960" loading="lazy" alt="" />
-          <span>{name}</span>
-        </label>
-      ))}
-    </fieldset>
-    <figcaption>{copy.example}</figcaption>
-  </figure>
+  <p class="desk-hint">{week.example}</p>
 </section>
+
+<script>
+  import "@/scripts/spark-cut";
+</script>
+
+<style>
+  .cut-room {
+    --pad: clamp(1rem, 2.4vw, 2.1rem);
+    --border: #ffffff17;
+    --secondary: #babac4;
+    --light: #afc2ff;
+    overflow: clip;
+    border-radius: clamp(1rem, 1.7vw, 1.65rem);
+    color: #f5f5f5;
+    background: #191a1c;
+    box-shadow: 0 0 0 1px #ffffff28, 0 12px 27px -12px #17225029, 0 54px 82px -48px #0d1e6580;
+    line-height: 1.45;
+    letter-spacing: -.018em;
+    font-variant-numeric: tabular-nums;
+  }
+  .cut-room :focus-visible { outline: 2px solid var(--light); outline-offset: 2px; }
+  .cut-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4.1rem;
+    padding: .45rem var(--pad);
+    border-bottom: 1px solid var(--border);
+  }
+  .cut-brand, .window-lights { display: flex; align-items: center; }
+  .cut-brand { gap: 1.65rem; }
+  .window-lights { gap: 8px; }
+  .window-lights i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+  .window-lights i:nth-child(2) { background: #ffbd2f; }
+  .window-lights i:nth-child(3) { background: #25c840; }
+  .cut-bar h2 { font-size: 1rem; font-weight: 600; }
+  .cut-bar :global(.screen-link) { justify-self: end; color: var(--secondary); }
+  .cut-body { display: grid; grid-template-columns: minmax(0, 1fr) clamp(21rem, 32%, 27rem); }
+  .cut-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: clip;
+    isolation: isolate;
+    container-type: size;
+    touch-action: pan-y pinch-zoom;
+    min-height: clamp(26.5rem, min(39vw, 55svh), 36rem);
+    background: #101114;
+  }
+  .cut-stage::before, .cut-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .cut-stage::before { background: radial-gradient(ellipse 65% 80% at 49% 44%, var(--glow), transparent); }
+  .cut-stage::after { z-index: 3; box-shadow: inset 0 -18px 54px #0002; }
+  [data-active="0"] { --glow: #263c91; }
+  [data-active="1"] { --glow: #69635a; }
+  [data-active="2"] { --glow: #733410; }
+  .cut-room .cut-stage button {
+    --w: min(46cqh, 32.5cqw);
+    position: absolute;
+    left: calc(50% - var(--w) / 2);
+    width: var(--w);
+    aspect-ratio: 9/16;
+    border-radius: calc(var(--w) * .075);
+    box-shadow: 0 1px 0 1px #ffffff30, 0 2cqh 4cqh -1cqh #0006, 0 5cqh 8cqh -3cqh #000b;
+    transform: perspective(180cqh) translateX(0);
+    user-select: none;
+  }
+  .cut-stage img { width: 100%; height: auto; border-radius: inherit; pointer-events: none; }
+  .cut-stage [data-place="0"] { z-index: 2; }
+  .cut-room .cut-stage [data-place="1"] { transform: perspective(180cqh) translateX(90%) rotateY(-17deg) rotateZ(9deg) scale(.82); }
+  .cut-room .cut-stage [data-place="2"] { transform: perspective(180cqh) translateX(-90%) rotateY(17deg) rotateZ(-9deg) scale(.82); }
+  .cut-sequence { padding: var(--pad); align-self: center; min-width: 0; }
+  .cut-sequence h3 { font-size: clamp(1.13rem, 1.45vw, 1.38rem); font-weight: 630; letter-spacing: -.03em; }
+  .cut-sequence p { margin-top: .65rem; color: var(--secondary); font-size: .945rem; line-height: 1.62; text-wrap: pretty; }
+  .cut-sequence ol { display: grid; margin: 1.45rem -.57rem 0; gap: .36rem; }
+  .cut-sequence li { display: flex; align-items: center; border-radius: .83rem; padding: .61rem .38rem .61rem .61rem; }
+  .cut-sequence [aria-current] { background: #2a2c33; color: var(--light); }
+  .cut-room button {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: .6rem;
+  }
+  .cut-room button:disabled { opacity: .28; }
+  .cut-room .shot-skip {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    font-weight: 570;
+    font-size: .96rem;
+    text-align: left;
+    min-width: 0;
+    margin-right: .25rem;
+  }
+  .shot-skip img { display: block; width: 28%; aspect-ratio: 1.5; object-fit: cover; height: auto; border-radius: .4rem; }
+  .shot-skip small { display: block; font-size: .8rem; color: var(--secondary); line-height: 1.6; }
+  [data-move] { color: #e2e3e7; }
+  [data-move="1"] svg { transform: rotate(180deg); }
+  .cut-transport {
+    display: flex;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    padding: 1.1rem var(--pad);
+    gap: 1.1rem;
+  }
+  .cut-transport button[data-play] { background: #f6f6f8; color: #17181b; border-radius: 50%; }
+  .cut-transport .stop, .cut-transport .repeat,
+  [data-state="playing"] .start, [data-state="ended"] .start { display: none; }
+  [data-state="playing"] .stop, [data-state="ended"] .repeat { display: inline; }
+  .cut-time { font-size: .89rem; font-weight: 525; }
+  .cut-time span + span { color: var(--secondary); }
+  .cut-track {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: stretch;
+    gap: 3px;
+    padding-block: .38rem;
+    height: 3.6rem;
+    border-radius: .5rem;
+  }
+  .cut-track span { flex: 1; border-radius: .32rem; background-repeat: round no-repeat; background-size: 4.125rem auto; background-position: center; opacity: .72; }
+  .cut-track::after, .cut-track::before {
+    content: "";
+    position: absolute;
+    left: var(--cursor, 0%);
+    pointer-events: none;
+    background: #ff6048;
+    translate: -50% 0;
+    z-index: 1;
+  }
+  .cut-track::after { width: 2px; inset-block: 0; }
+  .cut-track::before { top: 0; width: 11px; height: 9px; clip-path: polygon(0 0,100% 0,100% 55%,50% 100%,0 55%); }
+  .cut-track input { position: absolute; inset: 0; width: 100%; height: 100%; cursor: ew-resize; opacity: 0; }
+  .cut-track:has(:focus-visible) { outline: 2px solid var(--light); outline-offset: 5px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .cut-room .cut-stage button { transition: transform .62s cubic-bezier(.22,.84,.26,1), translate .22s var(--ease-out); }
+    @starting-style {
+      .cut-room .cut-stage button[data-place] { transform: perspective(180cqh) translateX(0) scale(.78); }
+    }
+    .cut-sequence li { transition: background-color .2s; }
+  }
+  @media (hover: hover) {
+    .cut-stage button:not([data-place="0"]):hover { translate: 0 -6px; }
+    .cut-room [data-move]:enabled:hover, [data-revert]:enabled:hover { background: #ffffff17; }
+    .shot-skip:hover { color: var(--light); }
+  }
+  @media (max-width: 56rem) {
+    .cut-stage { min-height: 24rem; }
+    .cut-body { grid-template-columns: minmax(0, 1fr) 18.6rem; }
+    .cut-brand img { width: 5rem; }
+    .cut-brand { gap: 1rem; }
+  }
+  @media (max-width: 45rem) {
+    .cut-bar { min-height: 3.4rem; padding-block: .25rem; grid-template-columns: auto 1fr auto; gap: .8rem; }
+    .cut-brand img { display: none; }
+    .window-lights i { width: 9px; height: 9px; }
+    .window-lights { gap: 5px; }
+    .cut-body { display: contents; }
+    .cut-room { display: flex; flex-direction: column; }
+    /* The cards use cqh. Give their flex container a definite height on phones. */
+    .cut-stage { min-height: 0; height: clamp(14rem, 72vw, 23rem); }
+    .cut-room .cut-stage button { --w: min(45cqh, 32cqw); }
+    .cut-transport { padding: .57rem 1rem; gap: .72rem; border-bottom: 1px solid var(--border); }
+    .cut-time { font-size: .8rem; }
+    .cut-time span + span { display: none; }
+    .cut-track { height: 2.9rem; }
+    .cut-track span { background-size: 2.65rem auto; }
+    .cut-transport [data-revert] { margin-right: -.65rem; }
+    .cut-sequence { order: 2; align-self: stretch; padding: 1.25rem; }
+    .cut-sequence h3 { font-size: 1.08rem; }
+    .cut-sequence p { font-size: .9rem; margin-top: .4rem; }
+    .cut-sequence ol { margin-top: 1rem; gap: .12rem; }
+    .cut-sequence li { padding: .25rem .18rem .25rem .57rem; }
+    .shot-skip img { width: 3.2rem; }
+    .cut-room .shot-skip { gap: .7rem; font-size: .88rem; }
+    .cut-bar h2 { font-size: .9rem; }
+  }
+  @media (max-width: 24rem) {
+    .cut-bar { grid-template-columns: 1fr auto; gap: .25rem; }
+    .cut-brand { display: none; }
+    .cut-transport { padding-inline: .7rem; gap: .56rem; }
+    .cut-transport [data-revert] { margin-right: -.4rem; }
+    .cut-sequence { padding: 1rem; }
+  }
+  @media (scripting: none) {
+    .cut-room .cut-transport, .cut-room [data-move], .cut-room + .desk-hint { display: none; }
+    .cut-room .shot-skip { pointer-events: none; }
+  }
+</style>

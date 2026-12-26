@@ -2,6 +2,7 @@
 import type { ProjectLanguage } from "@/data/projects";
 import { coverFiles, spark } from "@/data/spark";
 import { exampleCaption, thumbnailOptions } from "@/data/spark-comparison";
+import SparkScreen from "./SparkScreen.astro";
 
 interface Props {
   lang: ProjectLanguage;
@@ -13,21 +14,23 @@ const base = "/projects/spark/stills/";
 const references = [2, 5];
 ---
 
-<section class="project-section compare" id="publishing" aria-labelledby="publishing-title">
-  <div class="section-copy">
-    <h2 id="publishing-title">{publishing.title}</h2>
-    <p>{publishing.text}</p>
+<section class="story-block compare" id="publishing" aria-labelledby="publishing-title">
+  <div class="compare-intro">
+    <div class="chapter-heading">
+      <h2 id="publishing-title">{publishing.title}</h2>
+      <p>{publishing.text}</p>
+    </div>
+    <SparkScreen {lang} screen="covers" />
   </div>
-  <div class="preview">
+  <div class="preview" data-spark-preview>
     <div class="toolbar">
       <fieldset>
         <legend class="sr-only">{publishing.options}</legend>
         {thumbnailOptions.map(({ file, [lang]: option }, i) => (
           <label>
-            <input type="radio" class="sr-only" name="thumbnail" value={i} checked={i === 0} />
-            <img src={base + file} alt="" width="56" height="32" loading="lazy" />
-            {publishing.candidate} {i + 1}
-            <span class="sr-only">{option.alt}</span>
+            <input type="radio" class="sr-only" name="thumbnail" value={i} checked={i === 0} aria-describedby={`cover-description-${i}`} />
+            <img src={base + file} alt="" width="960" height="540" loading="lazy" />
+            {option.label}
           </label>
         ))}
       </fieldset>
@@ -38,10 +41,10 @@ const references = [2, 5];
         </svg>
         {publishing.swap}
       </label>
-      <label class="theme">
+      <label class="theme" title={publishing.theme}>
         <input type="checkbox" class="sr-only" role="switch" aria-label={publishing.theme} checked />
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path class="moon" d="M20.5 15A9 9 0 0 1 9 3.5 9 9 0 1 0 20.5 15Z" />
+          <path class="moon" d="M20.5 15A9 9 0 0 1 9 3.5 9 9 0 1 0 20.5 15Z"/>
           <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
         </svg>
       </label>
@@ -49,28 +52,119 @@ const references = [2, 5];
     <div class="video-list" role="group" aria-label={publishing.feed}>
       {references.map(i => (
         <figure>
-          <img src={base + coverFiles[i] + ".jpg"} width="960" height="540" alt="" loading="lazy" />
+          <img src={base + coverFiles[i] + ".jpg"} width="960" height="540" alt={workspace.covers[i][1]} loading="lazy" />
           <figcaption>{workspace.covers[i][0]}<small>{publishing.reference}</small></figcaption>
         </figure>
       ))}
-      <figure class="own-video" aria-live="polite" aria-atomic="true">
+      <figure class="own-video">
         <div class="own-photo">
-          {thumbnailOptions.map(({ file, [lang]: option }) => (
-            <img src={base + file} width="960" height="540" alt={option.alt} loading="lazy" />
+          {thumbnailOptions.map(({ file, [lang]: option }, i) => (
+            <a href={base + file} target="_blank" rel="noopener" data-zoom-single data-zoom-alt={option.alt} aria-label={publishing.enlarge + ". " + option.alt}>
+              <img id={`cover-description-${i}`} src={base + file} width="960" height="540" alt={option.alt} loading="lazy" />
+            </a>
           ))}
         </div>
-        <figcaption>
-          <span class="preview-title">{thumbnailOptions.map(({ [lang]: option }) => <span>{option.title}</span>)}</span>
-          <small>{publishing.mine}</small>
+        <figcaption class="preview-title">
+          {thumbnailOptions.map(({ [lang]: option }) => (
+            <div><span dir="auto">{option.title}</span><small>{publishing.mine}</small></div>
+          ))}
         </figcaption>
       </figure>
+    </div>
+    <div class="title-editor" hidden>
+      <label class="title-field">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 5 4 4M4 20l4.5-1L20 7.5a2.8 2.8 0 0 0-4-4L4.5 15Z" />
+        </svg>
+        <textarea aria-label={publishing.edit} placeholder={publishing.edit} maxlength="100" rows="2" autocomplete="off" enterkeyhint="done" dir="auto"></textarea>
+      </label>
+      <button type="button" data-reset>{publishing.reset}</button>
+      <button type="button" data-choose>{publishing.pick}</button>
+      <a href="#upload" data-view-selection>{publishing.chosen} ↓</a>
+      <span class="sr-only" role="status"></span>
     </div>
   </div>
   <p class="example-credit">{exampleCaption[lang]}</p>
 </section>
 
+<script>
+  const preview = document.querySelector<HTMLElement>("[data-spark-preview]");
+  const selection = document.querySelector<HTMLElement>("[data-spark-selection]");
+  if (preview && selection) {
+    const covers = [...preview.querySelectorAll<HTMLImageElement>(".own-photo img")];
+    const options = [...preview.querySelectorAll<HTMLInputElement>("[name=thumbnail]")];
+    const titles = [...preview.querySelectorAll<HTMLElement>(".preview-title span")];
+    const originals = titles.map((title) => title.textContent ?? "");
+    const swap = preview.querySelector<HTMLInputElement>(".swap input")!;
+    const editor = preview.querySelector<HTMLElement>(".title-editor")!;
+    const input = editor.querySelector("textarea")!;
+    const choose = editor.querySelector<HTMLButtonElement>("[data-choose]")!;
+    const view = editor.querySelector<HTMLAnchorElement>("[data-view-selection]")!;
+    const status = editor.querySelector<HTMLElement>('[role="status"]')!;
+    const reset = editor.querySelector<HTMLButtonElement>("[data-reset]")!;
+    const image = selection.querySelector("img")!;
+    const heading = selection.querySelector("strong")!;
+
+    // Browsing candidates leaves the upload preview alone until a pair is chosen.
+    const index = () => options.findIndex((option) => option.checked);
+    const title = () => titles[swap.checked ? 1 - index() : index()];
+    const update = () => {
+      const chosen = image.src === covers[index()].src && heading.textContent === input.value.trim();
+      view.hidden = !chosen;
+      choose.hidden = chosen;
+      choose.disabled = !input.value.trim();
+      reset.disabled = !swap.checked && index() === 0 && chosen &&
+        titles.every((title, i) => title.textContent === originals[i]);
+    };
+    const sync = () => {
+      input.value = title().textContent ?? "";
+      update();
+    };
+    const pick = () => {
+      image.src = covers[index()].src;
+      image.alt = covers[index()].alt;
+      heading.textContent = input.value.trim();
+      status.textContent = `${selection.querySelector("small")?.textContent} · ${heading.textContent}`;
+      update();
+    };
+    for (const control of [...options, swap]) {
+      control.addEventListener("change", () => {
+        sync();
+        status.textContent = input.value;
+      });
+    }
+    input.addEventListener("input", () => {
+      if (input.value.includes("\n")) input.value = input.value.replace(/\n/g, " ");
+      if (input.value.trim()) title().textContent = input.value.trim();
+      update();
+    });
+    input.addEventListener("blur", sync);
+    input.addEventListener("keydown", (event) => {
+      if (!event.isComposing && event.key === "Enter") {
+        event.preventDefault();
+        input.blur();
+      }
+    });
+    choose.addEventListener("click", () => {
+      pick();
+      view.focus({ preventScroll: true });
+    });
+    reset.addEventListener("click", () => {
+      options[0].checked = true;
+      swap.checked = false;
+      titles.forEach((title, i) => { title.textContent = originals[i]; });
+      sync();
+      pick();
+      options[0].focus({ preventScroll: true });
+    });
+    sync();
+    editor.hidden = false;
+  }
+</script>
+
 <style>
-  .compare .section-copy { max-width: 36rem; }
+  .compare { margin-top: var(--space); scroll-margin-top: 7svh; }
+  .compare-intro { display: flex; flex-wrap: wrap; align-items: end; gap: .72rem 2rem; justify-content: space-between; }
   .preview {
     --fg: #191a1c;
     --sub: #5c5d62;
@@ -103,7 +197,8 @@ const references = [2, 5];
     letter-spacing: -.02em;
   }
   fieldset { gap: .36rem; margin-right: auto; min-width: 0; }
-  label {
+  .toolbar label {
+    position: relative;
     gap: .58rem;
     min-height: 44px;
     padding: .42rem .86rem;
@@ -112,22 +207,24 @@ const references = [2, 5];
     cursor: pointer;
     white-space: nowrap;
   }
-  fieldset label { padding-left: .5rem; }
+  .toolbar fieldset label { padding-left: .5rem; }
   label img { border-radius: .34rem; width: 3.5rem; height: auto; aspect-ratio: 16 / 9; }
   label:has(:focus-visible) { outline: 2px solid var(--active); outline-offset: 2px; }
   label:has(:checked):not(.theme) { color: var(--active); background: var(--tint); }
-  label.theme { width: 44px; padding: 0; justify-content: center; }
-  .theme:has(:checked) .sun, .theme:not(:has(:checked)) .moon { display: none; }
+  .toolbar .theme { width: 44px; padding: 0; justify-content: center; }
+  .theme:has(:checked) .moon, .theme:not(:has(:checked)) .sun { display: none; }
   .video-list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(.82rem, 1.65vw, 1.35rem);
-    padding: clamp(1.8rem, 4vw, 3.5rem) clamp(1.38rem, 3vw, 2.5rem);
+    padding: clamp(1.8rem, 3vw, 2.5rem);
   }
   .video-list figure { min-width: 0; }
   .own-video { grid-area: 1 / 2; }
   .own-photo, .preview-title { display: grid; }
   .own-photo > *, .preview-title > * { grid-area: 1 / 1; }
+  .own-photo a { border-radius: .66rem; cursor: zoom-in; align-self: start; }
+  .own-photo a:focus-visible { outline: 2px solid var(--active); }
   .video-list img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: .66rem; }
   figcaption {
     margin-top: .87rem;
@@ -139,20 +236,69 @@ const references = [2, 5];
   }
   small { display: block; font-size: .84rem; font-weight: 465; color: var(--sub); margin-top: .35rem; }
   .own-video small { color: var(--active); }
+  .title-editor:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: 1.1rem clamp(1.38rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--line);
+  }
+  .title-field {
+    flex: 1;
+    gap: .8rem;
+    min-width: 0;
+    min-height: 44px;
+    padding: .55rem .9rem;
+    border-radius: .65rem;
+    color: var(--sub);
+    background: color-mix(in srgb, var(--fg) 7%, var(--bg));
+    cursor: text;
+  }
+  .title-field svg { flex: none; }
+  .title-field textarea {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: -.02em;
+    width: 100%;
+    color: var(--fg);
+    outline: none;
+    resize: none;
+    field-sizing: content;
+    min-height: 1.5em;
+    max-height: 4.5em;
+  }
+  .title-field:focus-within { outline: 2px solid var(--active); outline-offset: 2px; }
+  .title-editor button, .title-editor a {
+    padding-inline: .95rem;
+    min-height: 44px;
+    color: var(--sub);
+    font-weight: 600;
+    font-size: .91rem;
+    border-radius: .65rem;
+    white-space: nowrap;
+  }
+  .title-editor a:not([hidden]) {
+    display: flex;
+    align-items: center;
+    color: var(--active);
+    background: var(--tint);
+  }
+  .title-editor [data-choose] { color: var(--bg); background: var(--fg); }
   .example-credit { text-align: center; font-size: .91rem; color: var(--soft); line-height: 1.65; margin: 1rem auto 0; text-wrap: balance; }
   /* Both titles occupy the same grid cell so the toolbar stays put, even on a phone. */
-  .preview:has([value="0"]:checked) .own-photo img:last-child,
-  .preview:has([value="1"]:checked) .own-photo img:first-child,
-  .preview:has([value="0"]:checked):not(:has(.swap :checked)) .preview-title span:last-child,
-  .preview:has([value="1"]:checked):not(:has(.swap :checked)) .preview-title span:first-child,
-  .preview:has([value="0"]:checked):has(.swap :checked) .preview-title span:first-child,
-  .preview:has([value="1"]:checked):has(.swap :checked) .preview-title span:last-child { visibility: hidden; }
+  .preview:has([value="0"]:checked) .own-photo a:last-child,
+  .preview:has([value="1"]:checked) .own-photo a:first-child,
+  .preview:has([value="0"]:checked):not(:has(.swap :checked)) .preview-title div:last-child,
+  .preview:has([value="1"]:checked):not(:has(.swap :checked)) .preview-title div:first-child,
+  .preview:has([value="0"]:checked):has(.swap :checked) .preview-title div:first-child,
+  .preview:has([value="1"]:checked):has(.swap :checked) .preview-title div:last-child { visibility: hidden; }
   @media (hover: hover) {
-    label:hover { background-color: color-mix(in srgb, var(--fg) 7%, transparent); }
+    .toolbar label:hover, [data-reset]:enabled:hover { background-color: color-mix(in srgb, var(--fg) 7%, transparent); }
   }
   @media (prefers-reduced-motion: no-preference) {
-    label { transition: background-color .16s, color .16s, scale .16s ease-out; }
-    label:active { scale: .97; }
+    .toolbar label { transition: background-color .16s, color .16s, scale .16s ease-out; }
+    .toolbar label:active { scale: .97; }
   }
   @media (max-width: 46rem) {
     .video-list { grid-template-columns: minmax(0, 1fr); gap: 1.35rem; padding: 1.45rem 1rem; }
@@ -163,13 +309,16 @@ const references = [2, 5];
     small { font-size: .76rem; }
     .toolbar { flex-wrap: wrap; row-gap: .3rem; column-gap: .2rem; font-size: .84rem; padding: .78rem .72rem; }
     fieldset { gap: .13rem; }
-    .swap { padding-inline: .55rem; }
-    label { gap: .43rem; }
+    .toolbar .swap { padding-inline: .55rem; }
+    .toolbar label { gap: .43rem; }
+    .title-editor:not([hidden]) { flex-wrap: wrap; gap: .7rem .4rem; padding: 1rem; justify-content: flex-end; }
+    .title-field { flex: 0 0 100%; align-items: baseline; }
+    .title-field svg { align-self: flex-start; margin-top: .18rem; }
   }
   @media (max-width: 36rem) {
     .toolbar { display: grid; grid-template-columns: 1fr auto; }
     fieldset { grid-column: 1 / -1; gap: .5rem; width: 100%; }
-    fieldset label { flex: 1; justify-content: center; padding-inline: .35rem; }
+    .toolbar fieldset label { flex: 1; justify-content: center; padding-inline: .35rem; }
     .swap { justify-self: start; }
   }
   @media (max-width: 23.5rem) {
@@ -178,5 +327,7 @@ const references = [2, 5];
     .toolbar { padding-inline: .56rem; }
     fieldset { gap: .24rem; }
     label img { width: 2.6rem; }
+    .toolbar fieldset label { font-size: .8rem; gap: .35rem; }
+    .title-editor button, .title-editor a { padding-inline: .7rem; }
   }
 </style>

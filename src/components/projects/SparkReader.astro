@@ -1,0 +1,174 @@
+---
+import type { ProjectLanguage } from "@/data/projects";
+import { spark } from "@/data/spark";
+import SparkScreen from "./SparkScreen.astro";
+
+interface Props {
+  lang: ProjectLanguage;
+}
+const { lang } = Astro.props;
+const { reading } = spark[lang];
+// A stylized waveform for the line selector. The page never requests microphone access.
+const levels = Array.from({ length: 109 }, (_, n) => {
+  const group = Math.sin(n * 0.16 + Math.sin(n * 0.4) * 0.4) ** 2;
+  return Math.round(10 + (18 + group * 71) * (0.6 + 0.4 * Math.sin(n * 7.9) ** 3));
+});
+---
+
+<section class="reading" id="recording" aria-labelledby="reading-title">
+  <div class="story-block reading-flow">
+    <div class="chapter-heading">
+      <h2 id="reading-title">{reading.title}</h2>
+      <p>{reading.text}</p>
+      <div class="reading-links">
+        <SparkScreen {lang} screen="script" />
+        <SparkScreen {lang} screen="voice" />
+      </div>
+    </div>
+    <div class="prompter">
+      <div class="prompt-bar">
+        <span>{reading.excerpt}</span>
+        <div class="prompt-controls" hidden>
+          <button type="button" aria-label={reading.previous} data-delta="-1">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg>
+          </button>
+          <span aria-hidden="true"><b>1</b> / {reading.lines.length}</span>
+          <button type="button" aria-label={reading.next} data-delta="1">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="prompt-window">
+        <ol>{reading.lines.map(line => <li>{line}</li>)}</ol>
+      </div>
+      <div class="prompt-wave" hidden>
+        <svg viewBox="0 0 544 100" preserveAspectRatio="none" aria-hidden="true">
+          {levels.map((level, i) => <rect x={i * 5} y={(100 - level) / 2} width="3.25" height={level} rx="1.62"/>)}
+        </svg>
+        <input type="range" min="1" max={reading.lines.length} step="1" value="2" aria-label={reading.excerpt}/>
+      </div>
+      <span class="sr-only" role="status"></span>
+      <p class="read-along">{reading.example}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const prompter = document.querySelector<HTMLElement>(".prompter");
+  if (prompter) {
+    const controls = prompter.querySelector<HTMLElement>(".prompt-controls")!;
+    const viewport = prompter.querySelector<HTMLElement>(".prompt-window")!;
+    const text = viewport.querySelector("ol")!;
+    const lines = [...text.querySelectorAll("li")];
+    const counter = controls.querySelector("b")!;
+    const buttons = controls.querySelectorAll("button");
+    const wave = prompter.querySelector<HTMLElement>(".prompt-wave")!;
+    const slider = wave.querySelector("input")!;
+    const status = prompter.querySelector<HTMLElement>('[role="status"]')!;
+    let active = 1;
+
+    function center() {
+      const line = lines[active];
+      const offset = (viewport.clientHeight - line.offsetHeight) / 2 - line.offsetTop;
+      text.style.transform = `translateY(${offset}px)`;
+    }
+
+    function read(i: number, announce = false) {
+      active = Math.min(lines.length - 1, Math.max(0, i));
+      const value = String(active + 1);
+      slider.value = counter.textContent = value;
+      const words = lines[active].textContent ?? "";
+      slider.setAttribute("aria-valuetext", `${value} / ${lines.length} · ${words}`);
+      if (announce) status.textContent = words;
+      lines.forEach((line, index) => {
+        if (index === active) line.setAttribute("aria-current", "true");
+        else line.removeAttribute("aria-current");
+      });
+      buttons[0].disabled = active === 0;
+      buttons[1].disabled = active === lines.length - 1;
+      wave.style.setProperty("--read", `${(100 * active) / (lines.length - 1)}%`);
+      center();
+    }
+
+    controls.hidden = wave.hidden = false;
+    prompter.dataset.ready = "";
+    read(active);
+    new ResizeObserver(center).observe(text);
+    slider.addEventListener("input", () => read(slider.valueAsNumber - 1));
+    buttons.forEach(button => {
+      button.addEventListener("click", () => {
+        read(active + Number(button.dataset.delta), true);
+        if (button.disabled) slider.focus({ preventScroll: true });
+      });
+    });
+  }
+</script>
+
+<style>
+  .reading {
+    --ink: #182047;
+    --soft: #394776;
+    --blue: #2b4cc7;
+    background: #e1e8ff;
+    color: var(--ink);
+    scroll-margin-top: 0;
+    margin-top: var(--space);
+  }
+  :global(.dark) .reading {
+    --ink: #f2f3ff;
+    --soft: #bdc8f3;
+    --blue: #a6b5ff;
+    background: #202949;
+  }
+  .reading-flow {
+    display: grid;
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+    gap: clamp(3rem, 7vw, 7rem);
+    align-items: center;
+    padding-block: var(--space);
+  }
+  .reading-links { display: flex; flex-wrap: wrap; gap: .5rem 1.7rem; margin-top: 1rem; }
+  .prompter { min-width: 0; }
+  .prompt-bar, .prompt-controls:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: .45rem; }
+  .prompt-bar { font-weight: 610; font-size: 1rem; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); padding-bottom: .6rem; }
+  .prompt-controls { font-size: .89rem; font-variant-numeric: tabular-nums; color: var(--soft); }
+  .prompt-controls b { color: var(--ink); font-weight: 660; }
+  .prompt-controls button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--ink); }
+  .prompt-controls button:enabled:hover { background: #7084cc26; }
+  .prompt-controls svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .prompt-window ol {
+    position: relative;
+    font-size: clamp(1.3rem, 2.16vw, 2.07rem);
+    line-height: 1.42;
+    font-weight: 610;
+    letter-spacing: -.04em;
+    text-wrap: pretty;
+  }
+  .prompt-window li + li { margin-top: 1em; }
+  [data-ready] .prompt-window {
+    height: clamp(16rem, 26vw, 23rem);
+    overflow: clip;
+    mask-image: linear-gradient(transparent, black 27%, black 73%, transparent);
+  }
+  [data-ready] li:not([aria-current]) { opacity: .37; }
+  .prompt-wave { position: relative; height: clamp(3.8rem, 6.5vw, 5.4rem); }
+  .prompt-wave svg { width: 100%; height: 100%; fill: var(--blue); mask-image: linear-gradient(90deg,#000 var(--read),#0004 var(--read)); }
+  .prompt-wave::after { content: ""; position: absolute; left: var(--read); inset-block: -5%; pointer-events: none; width: 3px; background: var(--blue); border-radius: 9px; translate: -50% 0; }
+  .prompt-wave input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; }
+  .prompt-wave:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 8px; }
+  .read-along { margin-top: 1.5rem; color: var(--soft); font-size: .91rem; text-wrap: balance; }
+  .prompter:not([data-ready]) .read-along { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .prompt-window ol { transition: transform .38s var(--ease-out); }
+    .prompt-window li { transition: opacity .3s; }
+    .prompt-wave::after { transition: left .22s var(--ease-out); }
+  }
+  @media (max-width: 52rem) {
+    .reading-flow { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+    .prompt-bar { font-size: .94rem; }
+    .prompt-controls { gap: .2rem; }
+  }
+  @media (max-width: 23rem) {
+    .prompt-controls span { display: none; }
+  }
+</style>
