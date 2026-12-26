@@ -20,6 +20,8 @@ function gather(piece: HTMLElement): Draw {
     const height = folder.offsetHeight;
     const cardWidth = cards[0].offsetWidth;
     const cardHeight = cards[0].offsetHeight;
+    const { offsetWidth: sceneWidth, offsetHeight: sceneHeight } = scene;
+    const { offsetLeft: left, offsetTop: top } = folder;
     const full = (width * 0.82) / cardWidth;
     const thrown = cards.map((_, index) =>
       easeInOut(clamp((at - (index / (cards.length - 1)) * (1 - each)) / each)),
@@ -33,8 +35,8 @@ function gather(piece: HTMLElement): Draw {
         thrown.slice(index + 1).reduce((sum, one) => sum + one, 0),
       );
       const size = full * (1 - back * 0.06);
-      const fromX = (Number(x) / 100) * scene.offsetWidth - folder.offsetLeft;
-      const fromY = (Number(y) / 100) * scene.offsetHeight - folder.offsetTop;
+      const fromX = (Number(x) / 100) * sceneWidth - left;
+      const fromY = (Number(y) / 100) * sceneHeight - top;
       const toX = width / 2;
       const toY = height * (0.23 - back * 0.07) + (cardHeight * size) / 2;
       const overX = mix(toX, fromX, 0.3);
@@ -45,26 +47,29 @@ function gather(piece: HTMLElement): Draw {
       card.style.transform = `translate(${centerX - cardWidth / 2}px, ${centerY - cardHeight / 2}px) rotate(${Number(lean) * (1 - go)}deg) scale(${mix(1, size, go)})`;
     });
 
-    count.textContent = String(thrown.filter((go) => go > 0.92).length);
+    const total = String(thrown.filter((go) => go > 0.92).length);
+    if (count.textContent !== total) count.textContent = total;
   };
 }
 
-const drawings: Partial<Record<string, (piece: HTMLElement) => Draw>> = {
-  xref: gather,
-};
-
-for (const piece of document.querySelectorAll<HTMLElement>("[data-piece]")) {
-  const handle = piece.querySelector("input")!;
-  const draw = drawings[piece.dataset.piece!]?.(piece);
+for (const piece of document.querySelectorAll<HTMLElement>('[data-piece="xref"]')) {
+  const handle = piece.querySelector("input");
+  if (!handle) continue;
+  const draw = gather(piece);
   let frame = 0;
+  let interacted = false;
 
   const move = (at: number) => {
     handle.value = String(Math.round(at * 1000));
     piece.style.setProperty("--t", String(at));
-    draw?.(at);
+    draw(at);
   };
 
-  const release = () => cancelAnimationFrame(frame);
+  // Keyboard focus can scroll the slider into view before its intersection callback runs.
+  const takeControl = () => {
+    interacted = true;
+    cancelAnimationFrame(frame);
+  };
 
   /** Once, so the visitor sees what the handle does before touching it. */
   const demonstrate = () => {
@@ -79,12 +84,13 @@ for (const piece of document.querySelectorAll<HTMLElement>("[data-piece]")) {
     frame = requestAnimationFrame(step);
   };
 
-  handle.addEventListener("pointerdown", release);
+  handle.addEventListener("focus", takeControl);
+  handle.addEventListener("pointerdown", takeControl);
   handle.addEventListener("input", () => {
-    release();
+    takeControl();
     move(Number(handle.value) / 1000);
   });
-  new ResizeObserver(() => draw?.(Number(handle.value) / 1000)).observe(piece);
+  new ResizeObserver(() => draw(Number(handle.value) / 1000)).observe(piece);
 
   if (still.matches) {
     move(1);
@@ -96,7 +102,7 @@ for (const piece of document.querySelectorAll<HTMLElement>("[data-piece]")) {
     ([entry], watcher) => {
       if (!entry.isIntersecting) return;
       watcher.disconnect();
-      demonstrate();
+      if (!interacted) demonstrate();
     },
     { threshold: 0.7 },
   ).observe(piece);
