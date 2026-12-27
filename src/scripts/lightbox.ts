@@ -23,6 +23,7 @@ function initViewer() {
   }
   const openers = [...document.querySelectorAll<HTMLElement>("[data-zoom-src]")];
   let items: HTMLElement[] = [];
+  let returnTo: HTMLElement | undefined;
   let index = 0;
   const zoom = (on: boolean) => {
     toggle.setAttribute("aria-pressed", String(on));
@@ -47,6 +48,8 @@ function initViewer() {
       e.preventDefault();
       // A gallery can have its own sequence alongside the other images on the page.
       const track = item.closest("[data-zoom-track]");
+      // Some galleries span several screens of text. Keep the reader’s place on close.
+      returnTo = track?.getAttribute("data-zoom-return") === "opener" ? item : undefined;
       items = item.hasAttribute("data-zoom-single")
         ? [item]
         : openers.filter(
@@ -58,7 +61,9 @@ function initViewer() {
     });
   }
   dialog.addEventListener("close", () => {
-    if (items[index]?.closest("[data-zoom-track]")) items[index].focus({ preventScroll: true });
+    const target = returnTo ?? items[index];
+    if (target?.closest("[data-zoom-track]")) target.focus({ preventScroll: true });
+    returnTo = undefined;
   });
   for (const button of buttons)
     button.addEventListener("click", () => show(index + Number(button.dataset.step)));

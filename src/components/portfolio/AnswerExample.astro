@@ -1,0 +1,117 @@
+---
+import { Image } from "astro:assets";
+import artwork from "@/assets/portfolio/ai-tools.webp";
+
+const en = Astro.url.pathname.startsWith("/en/");
+---
+
+<figure class="answer-example">
+  <div class="canvas">
+    <Image src={artwork} width={1040} alt="" loading="lazy" />
+    <div class="conversation">
+      <p class="question">{en ? "Any name ideas for a neighborhood book club?" : "동네 독서 모임 이름을 추천해 줘."}</p>
+      <p role="status"
+        data-error={en ? "No response this time. Try again?" : "답변을 받지 못했어요. 다시 시도할까요?"}
+        data-wait={en ? "Thinking of a name…" : "이름을 생각하고 있어요…"}
+      >{en ? "How about “Just Around the Book”? It sounds like a place you could walk to." : "‘한 페이지 옆집’은 어때요? 책 한 장만 넘기면 이웃을 만날 수 있는 모임이요."}</p>
+      <button hidden type="button" data-reset={en ? "Reset example" : "처음으로"}>
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 7a6 6 0 1 1 1 4M2 2.5V7h4.5" />
+        </svg>
+        <span>{en ? "Try again" : "다시 시도"}</span>
+      </button>
+    </div>
+  </div>
+  <figcaption>{en ? "Sample conversation · Retrying a failed response" : "답변을 받지 못했을 때 다시 시도하는 예시 대화"}</figcaption>
+</figure>
+
+<style>
+  .answer-example { margin-top: 1.4rem; }
+  .canvas {
+    position: relative;
+    isolation: isolate;
+    padding: clamp(.9rem, 4.2vw, 2.8rem);
+    border-radius: .92rem;
+    background: #06533f;
+  }
+  img {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+  .conversation {
+    display: grid;
+    gap: 1.2rem;
+    max-width: 26rem;
+    padding: clamp(1rem, 4vw, 1.65rem);
+    margin: auto;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 1.1rem;
+    box-shadow: 0 .6rem 1.6rem #002a2040;
+    font-size: .92rem;
+    line-height: 1.55;
+    word-break: keep-all;
+  }
+  .question {
+    justify-self: end;
+    padding: .6rem .9rem;
+    background: var(--inset);
+    border-radius: 1rem 1rem .25rem 1rem;
+  }
+  [role="status"] { min-height: 3lh; }
+  button:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: .42rem;
+    justify-self: start;
+    margin-top: -.8rem;
+    min-height: 44px;
+    padding-inline: .85rem;
+    border-radius: 2rem;
+    font-size: .86rem;
+    font-weight: 600;
+    background: var(--ink);
+    color: var(--paper);
+    cursor: pointer;
+  }
+  button[aria-disabled="true"] { cursor: wait; }
+  figcaption { margin-top: .65rem; text-align: center; font-size: .82rem; line-height: 1.5; }
+  @media (prefers-reduced-motion: no-preference) {
+    button[aria-disabled="true"] svg { animation: retry .8s linear infinite; }
+    @keyframes retry { to { transform: rotate(1turn); } }
+  }
+  @media print { .answer-example { display: none; } }
+</style>
+
+<script>
+  // Replay a fixed sample locally. Without JS, show the completed conversation.
+  const button = document.querySelector<HTMLButtonElement>(".answer-example button");
+  const message = document.querySelector<HTMLElement>(".answer-example [role='status']");
+  const label = button?.querySelector("span");
+  if (button && label && message) {
+    const answer = message.textContent;
+    const retry = label.textContent;
+    message.textContent = message.dataset.error!;
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      if (button.ariaDisabled === "true") return;
+      if (message.textContent === answer) {
+        message.textContent = message.dataset.error!;
+        label.textContent = retry;
+        return;
+      }
+      button.ariaDisabled = "true";
+      message.textContent = message.dataset.wait!;
+      setTimeout(() => {
+        message.textContent = answer;
+        label.textContent = button.dataset.reset!;
+        button.ariaDisabled = "false";
+      }, 1000);
+    });
+  }
+</script>

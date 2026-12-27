@@ -1,0 +1,50 @@
+---
+import { getImage } from "astro:assets";
+import { work } from "@/data/portfolio";
+import { covers } from "@/data/portfolio-images";
+
+interface Props {
+  project: keyof typeof work;
+  title: string;
+  summary: string;
+}
+
+const { project, title, summary } = Astro.props;
+const { period } = work[project];
+const image = covers[project];
+// Allow for the close-up used in the summary, including on high-density screens.
+const widths: Partial<Record<Props["project"], number>> = {
+  follow: 1280,
+  kapture: 540,
+  atlas: 540,
+  assets: 1040,
+  charts: 1000,
+};
+const cover =
+  typeof image === "string"
+    ? image
+    : (
+        await getImage({
+          src: image,
+          width: widths[project] ?? 400,
+          format: "webp",
+          quality: 90,
+        })
+      ).src;
+---
+
+<details class="portfolio-project" id={`work-${project}`}>
+  <summary>
+    <span class="work-cover" aria-hidden="true">
+      <img src={cover} alt="" width="108" height="72" loading="lazy" decoding="async" />
+    </span>
+    <h4>{title}</h4>
+    <span class="work-brief">{summary}</span>
+    <span class="work-period">{period}</span>
+    <svg class="work-disclosure" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+      <path d="M2.5 9h13" />
+      <path d="M9 2.5v13" />
+    </svg>
+  </summary>
+  <div class="work-detail" data-zoom-track data-zoom-return="opener"><slot /></div>
+</details>
