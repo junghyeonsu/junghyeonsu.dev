@@ -1,7 +1,7 @@
 ---
 import type { ProjectLanguage } from "@/data/projects";
 import { spark } from "@/data/spark";
-import SparkFrame from "./SparkFrame.astro";
+import SparkScreen from "./SparkScreen.astro";
 
 interface Props {
   lang: ProjectLanguage;
@@ -12,7 +12,7 @@ const en = lang === "en";
 const copy = en
   ? {
       heading: "References linked to the script",
-      body: "The Knowledge Divide has 238 source materials. Select a line to see the documents, images or clips linked to it and a note on why they were chosen.",
+      body: "Link documents, images and clips to individual lines. These two lines in The Knowledge Divide use the same announcement for different reasons.",
       label: "Choose a line from this episode",
       next: "Read the selected line",
       type: "Announcement · Source notes",
@@ -27,7 +27,7 @@ const copy = en
     }
   : {
       heading: "대사별 레퍼런스 관리",
-      body: "〈지식 신분제〉에 모은 자료는 238개입니다. 대사를 선택하면 그 문장에 연결한 문서와 이미지, 영상이 인용 이유와 함께 표시됩니다.",
+      body: "대사마다 문서와 이미지, 영상을 연결하고 인용할 이유를 기록합니다. 〈지식 신분제〉에서 같은 공지의 어느 부분을 인용했는지 두 대사를 선택해 비교할 수 있습니다.",
       label: "기획에 쓴 대사 선택",
       next: "녹음 가이드에서 보기",
       type: "발표 자료 · 요약",
@@ -47,19 +47,23 @@ const copy = en
     <span class="process-kicker">{board} <span>/</span> {en ? "Sources" : "자료 수집"}</span>
     <h2 id="source-title">{copy.heading}</h2>
     <p>{copy.body}</p>
+    <div class="material-count"><strong>{en ? "238 sources" : "자료 238개"}</strong><span>{en ? "58 videos & links" : "영상·링크 58개"}</span><span>{en ? "180 documents & images" : "원문·이미지 180개"}</span></div>
     <fieldset class="source-lines">
       <legend class="sr-only">{copy.label}</legend>
-      {review.notes.map(({time,line,shot},i) => (
+      {review.notes.map(({time,line},i) => (
         <label>
           <input type="radio" class="sr-only" name="source-line" data-cue={i} aria-controls="source-paper" checked={i === 0}/>
-          <SparkFrame {shot} />
+          <img class="spark-frame" src="/projects/spark/studio/citation.webp" width="1008" height="568" loading="lazy" alt="" />
           <time datetime={`PT${time.slice(2)}S`}>{time}</time>
           <span>{line}</span>
           <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="m7 4 5 5-5 5"/></svg>
         </label>
       ))}
     </fieldset>
-    <a href="#recording" class="project-link">{copy.next} ↓</a>
+    <div class="source-links">
+      <a href="#recording" class="project-link">{copy.next} ↓</a>
+      <SparkScreen {lang} screen="sources" />
+    </div>
   </div>
   <div id="source-paper" class="source-paper" aria-live="polite" aria-atomic="true">
     <div class="source-top">
@@ -93,7 +97,9 @@ const copy = en
     scroll-margin-top:8svh;
   }
   .source-chapter svg {fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
-  .source-lines { margin:clamp(1.4rem,2.9vw,2.3rem) 0 1rem;min-width:0;display:grid;gap:.35rem; }
+  .material-count {display:flex;flex-wrap:wrap;align-items:center;gap:.36rem 1rem;font-size:.9rem;margin-top:1.4rem;color:var(--muted);}
+  .material-count strong {color:var(--ink);font-weight:630;}
+  .source-lines { margin:1rem 0;min-width:0;display:grid;gap:.35rem; }
   .source-lines label { display:grid;align-items:center;grid-template-columns:clamp(3.5rem,5.4vw,5rem) auto 1fr auto;gap:.8rem;padding:.85rem;cursor:pointer;line-height:1.5;font-weight:520;color:var(--muted);border-radius:.9rem;border:1px solid transparent; }
   .source-lines label:hover {background:color-mix(in srgb, var(--ink) 4%,transparent);}
   .source-lines label:has(:checked) {color:var(--ink);background:color-mix(in srgb, var(--blue) 7%,transparent);border-color:color-mix(in srgb, var(--blue) 26%,transparent);}
@@ -102,7 +108,8 @@ const copy = en
   .source-lines time { font-size:.87rem;font-variant-numeric:tabular-nums;font-weight:600; }
   .source-lines label:has(:checked) :is(time,svg) { color:var(--blue); }
   .source-lines :global(.spark-frame) { aspect-ratio:16/9;width:100%; }
-  .source-chapter .project-link {color:var(--blue);}
+  .source-links { display:flex; gap:.3rem 1.6rem; flex-wrap:wrap; align-items:center; }
+  .source-chapter .project-link {color:var(--blue); margin-top:0;}
   .source-paper {
     position:relative;
     isolation:isolate;
@@ -131,7 +138,8 @@ const copy = en
     .source-chapter .process-kicker {margin-bottom:-1rem;}
     .source-chapter .chapter-heading p { margin-top:-.6rem;max-width:100%; }
     .source-lines { margin:0; }
-    .source-chapter .project-link { order:2;justify-self:start; }
+    .material-count {margin-top:0;}
+    .source-links { order:2;justify-self:start; }
     .source-lines label { font-size:.96rem;padding:.7rem .64rem;gap:.6rem; }
     .source-lines svg { transform:rotate(90deg); }
     .source-chapter {scroll-margin-top:2rem;}

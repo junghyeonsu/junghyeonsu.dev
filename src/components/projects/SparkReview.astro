@@ -1,30 +1,43 @@
 ---
 import type { ProjectLanguage } from "@/data/projects";
 import type { spark } from "@/data/spark";
-import { screens } from "@/data/spark-screens";
-import SparkFrame from "./SparkFrame.astro";
+import { cut } from "@/data/spark-cut";
 
 interface Props {
   lang: ProjectLanguage;
   copy: (typeof spark)[keyof typeof spark];
 }
 const { copy: page, lang } = Astro.props;
-const [label, alt] = screens.edit[lang];
+const en = lang === "en";
+const alt = en
+  ? "Revised shot. The original passage and all five terms translated into Korean."
+  : "인용한 원문과 토크나이저를 포함한 다섯 용어의 번역을 함께 표시한 수정본";
+const revision = "/projects/spark/studio/citation.webp";
+const draft = en ? ["Incomplete translation", "Microscope"] : ["용어가 빠진 번역", "현미경 장면"];
+const hold = (cut[6].at - cut[5].at).toFixed(1);
 const copy = page.review;
 ---
 
 <div class="note-workspace">
   <div class="timeline">
-    <div class="board-stats">
-      <b>{page.draftOverview}</b><span>4:45</span><span>{page.notes}</span>
-    </div>
-    <div class="original-board">
-      <a href="/projects/spark/board.webp" target="_blank" rel="noopener" data-zoom-single data-zoom-alt={alt} aria-label={label}>
-        <img width="2000" height="1090" src="/projects/spark/board.webp" alt={alt} loading="lazy" />
-      </a>
-      {copy.notes.map(({ time }, i) => (
-        <label for={`shot-${i}`} aria-hidden="true"><span>{time}</span></label>
+    <div class="draft-pair">
+      <span>{en ? "Draft" : "초안"}</span>
+      {copy.notes.map(({shot},i) => (
+        <label for={`shot-${i}`} aria-hidden="true">
+          <img src={`/projects/spark/studio/draft-${shot}.webp`} width="104" height="57" alt="" loading="lazy" />
+          <span>{draft[i]}</span>
+        </label>
       ))}
+    </div>
+    <div class="board-stats">
+      <b>{en ? "Revised shot" : "수정본"}</b><span>06</span>
+      <span>{hold}{en ? "s" : "초"}</span>
+    </div>
+    <div class="revised-frame">
+      <a href={revision} target="_blank" rel="noopener" data-zoom-single data-zoom-alt={alt}>
+        <img src={revision} width="1008" height="568" alt={alt} loading="lazy" />
+      </a>
+      {copy.notes.map(({line},i) => <span data-line={i} aria-hidden="true">{line}</span>)}
     </div>
   </div>
   <div class="spark-notes">
@@ -35,7 +48,7 @@ const copy = page.review;
         <>
           <label>
             <input class="sr-only" type="radio" name="review" id={`shot-${index}`} checked={index === 0} aria-controls={`note-${index}`} />
-            <SparkFrame {shot} />
+            <img class="spark-frame" src={`/projects/spark/studio/draft-${shot}.webp`} alt="" width="104" height="57" loading="lazy" />
             <span>{name}<small>{time}</small></span>
           </label>
           <article class="spark-note" id={`note-${index}`} aria-label={`${name} ${time}`}>

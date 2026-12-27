@@ -20,11 +20,16 @@ function initCut(cut: HTMLElement) {
   const hold = pace.querySelector("input")!;
   const value = pace.querySelector("b")!;
   const total = cut.querySelector<HTMLElement>(".cut-time span + span")!;
-  const defaultLength = hold.valueAsNumber;
-  const lengths = new Map(original.map((row) => [row, defaultLength]));
+  const fps = Number(cut.dataset.fps);
+  const sources = cut.querySelectorAll<HTMLAnchorElement>("[data-credit]");
+  const number = cut.querySelector<HTMLElement>("[data-clip-number]")!;
+  const originalFrames = (row: HTMLLIElement) => Number(row.dataset.frames);
+  const lengths = new Map(original.map((row) => [row, originalFrames(row)]));
   const starts = new Map<HTMLLIElement, number>();
   let duration = 0;
-  const time = (s: number) => `0:${String(Math.floor(s)).padStart(2, "0")}`;
+  const time = (f: number) =>
+    `${Math.floor(f / fps / 60)}:${String(Math.floor(f / fps) % 60).padStart(2, "0")}`;
+  const seconds = (f: number) => `${(f / fps).toFixed(2)}${hold.dataset.unit}`;
   let frame = 0;
   let elapsed = 0;
   let current: HTMLLIElement | undefined;
@@ -36,7 +41,7 @@ function initCut(cut: HTMLElement) {
     order.forEach((row, i) => {
       starts.set(row, offset);
       const length = lengths.get(row)!;
-      row.querySelector("small")!.textContent = time(offset);
+      row.querySelector("small")!.textContent = `${time(offset)} · ${seconds(length)}`;
       const strip = strips[Number(row.dataset.shot)];
       strip.style.flexGrow = String(length);
       strip.style.order = String(i);
@@ -46,7 +51,7 @@ function initCut(cut: HTMLElement) {
     total.textContent = ` / ${time(duration)}`;
     slider.max = String(duration);
     reset.disabled = order.every(
-      (row, i) => row === original[i] && lengths.get(row) === defaultLength,
+      (row, i) => row === original[i] && lengths.get(row) === originalFrames(row),
     );
   }
 
@@ -69,12 +74,18 @@ function initCut(cut: HTMLElement) {
     const changed = current !== shot;
     // Let the last part of each shot play without a caption.
     const remaining = starts.get(shot)! + lengths.get(shot)! - elapsed;
-    stage.toggleAttribute("data-rest", remaining <= Math.min(1, lengths.get(shot)! * 0.25));
+    stage.toggleAttribute("data-rest", remaining <= Math.min(fps * 0.8, lengths.get(shot)! * 0.25));
     if (changed) {
       current = shot;
       stage.dataset.active = shot.dataset.shot;
       hold.valueAsNumber = lengths.get(shot)!;
-      value.textContent = `${hold.value}${hold.dataset.unit}`;
+      value.textContent = seconds(hold.valueAsNumber);
+      number.textContent = String(index + 1).padStart(2, "0");
+      // Scroll only this list. Playback must never move the surrounding page.
+      const y = shot.offsetTop - list.scrollTop;
+      if (y < 0 || y + shot.offsetHeight > list.clientHeight) {
+        list.scrollTop = shot.offsetTop - (list.clientHeight - shot.offsetHeight) / 2;
+      }
       hold.setAttribute(
         "aria-valuetext",
         `${titles[Number(shot.dataset.shot)]} · ${value.textContent}`,
@@ -83,7 +94,10 @@ function initCut(cut: HTMLElement) {
         if (row === shot) row.setAttribute("aria-current", "true");
         else row.removeAttribute("aria-current");
         const card = cards[Number(row.dataset.shot)];
-        card.dataset.place = String((i - index + order.length) % order.length);
+        const distance = (i - index + order.length) % order.length;
+        card.dataset.place = String(distance === order.length - 1 ? -1 : distance);
+        sources[Number(row.dataset.shot)].hidden = row !== shot;
+        strips[Number(row.dataset.shot)].toggleAttribute("data-on", row === shot);
       });
     }
     if (changed || clock.textContent !== timestamp) {
@@ -121,9 +135,9 @@ function initCut(cut: HTMLElement) {
     play.ariaLabel = play.dataset.pause!;
     play.dataset.state = "playing";
     describe();
-    const start = performance.now() - elapsed * 1000;
+    const start = performance.now() - (elapsed * 1000) / fps;
     function tick(now: number) {
-      const next = (now - start) / 1000;
+      const next = Math.floor(((now - start) * fps) / 1000);
       if (next >= duration) return pause(duration);
       seek(Math.max(0, next));
       frame = requestAnimationFrame(tick);
@@ -140,6 +154,12 @@ function initCut(cut: HTMLElement) {
     retime();
     current = undefined;
     pause(starts.get(shot)!);
+  });
+
+  document.querySelector("[data-scene-next]")?.addEventListener("click", (event) => {
+    const link = event.currentTarget as HTMLAnchorElement;
+    const row = original[Number(link.dataset.clip)];
+    if (row) pause(starts.get(row)!);
   });
 
   // Tap a side shot to cue it, or tap the center to play the current cut.
@@ -193,6 +213,7 @@ function initCut(cut: HTMLElement) {
     });
   }
   function reorder(focus: HTMLButtonElement, before = positions()) {
+    const targetRow = focus.closest("li") ?? order[0];
     list.append(...order);
     settle(before);
     retime();
@@ -202,12 +223,12 @@ function initCut(cut: HTMLElement) {
       }
     });
     current = undefined;
-    pause(0);
+    pause(starts.get(targetRow)!);
     const target = focus.disabled
       ? (focus.closest("li") ?? order[0]).querySelector<HTMLButtonElement>(".shot-skip")!
       : focus;
     target.focus({ preventScroll: true });
-    status.textContent = order.map((row) => titles[Number(row.dataset.shot)]).join(", ");
+    status.textContent = `${order.indexOf(targetRow) + 1} / ${order.length} · ${titles[Number(targetRow.dataset.shot)]}`;
   }
 
   // Move only the visual rows while dragging. Dropping commits the same edit as
@@ -288,7 +309,8 @@ function initCut(cut: HTMLElement) {
   }
   reset.addEventListener("click", () => {
     order.splice(0, order.length, ...original);
-    for (const row of order) lengths.set(row, defaultLength);
+    for (const row of order) lengths.set(row, originalFrames(row));
+    list.scrollTop = 0;
     reorder(reset);
   });
   new IntersectionObserver(([entry]) => {

@@ -143,9 +143,11 @@ html:has(.spark) { scroll-padding-top: 0; }
 }
 .spark-frame {
   display: block;
-  background: #25262b url("/projects/spark/board.webp") no-repeat;
+  height: auto;
+  background: #25262b;
   border-radius: 5px;
 }
+.spark .demo-disclosure { max-width:48rem; padding:1.2rem var(--product-edge) 0; }
 .lesson-band {
   --ink: #faf9f8;
   --soft: #c4c6cf;

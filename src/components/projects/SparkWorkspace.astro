@@ -2,7 +2,6 @@
 import type { ProjectLanguage } from "@/data/projects";
 import { spark } from "@/data/spark";
 import SparkReview from "./SparkReview.astro";
-import SparkScreen from "./SparkScreen.astro";
 import "@/styles/workspace.css";
 
 interface Props {
@@ -22,7 +21,7 @@ const copy = spark[lang];
     <div class="view-title">
       <img src="/projects/spark/wordmark.svg" width="98" height="31" alt="Spark" />
       <h3>{copy.board}</h3>
-      <SparkScreen {lang} screen="edit" compact />
+      <a href="#workspace">{lang === "ko" ? "편집판으로" : "Storyboard"} ↑</a>
     </div>
     <SparkReview {copy} {lang} />
   </div>

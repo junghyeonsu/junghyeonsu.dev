@@ -136,13 +136,12 @@ import second from "./opened.webp";
 
 ### Spark 화면 바꾸기
 
-- 프로젝트 목록에서만 8초짜리 무음 영상을 재생해요. `public/projects/spark/`에 `edit.mp4`(1458×900), `edit-mobile.mp4`(864×640), 첫 프레임인 `edit.webp`를 함께 넣어요. 길이를 바꾸면 `SparkPiece.astro`에서 재생 막대의 `max`도 고쳐요.
-- 소개 페이지는 한 브랜드의 영상과 주간 쇼츠로 시작해요. `src/data/spark.ts`의 `reading.lines`에 `review.notes[].line`과 일치하는 대사가 있어야 자료, 녹음, 주석에서 같은 대목을 열 수 있어요. 자료 메모는 `SparkSources.astro`, 발행 예시는 `SparkPublish.astro`에서 함께 확인하세요.
-- 주간 쇼츠에서는 `shot-0.webp`부터 `shot-2.webp`까지 세로 사진 세 장을 5초씩 보여 줘요. 장면 이름은 `src/data/spark.ts`, 기본 길이는 `SparkWeek.astro`에서 바꿔요. 순서를 바꾸면 각 장면의 길이도 따라가요.
-- 각 예시에서 열어 볼 수 있는 앱 화면은 `src/data/spark-screens.ts`에서 관리해요. `file`에는 `public/projects/spark/` 아래의 경로를, `ko`와 `en`에는 화면 이름과 사진 설명을 차례로 적어요.
-- 제목과 썸네일을 비교할 때는 같은 영상의 후보 두 개를 골라요. 새 파일을 `public/projects/spark/stills/`에 넣고 다른 장면에서도 쓰는 사진은 덮어쓰지 않아요.
-- `src/data/spark-comparison.ts`에서 각 후보의 이름(`label`), 사진 설명(`alt`), 영상 제목(`title`)과 예시 설명(`exampleCaption`)을 한국어와 영어로 적어요. `thumbnailOptions`의 첫 번째 후보가 작업실, 유튜브 목록, 발행 준비 화면에 처음 보여요. 발행 예시는 페이지 안에서만 바뀌어요.
-- 편집 화면을 교체하면 `src/data/spark-frames.ts`의 좌표와 각 장면의 대사, 주석도 확인해요. 계정, 비공개 원고, 파일 경로가 노출되지 않도록 공개용 사본만 올려요.
+- [프로젝트 목록](./src/components/projects/SparkPiece.astro)에서만 25초짜리 무음 영상을 재생해요. `public/projects/spark/film/`에 언어별로 `studio-ko.mp4`, `studio-en.mp4`(1458×900)와 `-mobile.mp4`(864×640)를 넣어요. 같은 이름의 WebP는 첫 프레임이에요. 영상 길이를 바꾸면 `duration`도 바꿔요. 동작 줄이기와 데이터 절약 모드에서는 재생하거나 탐색할 때까지 영상 파일을 요청하지 않아요.
+- [Spark 소개](./src/components/projects/SparkLanding.astro)는 〈지식 신분제〉 편집판에서 시작해요. [편집 기록](./src/data/spark-cut.ts)의 `cut` 64개와 `studio/scenes.webp`의 8×8 배열은 왼쪽 위부터 같은 순서예요. `at`은 장면 시작 시각, `review`는 검토 사유, `detail`은 확대 이미지예요. 본편과 주간 쇼츠가 같은 자료를 쓰는 경우 `shortPost`를 해당 클립의 게시물 ID와 맞춰요.
+- [제품 문구](./src/data/spark.ts)의 `review.notes[].line`은 `reading.lines`와 언어별로 일치해야 해요. 예시의 두 대사는 수정본의 여섯 번째 장면에 함께 나와요. [더빙](./src/components/projects/SparkReader.astro)의 `takes`에는 100분의 1초 단위의 시작과 끝, 장면 번호를 넣어요. [발행 예시](./src/components/projects/SparkPublish.astro)의 인용 시각도 함께 확인해요.
+- 주간 쇼츠는 `shorts` 순서로 `studio/short-1.webp`부터 `short-11.webp`까지 스틸 이미지 11개를 사용해요. 길이를 재거나 변경할 때는 24fps 기준 프레임 수를 써요. 순서를 바꿔도 길이와 출처 링크는 원래 자료를 따라가요.
+- [썸네일 비교](./src/data/spark-comparison.ts)에 공개할 후보의 파일명과 제목, 대체 텍스트, X 원고 예시를 적어요. 첫 번째 후보가 초기 선택이에요. 첫 두 후보는 레퍼런스 보관함에도 나와요. 선택이나 수정은 페이지를 새로고침하면 초기화돼요.
+- [앱 화면 목록](./src/data/spark-screens.ts)의 `file`은 `public/projects/spark/` 기준 경로예요. 한국어와 영어 화면 이름과 설명을 같이 적어요. 공개용 사본에서 계정, 비공개 대본, 원본 음성과 로컬 경로가 빠졌는지 확인해요. 자료 화면에는 초안의 87줄, 더빙과 편집판에는 편집본의 85줄이 표시돼요.
 
 ### 영상과 사진
 

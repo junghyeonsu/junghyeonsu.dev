@@ -7,34 +7,39 @@ interface Props {
 }
 const { lang } = Astro.props;
 const en = lang === "en";
+const movie = `/projects/spark/film/studio-${lang}`;
+const duration = 25;
 ---
 
 <div class="work-piece" data-piece="spark">
   <a class="work-scene" href={projectHref("spark", lang)} aria-label={en ? "Explore Spark" : "Spark 자세히 보기"} aria-describedby="spark-motion">
+    <picture>
+      <source media="(max-width: 40rem)" srcset={`${movie}-mobile.webp`} />
+      <img src={`${movie}.webp`} width="1458" height="900" alt="" fetchpriority="high" />
+    </picture>
     <video
       muted
       playsinline
       preload="none"
-      poster="/projects/spark/edit.webp"
-      data-source="/projects/spark/edit.mp4"
-      data-mobile="/projects/spark/edit-mobile.mp4"
+      data-source={`${movie}.mp4`}
+      data-mobile={`${movie}-mobile.mp4`}
       width="1458"
       height="900"
       aria-hidden="true"
     ></video>
   </a>
   <span class="sr-only" id="spark-motion">
-    {en ? "Thumbnails move across a voice waveform. A green design reading “Access denied” stops in the center." : "음성 파형 위로 썸네일이 이동한 뒤 초록색 ‘권한이 없습니다.’ 시안이 중앙에 표시됩니다."}
+    {en ? "A source from the storyboard is linked to a line of narration. A mountain shot opens the weekly Short, followed by a choice of thumbnails and publishing drafts." : "〈지식 신분제〉의 편집판에서 원문을 대사에 연결해 더빙합니다. 설산 장면으로 주간 쇼츠를 구성하고 썸네일을 선택해 발행을 준비합니다."}
   </span>
   <div class="handle" hidden>
     <button type="button" aria-label={en ? "Play Spark preview" : "Spark 미리보기 재생"}>
       <PlaybackIcon size={18} />
     </button>
-    <span>{en ? "Voice" : "목소리"}</span>
+    <span>{en ? "Storyboard" : "편집판"}</span>
     <span class="handle-track">
-      <input type="range" min="0" max="8" step="0.01" value="0" aria-label={en ? "Spark preview position" : "Spark 미리보기 재생 위치"} />
+      <input type="range" min="0" max={duration} step="0.01" value="0" aria-label={en ? "Spark preview position" : "Spark 미리보기 재생 위치"} />
     </span>
-    <span>{en ? "Thumbnail" : "썸네일"}</span>
+    <span>{en ? "Publishing" : "발행 준비"}</span>
   </div>
 </div>
 
@@ -55,7 +60,7 @@ const en = lang === "en";
 
     function load() {
       if (video.src) return;
-      const compact = saveData || matchMedia("(max-width: 40rem)").matches;
+      const compact = matchMedia("(max-width: 40rem)").matches;
       // The first interaction can be a seek, with no play() to start loading.
       video.preload = "auto";
       video.src = compact ? video.dataset.mobile! : video.dataset.source!;
@@ -101,13 +106,18 @@ const en = lang === "en";
       cancelAnimationFrame(frame);
     }
 
+    video.addEventListener("loadeddata", () => {
+      video.dataset.ready = "";
+    });
     video.addEventListener("loadedmetadata", () => {
       if (pendingSeek !== undefined) video.currentTime = pendingSeek;
       pendingSeek = undefined;
     });
     video.addEventListener("error", () => {
       cancelAnimationFrame(frame);
+      automatic = false;
       controls.hidden = true;
+      delete video.dataset.ready;
       video.removeAttribute("src");
       video.load();
     });
@@ -151,8 +161,10 @@ const en = lang === "en";
 </script>
 
 <style>
-  .work-scene { background: #6480ff; }
-  video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .work-scene { background: #dce7ff; }
+  picture, video { grid-area:1/1; }
+  picture, picture img, video { display:block; width:100%; height:100%; object-fit:cover; }
+  video:not([data-ready]) { opacity:0; }
   .handle[hidden] { display: none; }
   .handle button {
     display: grid;
@@ -167,7 +179,6 @@ const en = lang === "en";
   .handle button:hover { background: var(--inset); }
   /* Some browsers add their own controls with scripting disabled, even without a source. */
   @media (scripting: none) {
-    .work-scene { background: #6480ff url("/projects/spark/edit.webp") center / cover; }
     video { display: none; }
   }
 </style>

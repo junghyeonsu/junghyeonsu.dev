@@ -12,6 +12,7 @@ const { lang } = Astro.props;
 const { publishing, workspace } = spark[lang];
 const base = "/projects/spark/stills/";
 const references = [2, 5];
+const [initial] = thumbnailOptions;
 ---
 
 <section class="story-block compare" id="publishing" aria-labelledby="publishing-title">
@@ -24,30 +25,32 @@ const references = [2, 5];
   </div>
   <div class="preview" data-spark-preview>
     <div class="toolbar">
-      <fieldset>
+      <div class="options-bar">
+        <strong>{publishing.options} <b data-choice>01</b> / {thumbnailOptions.length}</strong>
+        <button class="swap" type="button" hidden>
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h14m-4-4 4 4-4 4M17 14H3m4-4-4 4 4 4" />
+          </svg>
+          {publishing.swap}
+        </button>
+        <label class="theme" title={publishing.theme}>
+          <input type="checkbox" class="sr-only" role="switch" aria-label={publishing.theme} checked />
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path class="moon" d="M20.5 15A9 9 0 0 1 9 3.5 9 9 0 1 0 20.5 15Z"/>
+            <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+          </svg>
+        </label>
+      </div>
+      <fieldset inert>
         <legend class="sr-only">{publishing.options}</legend>
         {thumbnailOptions.map(({ file, [lang]: option }, i) => (
           <label>
-            <input type="radio" class="sr-only" name="thumbnail" value={i} checked={i === 0} aria-describedby={`cover-description-${i}`} />
+            <input type="radio" class="sr-only" name="thumbnail" value={i} checked={i === 0} data-title={option.title} data-alt={option.alt} />
             <img src={base + file} alt="" width="960" height="540" loading="lazy" />
-            {option.label}
+            <span>{option.label}</span>
           </label>
         ))}
       </fieldset>
-      <label class="swap">
-        <input type="checkbox" class="sr-only" role="switch" />
-        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 6h14m-4-4 4 4-4 4M17 14H3m4-4-4 4 4 4" />
-        </svg>
-        {publishing.swap}
-      </label>
-      <label class="theme" title={publishing.theme}>
-        <input type="checkbox" class="sr-only" role="switch" aria-label={publishing.theme} checked />
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path class="moon" d="M20.5 15A9 9 0 0 1 9 3.5 9 9 0 1 0 20.5 15Z"/>
-          <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
-        </svg>
-      </label>
     </div>
     <div class="video-list" role="group" aria-label={publishing.feed}>
       {references.map(i => (
@@ -58,16 +61,13 @@ const references = [2, 5];
       ))}
       <figure class="own-video">
         <div class="own-photo">
-          {thumbnailOptions.map(({ file, [lang]: option }, i) => (
-            <a href={base + file} target="_blank" rel="noopener" data-zoom-single data-zoom-alt={option.alt} aria-label={publishing.enlarge + ". " + option.alt}>
-              <img id={`cover-description-${i}`} src={base + file} width="960" height="540" alt={option.alt} loading="lazy" />
-            </a>
-          ))}
+          <a href={base+initial.file} target="_blank" rel="noopener" data-zoom-single data-zoom-alt={initial[lang].alt} aria-label={publishing.enlarge}>
+            <img src={base+initial.file} alt={initial[lang].alt} width="960" height="540" loading="lazy" />
+          </a>
         </div>
         <figcaption class="preview-title">
-          {thumbnailOptions.map(({ [lang]: option }) => (
-            <div><span dir="auto">{option.title}</span><small>{publishing.mine}</small></div>
-          ))}
+          <span dir="auto">{initial[lang].title}</span>
+          <small>{publishing.mine}</small>
         </figcaption>
       </figure>
     </div>
@@ -91,11 +91,14 @@ const references = [2, 5];
   const preview = document.querySelector<HTMLElement>("[data-spark-preview]");
   const selection = document.querySelector<HTMLElement>("[data-spark-selection]");
   if (preview && selection) {
-    const covers = [...preview.querySelectorAll<HTMLImageElement>(".own-photo img")];
+    const covers = [...preview.querySelectorAll<HTMLImageElement>("fieldset img")];
     const options = [...preview.querySelectorAll<HTMLInputElement>("[name=thumbnail]")];
-    const titles = [...preview.querySelectorAll<HTMLElement>(".preview-title span")];
-    const originals = titles.map((title) => title.textContent ?? "");
-    const swap = preview.querySelector<HTMLInputElement>(".swap input")!;
+    const titles = options.map(input => input.dataset.title!);
+    const current = preview.querySelector<HTMLAnchorElement>(".own-photo a")!;
+    const photo = current.querySelector("img")!;
+    const title = preview.querySelector<HTMLElement>(".preview-title span")!;
+    const count = preview.querySelector<HTMLElement>("[data-choice]")!;
+    const swap = preview.querySelector<HTMLButtonElement>(".swap")!;
     const editor = preview.querySelector<HTMLElement>(".title-editor")!;
     const input = editor.querySelector("textarea")!;
     const choose = editor.querySelector<HTMLButtonElement>("[data-choose]")!;
@@ -107,43 +110,48 @@ const references = [2, 5];
 
     // Browsing candidates leaves the upload preview alone until a pair is chosen.
     const index = () => options.findIndex((option) => option.checked);
-    const title = () => titles[swap.checked ? 1 - index() : index()];
+    let titleIndex = index();
     const update = () => {
       const chosen = image.src === covers[index()].src && heading.textContent === input.value.trim();
       view.hidden = !chosen;
       choose.hidden = chosen;
       choose.disabled = !input.value.trim();
-      reset.disabled = !swap.checked && index() === 0 && chosen &&
-        titles.every((title, i) => title.textContent === originals[i]);
+      reset.disabled = titleIndex === 0 && index() === 0 && chosen &&
+        titles.every((value, i) => value === options[i].dataset.title);
     };
     const sync = () => {
-      input.value = title().textContent ?? "";
+      const i = index();
+      count.textContent = String(i+1).padStart(2, "0");
+      current.href = photo.src = covers[i].src;
+      current.dataset.zoomAlt = photo.alt = options[i].dataset.alt!;
+      title.textContent = input.value = titles[titleIndex];
       update();
     };
     const pick = () => {
-      image.src = covers[index()].src;
-      image.alt = covers[index()].alt;
+      image.src = photo.src;
+      image.alt = photo.alt;
       heading.textContent = input.value.trim();
-      const onDesk = document.querySelector<HTMLImageElement>("[data-desk-cover]");
-      if (onDesk) {
-        onDesk.src = image.src;
-        onDesk.alt = image.alt;
-      }
       document.querySelectorAll<HTMLElement>("[data-x-post] [data-caption]").forEach((draft, i) => {
         draft.hidden = i !== index();
       });
       status.textContent = `${selection.querySelector("small")?.textContent} · ${heading.textContent}`;
       update();
     };
-    for (const control of [...options, swap]) {
+    options.forEach((control, i) => {
       control.addEventListener("change", () => {
+        titleIndex = i;
         sync();
         status.textContent = input.value;
       });
-    }
+    });
+    swap.addEventListener("click", () => {
+      titleIndex = (titleIndex+1) % titles.length;
+      sync();
+      status.textContent = input.value;
+    });
     input.addEventListener("input", () => {
       if (input.value.includes("\n")) input.value = input.value.replace(/\n/g, " ");
-      if (input.value.trim()) title().textContent = input.value.trim();
+      if (input.value.trim()) title.textContent = titles[titleIndex] = input.value.trim();
       update();
     });
     input.addEventListener("blur", sync);
@@ -159,14 +167,15 @@ const references = [2, 5];
     });
     reset.addEventListener("click", () => {
       options[0].checked = true;
-      swap.checked = false;
-      titles.forEach((title, i) => { title.textContent = originals[i]; });
+      titleIndex = 0;
+      options.forEach((option, i) => { titles[i] = option.dataset.title!; });
       sync();
       pick();
       options[0].focus({ preventScroll: true });
     });
     sync();
-    editor.hidden = false;
+    editor.hidden = swap.hidden = false;
+    preview.querySelector("fieldset")!.inert = false;
   }
 </script>
 
@@ -194,32 +203,24 @@ const references = [2, 5];
     --tint: #2c3043;
     --active: #b1befd;
   }
-  .toolbar, fieldset, label { display: flex; align-items: center; }
   .toolbar {
-    padding: 1.12rem clamp(1rem, 2.75vw, 2.1rem);
+    padding: .67rem clamp(1rem, 2.75vw, 2.1rem) 1.24rem;
     border-bottom: 1px solid var(--line);
-    gap: .55rem;
-    font-size: .91rem;
-    line-height: 1.4;
-    font-weight: 550;
-    letter-spacing: -.02em;
+    font-size:.92rem;
+    font-weight:550;
   }
-  fieldset { gap: .36rem; margin-right: auto; min-width: 0; }
-  .toolbar label {
-    position: relative;
-    gap: .58rem;
-    min-height: 44px;
-    padding: .42rem .86rem;
-    border-radius: .76rem;
-    color: var(--sub);
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .toolbar fieldset label { padding-left: .5rem; }
-  label img { border-radius: .34rem; width: 3.5rem; height: auto; aspect-ratio: 16 / 9; }
-  label:has(:focus-visible) { outline: 2px solid var(--active); outline-offset: 2px; }
-  label:has(:checked):not(.theme) { color: var(--active); background: var(--tint); }
-  .toolbar .theme { width: 44px; padding: 0; justify-content: center; }
+  .options-bar, .toolbar label, .swap:not([hidden]) { display:flex; align-items:center; }
+  .options-bar { gap:.65rem; margin-bottom:.65rem; }
+  .options-bar strong { margin-right:auto; font-weight:610; font-variant-numeric:tabular-nums; }
+  .options-bar b { color:var(--active); margin-left:.32rem; }
+  .swap { min-height:44px; padding:.2rem .72rem; gap:.45rem; border-radius:.7rem; color:var(--sub); }
+  .toolbar fieldset { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:clamp(.3rem,1vw,.84rem); min-width:0; }
+  .toolbar label { position:relative; gap:.51rem; cursor:pointer; border-radius:.65rem; color:var(--sub); }
+  .toolbar fieldset label { flex-direction:column; font-size:clamp(.8rem,1.2vw,.95rem); line-height:1.27; padding:.34rem .34rem .54rem; text-align:center; }
+  label img { border-radius:.39rem; width:100%; height:auto; aspect-ratio:16/9; }
+  label:has(:focus-visible) { outline: 2px solid var(--active); outline-offset: 3px; }
+  .toolbar fieldset label:has(:checked) { color: var(--active); background: var(--tint); box-shadow: 0 0 0 1.5px var(--active); }
+  .toolbar .theme { width:44px; height:44px; flex:none; justify-content:center; }
   .theme:has(:checked) .moon, .theme:not(:has(:checked)) .sun { display: none; }
   .video-list {
     display: grid;
@@ -229,8 +230,8 @@ const references = [2, 5];
   }
   .video-list figure { min-width: 0; }
   .own-video { grid-area: 1 / 2; }
-  .own-photo, .preview-title { display: grid; }
-  .own-photo > *, .preview-title > * { grid-area: 1 / 1; }
+  .own-photo a { display:block; }
+  .preview-title { min-height:5.5em; overflow-wrap:anywhere; }
   .own-photo a { border-radius: .66rem; cursor: zoom-in; align-self: start; }
   .own-photo a:focus-visible { outline: 2px solid var(--active); }
   .video-list img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: .66rem; }
@@ -294,15 +295,13 @@ const references = [2, 5];
   }
   .title-editor [data-choose] { color: var(--bg); background: var(--fg); }
   .example-credit { text-align: center; font-size: .91rem; color: var(--soft); line-height: 1.65; margin: 1rem auto 0; text-wrap: balance; }
-  /* Both titles occupy the same grid cell so the toolbar stays put, even on a phone. */
-  .preview:has([value="0"]:checked) .own-photo a:last-child,
-  .preview:has([value="1"]:checked) .own-photo a:first-child,
-  .preview:has([value="0"]:checked):not(:has(.swap :checked)) .preview-title div:last-child,
-  .preview:has([value="1"]:checked):not(:has(.swap :checked)) .preview-title div:first-child,
-  .preview:has([value="0"]:checked):has(.swap :checked) .preview-title div:first-child,
-  .preview:has([value="1"]:checked):has(.swap :checked) .preview-title div:last-child { visibility: hidden; }
+  @media (max-width:57rem) {
+    .toolbar fieldset {grid-template-columns:repeat(4,minmax(0,1fr)); gap:.45rem;}
+    .toolbar fieldset label {gap:.35rem;}
+  }
+  @media (scripting:none) { .toolbar fieldset, .options-bar strong {display:none;} .theme {margin-left:auto;} }
   @media (hover: hover) {
-    .toolbar label:hover, [data-reset]:enabled:hover { background-color: color-mix(in srgb, var(--fg) 7%, transparent); }
+    .swap:hover, .toolbar label:hover, [data-reset]:enabled:hover { background-color: color-mix(in srgb, var(--fg) 7%, transparent); }
   }
   @media (prefers-reduced-motion: no-preference) {
     .toolbar label { transition: background-color .16s, color .16s, scale .16s ease-out; }
@@ -315,27 +314,23 @@ const references = [2, 5];
     .own-video { grid-area: 2 / 1; }
     figcaption { margin: 0; font-size: clamp(.86rem, 3.7vw, 1rem); }
     small { font-size: .76rem; }
-    .toolbar { flex-wrap: wrap; row-gap: .3rem; column-gap: .2rem; font-size: .84rem; padding: .78rem .72rem; }
-    fieldset { gap: .13rem; }
-    .toolbar .swap { padding-inline: .55rem; }
-    .toolbar label { gap: .43rem; }
+    .toolbar {padding:.55rem .82rem .88rem; font-size:.87rem;}
+    .toolbar .swap { padding-inline:.36rem; }
+    .preview-title {min-height:0;}
+    .toolbar fieldset label {padding:.23rem .23rem .34rem; gap:.25rem;}
     .title-editor:not([hidden]) { flex-wrap: wrap; gap: .7rem .4rem; padding: 1rem; justify-content: flex-end; }
     .title-field { flex: 0 0 100%; align-items: baseline; }
     .title-field svg { align-self: flex-start; margin-top: .18rem; }
   }
-  @media (max-width: 36rem) {
-    .toolbar { display: grid; grid-template-columns: 1fr auto; }
-    fieldset { grid-column: 1 / -1; gap: .5rem; width: 100%; }
-    .toolbar fieldset label { flex: 1; justify-content: center; padding-inline: .35rem; }
-    .swap { justify-self: start; }
-  }
-  @media (max-width: 23.5rem) {
-    .video-list { padding-inline: .8rem; gap: 1rem; }
-    .video-list figure { gap: .6rem; grid-template-columns: 40% minmax(0, 1fr); }
-    .toolbar { padding-inline: .56rem; }
-    fieldset { gap: .24rem; }
-    label img { width: 2.6rem; }
-    .toolbar fieldset label { font-size: .8rem; gap: .35rem; }
+  @media (max-width: 31rem) {
+    .options-bar {gap:.34rem; font-size:.82rem;}
+    .toolbar label span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+    .toolbar fieldset label {padding:.21rem; min-height:44px; justify-content:center;}
+    .swap svg {display:none;}
+    .toolbar fieldset {gap:.23rem;}
+    .toolbar {padding-inline:.6rem;}
+    .video-list { padding-inline:.8rem; gap:1rem; }
+    .video-list figure { gap:.6rem; grid-template-columns:40% minmax(0,1fr); }
     .title-editor button, .title-editor a { padding-inline: .7rem; }
   }
 </style>

@@ -1,143 +1,109 @@
 ---
 import type { ProjectLanguage } from "@/data/projects";
 import { spark } from "@/data/spark";
-import { thumbnailOptions } from "@/data/spark-comparison";
+import { cut, cutSeconds, shorts } from "@/data/spark-cut";
+import SparkScreen from "./SparkScreen.astro";
+import "@/styles/spark-board.css";
 
 interface Props {
   lang: ProjectLanguage;
 }
 const { lang } = Astro.props;
 const en = lang === "en";
-const { board, week, overview } = spark[lang];
-const [chosen] = thumbnailOptions;
-const destinations = ["YouTube", "Threads", "X"];
+const { board } = spark[lang];
+const first = cut.findIndex((scene) => "detail" in scene && scene.detail === "ridge-38.webp");
+const frameStyle = (i: number) => ({
+  "--frame-x": `${((i % 8) * 100) / 7}%`,
+  "--frame-y": `${(Math.floor(i / 8) * 100) / 7}%`,
+});
+const time = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+const indicators = cut.filter((s) => "review" in s).length;
+const chip = {
+  clip: en ? "Clip" : "영상",
+  words: en ? "Type" : "텍스트",
+  image: en ? "Image" : "이미지",
+  source: en ? "Document" : "원문",
+};
+const attention = {
+  repeat: en ? "Source used 4 times" : "같은 자료를 4회 사용",
+  type: en ? "Text-only shot" : "텍스트만 있는 장면",
+};
 ---
-
-<section id="workspace" class="spark-desk" aria-label={en ? "psps workspace" : "psps 브랜드 작업실"}>
-  <div class="desk-chrome">
-    <div class="desk-brand">
-      <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
-      <img src="/projects/spark/wordmark.svg" width="98" height="31" alt="Spark" />
-      <span class="slash" aria-hidden="true">/</span>
-      <span>psps</span>
+<section id="workspace" class="scene-desk" aria-label={en ? "The Knowledge Divide · Storyboard" : "지식 신분제 · 펼쳐 보기"}>
+  <div class="scene-window" data-scenes data-duration={cutSeconds}>
+    <div class="scene-windowbar">
+      <div class="window-brand">
+        <span class="lamps" aria-hidden="true"><i></i><i></i><i></i></span>
+        <img src="/projects/spark/wordmark.svg" width="98" height="31" alt="Spark" />
+      </div>
+      <h2><span>psps</span><i aria-hidden="true">/</i>{board}</h2>
+      <SparkScreen screen="edit" {lang} compact />
     </div>
-    <a href="#upload" class="desk-places">
-      {destinations.map(name => <span>{name}</span>)}
-      <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12m-5-5 5 5 5-5"/></svg>
-    </a>
+    <div class="scene-tape" lang={lang}>
+      <div class="board-count">
+        <strong>{cut.length}{en ? " shots" : "장면"}</strong>
+        <span>{time(cutSeconds)}</span>
+        <button type="button" aria-pressed="false" data-concerns hidden>
+          <i aria-hidden="true"></i>{en ? `${indicators} review points` : `살펴볼 곳 ${indicators}`}
+        </button>
+      </div>
+      <div class="scene-grid" role="group" aria-label={en ? "Browse shots" : "장면 선택"} inert>
+        {cut.map((scene,i)=>{
+          const when = time(scene.at);
+          const review = "review" in scene ? attention[scene.review] : undefined;
+          const label = `${when} · ${scene[lang]}`;
+          const clip = "shortPost" in scene ? shorts.findIndex(short => short.post === scene.shortPost) : -1;
+          return <button type="button" aria-label={review ? label+" · "+review : label}
+            aria-pressed={i === first ? "true" : "false"}
+            title={label} tabindex={i === first ? 0 : -1}
+            data-frame={i} data-at={scene.at} data-name={scene[lang]} data-kind={chip[scene.type]}
+            data-review={review} data-time={when} data-short={clip < 0 ? undefined : clip}
+            style={frameStyle(i)}>
+            <span class="scene-tile"></span>
+          </button>
+        })}
+      </div>
+    </div>
+    <div class="scene-view">
+      <div class="screen-preview">
+        <div class="scene-tile projection" data-preview-frame role="img" aria-label={cut[first][lang]} style={frameStyle(first)}></div>
+        {cut.map((scene, i) => "detail" in scene && (
+          <img src={`/projects/spark/studio/${scene.detail}`} data-detail={i}
+            width="864" height="486" alt="" hidden={i !== first}
+            fetchpriority={i === first ? "high" : "auto"} loading={i === first ? "eager" : "lazy"}/>
+        ))}
+        <span role="status" class="frame-flag" data-scene-review hidden></span>
+        <span class="screen-number" aria-hidden="true"><b>{first+1}</b> / {cut.length}</span>
+      </div>
+      <div class="scene-control" inert>
+        <button type="button" data-delta="-1" aria-label={en ? "Previous shot" : "이전 장면"}>
+          <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3v12M15 3 6 9l9 6z"/></svg>
+        </button>
+        <span data-scene-time>{time(cut[first].at)}</span>
+        <input type="range" min="0" max={cut.length-1} step="1" value={first} aria-label={en ? "Scrub through shots" : "편집본 장면 탐색"} />
+        <button type="button" data-delta="1" aria-label={en ? "Next shot" : "다음 장면"}>
+          <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 3v12M3 3l9 6-9 6z"/></svg>
+        </button>
+      </div>
+      <div class="scene-info">
+        <div role="status" aria-atomic="true">
+          <div class="scene-kind">
+            <span data-scene-type>{chip[cut[first].type]}</span>
+            <span data-scene-length>{(cut[first+1].at-cut[first].at).toFixed(1)}{en ? "s" : "초"}</span>
+          </div>
+          <h3 data-scene-label>{cut[first][lang]}</h3>
+        </div>
+        <a href="#weekly" class="scene-jump" data-scene-next>
+          <span>{en ? "Open weekly Shorts" : "주간 쇼츠에서 보기"}</span>
+          <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 2v14m-6-6 6 6 6-6"/></svg>
+        </a>
+      </div>
+    </div>
+    <noscript><a href="/projects/spark/screens/overview.webp"><img src="/projects/spark/screens/overview.webp" width="2140" height="1316" alt={en ? "Full storyboard in Spark" : "Spark의 전체 편집판"}/></a></noscript>
   </div>
-  <div class="desk-pieces">
-    <a class="desk-piece episode" href="#materials">
-      <div class="desk-art">
-        <img data-desk-cover src={`/projects/spark/stills/${chosen.file}`} alt={chosen[lang].alt} width="960" height="540" fetchpriority="high" />
-        <span class="runtime">4:45</span>
-      </div>
-      <div class="desk-summary">
-        <h2>{board}</h2>
-        <p>{en ? "YouTube episode" : "유튜브 본편"}<span>·</span>{overview}</p>
-        <span class="enter-piece">
-          <span>{en ? "Open episode" : "작업 열기"}</span>
-          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14m-6-6 6 6 6-6"/></svg>
-        </span>
-      </div>
-    </a>
-    <a class="desk-piece routine" href="#weekly">
-      <div class="desk-art" aria-hidden="true">
-        {week.shots.map((_,i) => <img width="540" height="960" draggable="false" src={`/projects/spark/shot-${i}.webp`} alt="" />)}
-      </div>
-      <div class="desk-summary">
-        <h2>{week.title}</h2>
-        <p>
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 4-4m-4 4L0 7m21 6-4 4m4-4 3 4M3 11a9 9 0 0 1 15-6m3 8a9 9 0 0 1-15 6" /></svg>
-          {en ? "Automated workflow" : "자동 제작 워크플로"}
-        </p>
-        <span class="enter-piece">
-          <span>{en ? "Edit the Short" : "직접 편집"}</span>
-          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14m-6-6 6 6 6-6"/></svg>
-        </span>
-      </div>
-    </a>
-  </div>
+  <p class="scene-hint">{en ? "Select a shot to inspect its timing. The orange dots mark shots to review." : "장면을 선택하면 화면과 길이를 확인할 수 있습니다. 주황색 점은 검토할 장면입니다."}</p>
 </section>
 
-<style>
-  .spark-desk {
-    --rim:clamp(1rem,1.7vw,1.7rem);
-    --gap:clamp(.9rem,1.58vw,1.42rem);
-    width:min(var(--product-width),clamp(51rem,122svh,73rem));
-    margin-inline:auto;
-    padding:0 var(--rim) var(--rim);
-    border-radius:clamp(1.15rem,2vw,1.8rem);
-    background:linear-gradient(128deg,#232428,#191a1d 66%);
-    color:#fafafc;
-    box-shadow:inset 0 1px 1px #ffffff33,0 1px 2px #151a3033,0 18px 48px -24px #060a2740,0 66px 92px -52px #2335756b;
-    scroll-margin-top:1rem;
-  }
-  .spark-desk svg { fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none; }
-  .desk-chrome,.desk-brand,.traffic,.desk-places,.desk-summary p,.enter-piece { display:flex;align-items:center; }
-  .desk-chrome { justify-content:space-between;min-height:clamp(3.65rem,7.9svh,4.7rem);gap:1rem; }
-  .desk-brand { gap:.76rem; font-weight:540;font-size:1rem;letter-spacing:-.02em; }
-  .desk-brand img { width:5rem; height:auto; }
-  .slash { color:#71727c; font-weight:400; }
-  .traffic { gap:.43rem; margin:0 .65rem 0 .2rem; }
-  .traffic i { width:.68rem;aspect-ratio:1;border-radius:50%;background:#ff605c; }
-  .traffic i:nth-child(2) { background:#ffbd44; }
-  .traffic i:nth-child(3) { background:#31c846; }
-  .desk-places { min-height:44px; color:#cbccd3; font-size:.88rem; font-weight:490; gap:.62rem; }
-  .desk-places:hover { color:white; }
-  .desk-places span+span::before { content:"";display:inline-block;border-radius:50%;width:3px;height:3px;background:#72737e;vertical-align:middle;margin-right:.62rem; }
-  .desk-pieces { display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:var(--gap); }
-  .desk-piece { display:grid;grid-template-rows:subgrid;grid-row:span 2;gap:0;min-width:0;border-radius:.78rem; }
-  .desk-art { position:relative;overflow:hidden;border-radius:clamp(.65rem,1.1vw,.98rem);isolation:isolate;background:#061508; }
-  .desk-art::after { content:"";border:1px solid #ffffff14;position:absolute;inset:0;border-radius:inherit;pointer-events:none; }
-  .episode .desk-art { width:100%;aspect-ratio:16/9; }
-  .episode img { width:100%;height:100%;object-fit:cover; }
-  .runtime { position:absolute;bottom:.8rem;right:.8rem;font:550 .84rem/1.5 var(--font-sans, sans-serif);font-variant-numeric:tabular-nums;background:#000b;letter-spacing:0;border-radius:5px;padding:.06rem .42rem; }
-  .routine .desk-art { background:radial-gradient(ellipse at 51% 76%,#849aff66,transparent 72%),linear-gradient(145deg,#111831,#1c2862 48%,#101632); }
-  .routine img { position:absolute;top:11%;height:78%;width:auto;left:50%;border-radius:6%;box-shadow:0 0 0 1px #ffffff26,0 1.3rem 1.9rem -.4rem #060715ad; }
-  .routine img:nth-child(1) { z-index:1; transform:translate(-50%,0); }
-  .routine img:nth-child(2) { transform:translate(18%,3%) rotate(8deg); }
-  .routine img:nth-child(3) { transform:translate(-118%,3%) rotate(-8deg); }
-  .desk-summary { display:grid;align-items:center;grid-template-columns:1fr auto;gap:.16rem .4rem;padding:clamp(.84rem,1.56vw,1.32rem) .25rem .08rem; }
-  .desk-summary h2 { font-size:clamp(1.13rem,1.76vw,1.52rem);font-weight:595;line-height:1.3;letter-spacing:-.038em; }
-  .desk-summary p { gap:.42rem;color:#b5b6bf;font-size:clamp(.82rem,1.08vw,.97rem);font-weight:460; }
-  .enter-piece { grid-column:2;grid-row:1/3;min-height:2.52rem;padding:0 1rem;gap:.52rem;font-size:.89rem;font-weight:565;background:#343539;border:1px solid #ffffff0c;border-radius:2rem; }
-  .episode .enter-piece { background:white;color:#151617; }
-  @media (prefers-reduced-motion:no-preference) and (hover:hover) {
-    .desk-art img,.enter-piece svg { transition:transform .48s var(--ease-out); }
-    .desk-piece:hover .enter-piece svg { transform:translateY(2px); }
-    .episode:hover img { transform:scale(1.027); }
-    .routine:hover img:first-child { transform:translate(-50%,-3%); }
-    .routine:hover img:nth-child(2) { transform:translate(30%,4%) rotate(11deg); }
-    .routine:hover img:nth-child(3) { transform:translate(-130%,4%) rotate(-11deg); }
-  }
-  @media (max-width:61rem) {
-    .enter-piece { padding:0;width:2.48rem;height:2.48rem;justify-content:center; }
-    .enter-piece span { display:none; }
-  }
-  @media (max-width:42rem) {
-    .spark-desk { --rim:.84rem;width:calc(100% - 2rem); }
-    .desk-chrome { min-height:3.08rem; }
-    .desk-brand { font-size:.9rem;gap:.48rem; }
-    .desk-brand img { width:4.15rem; }
-    .traffic { display:none; }
-    .desk-places { font-size:.76rem;gap:.35rem; }
-    .desk-places span+span::before { margin-right:.35rem; }
-    .desk-pieces { grid-template-columns:1fr;gap:.96rem; }
-    .desk-piece { display:block; }
-    .desk-summary { padding:.74rem .18rem 0; }
-    .routine { border-top:1px solid #ffffff1c;padding-top:.95rem;display:grid;grid-template-columns:29% 1fr;align-items:center;gap:.82rem;border-radius:0; }
-    .routine .desk-art { aspect-ratio:1.32; }
-    .routine .desk-summary { padding:0 .18rem 0 0; }
-    .routine .desk-summary h2 { font-size:1.01rem; }
-    .desk-summary p { gap:.27rem;font-size:.8rem; }
-    .runtime { right:.48rem;bottom:.4rem;font-size:.72rem; }
-    .enter-piece { width:2rem;height:2rem;min-height:0; }
-  }
-  @media(max-width:23rem) {
-    .desk-chrome { gap:.35rem; }
-    .desk-places svg,.routine .enter-piece { display:none; }
-    .routine .desk-summary { grid-template-columns:1fr; }
-    .desk-brand img { width:3.52rem; }
-  }
-</style>
+<script>
+  import "@/scripts/spark-board";
+</script>

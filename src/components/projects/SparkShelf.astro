@@ -15,7 +15,7 @@ const saved = coverFiles.map((file, i) => ({
   alt: workspace.covers[i][0],
   caption: workspace.covers[i].join(" · "),
 }));
-const drafts = thumbnailOptions.map((option) => ({
+const drafts = thumbnailOptions.slice(0, 2).map((option) => ({
   src: base + option.file,
   alt: option[lang].alt,
   caption: option[lang].title,

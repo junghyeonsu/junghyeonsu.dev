@@ -3,11 +3,12 @@ export const coverFiles = ["02-A", "02-B", "03-B", "03-C", "05-B", "05-C"] as co
 export const spark = {
   ko: {
     title: "영상 제작부터 채널 관리까지",
-    intro: "Spark는 녹음에 맞춰 영상을 편집하고 브랜드별로 콘텐츠와 성과를 관리하는 Mac 앱입니다.",
-    open: "편집 과정 체험하기",
+    intro: "Spark는 대사에 맞춰 영상과 쇼츠를 편집하고, 브랜드별로 채널을 관리하는 Mac 앱입니다.",
+    open: "편집판 둘러보기",
     workspace: {
-      notes: "에이전트의 주석",
-      guide: "시간을 선택하면 해당 장면의 대사와 주석을 확인하고 수정할 수 있습니다.",
+      notes: "초안 검토 주석",
+      guide:
+        "초안과 수정본을 비교하고 두 대사의 검토 의견을 고칠 수 있습니다. 변경 내용은 이 페이지에서만 유지됩니다.",
       covers: [
         ["한 판 더", "‘한 판 더’가 새겨진 엔터 키와 마우스 커서"],
         ["같은 룰 다른 게임", "크기와 모양이 같은 키 중 주황색으로 강조한 B"],
@@ -22,10 +23,11 @@ export const spark = {
     board: "지식 신분제",
     reading: {
       label: "대본과 녹음",
-      title: "문장 단위 녹음과 재녹음",
+      title: "영상 보며 더빙하기",
       text: "영상을 보며 강조된 문장을 읽고 더빙합니다. 한 문장만 다시 녹음하면 앞뒤 음성은 그대로 두고 새 녹음 길이에 맞춰 장면을 조정합니다.",
-      excerpt: "지식 신분제 · 녹음 가이드",
-      example: "파형을 움직여 문장을 선택할 수 있습니다. 데모에서는 마이크를 사용하지 않습니다.",
+      excerpt: "지식 신분제 · 더빙",
+      example:
+        "파형에서 문장을 선택하고 길이를 조절해 다시 녹음한 구간을 미리 볼 수 있습니다. 마이크는 사용하지 않습니다.",
       previous: "이전 문장",
       next: "다음 문장",
       lines: [
@@ -38,19 +40,16 @@ export const spark = {
     },
     references: {
       title: "썸네일 레퍼런스 보관함",
-      text: "채널별로 썸네일과 디자인 메모를 저장합니다. 〈지식 신분제〉의 후보 48개 중 두 시안을 골라 레퍼런스 여섯 장과 나란히 놓았습니다.",
+      text: "채널별로 썸네일과 디자인 메모를 저장합니다. 〈지식 신분제〉의 시안 48개 중 8개를 골라, 참고한 썸네일 6개와 비교할 수 있습니다.",
       open: "시안 비교하기",
     },
     rule: "출처 한 줄 표시 및 인용 구간 확대",
     keepRule: "다음 편에도 적용",
     skipRule: "이번 편에만 적용",
-    overview: "64장면",
-    draftOverview: "초안 75장면",
-    notes: "주석 21개",
     publishing: {
       label: "썸네일",
       title: "유튜브 피드 미리보기",
-      text: "썸네일과 제목을 조합해 다른 영상 사이에서 어떻게 보이는지 확인합니다. 선택한 조합은 작업실과 발행 화면에 반영됩니다.",
+      text: "썸네일과 제목을 조합해 다른 영상 사이에서 어떻게 보이는지 확인합니다. 선택한 조합은 아래 발행 화면에 반영됩니다.",
       options: "썸네일 후보",
       feed: "유튜브 목록 미리보기",
       swap: "제목 바꾸기",
@@ -67,7 +66,7 @@ export const spark = {
     editor: {
       label: "장면 편집",
       title: "장면 편집과 AI 검토",
-      text: "영상 전체를 펼치면 대사와 화면, 자막을 대조한 에이전트의 주석이 보입니다. 〈지식 신분제〉는 초안의 75장면을 검토해 64장면으로 다듬었습니다.",
+      text: "에이전트가 대사와 화면을 비교해 수정을 제안합니다. 〈지식 신분제〉에서는 번역에서 빠진 용어를 복원하고, 현미경 영상 대신 공지 원문을 9초간 보여줍니다.",
     },
     upload: {
       title: "유튜브 업로드와 예약 공개",
@@ -93,23 +92,23 @@ export const spark = {
       notes: [
         {
           shot: 6,
-          time: "0:17",
+          time: "0:15",
           name: "말과 자막",
           line: "구조를 어떻게 짤지,",
           text: "번역에서 원문의 ‘tokenizers’가 누락됐습니다. ‘사전학습 데이터, 토크나이저, 모델 구조, 최적화, 확장’으로 수정하는 것을 제안합니다.",
         },
         {
           shot: 7,
-          time: "0:21",
+          time: "0:19",
           name: "흐름",
           line: "이런 작업들을 할 때 의도적으로 막겠다는 내용입니다.",
           text: "현미경 화면만으로는 어떤 연구가 제한되는지 알기 어렵습니다. 공지의 사전학습 연구 관련 문구를 확대하는 편이 명확합니다.",
         },
       ],
       rewrite: "고쳐 쓰기",
-      keep: "모아 두기",
+      keep: "주석 채택",
       restore: "원래대로",
-      own: "수정한 주석",
+      own: "저장한 주석",
       save: "주석 남기기",
       cancel: "취소",
       input: "주석 고쳐 쓰기",
@@ -118,11 +117,9 @@ export const spark = {
     week: {
       title: "AI 주간 쇼츠",
       label: "주간 쇼츠",
-      body: "체험용 클립 3개 · 9:16",
-      edit: "코드로 만든 3D 모션",
+      edit: "AI가 만든 설산과 파도, 블랙홀",
       example:
-        "스틸 이미지 세 장으로 구성한 데모입니다. 클립의 순서와 길이를 바꾸고 9:16 화면에서 결과를 확인할 수 있습니다.",
-      shots: ["파란 유리", "종이의 결", "구리선"],
+        "편집본에서 추린 스틸 이미지로 순서와 길이를 확인하는 예시입니다. 각 클립의 출처는 미리보기에서 확인할 수 있습니다.",
       earlier: "앞으로 옮기기",
       later: "뒤로 옮기기",
       play: "미리보기 재생",
@@ -134,11 +131,13 @@ export const spark = {
   },
   en: {
     title: "Video production and publishing",
-    intro: "Spark syncs video to narration and tracks content and performance by brand on Mac.",
-    open: "Explore the editor",
+    intro:
+      "Edit videos and Shorts to your narration, then manage each brand’s channels in one Mac app.",
+    open: "Explore the storyboard",
     workspace: {
-      notes: "Agent notes",
-      guide: "Pick a time to review a shot and edit its note. Changes stay on this page.",
+      notes: "Notes on the draft",
+      guide:
+        "Compare the draft with the revised shot and edit either note. Changes stay on this page.",
       covers: [
         ["One more round", "An Enter key marked “One more round” with a cursor above it."],
         ["Same rules, different games", "Two identical keys with the B key highlighted in orange."],
@@ -159,10 +158,11 @@ export const spark = {
     board: "The Knowledge Divide",
     reading: {
       label: "Recording",
-      title: "Line-by-line recording",
+      title: "Record to picture",
       text: "Watch the video as you record the highlighted line. Retake one sentence and Spark adjusts the scene to match, keeping the surrounding audio intact.",
-      excerpt: "The Knowledge Divide · Recording guide",
-      example: "Scrub the waveform to choose a line. This page doesn’t record audio.",
+      excerpt: "The Knowledge Divide · Dubbing",
+      example:
+        "Select a line and change the duration to preview a retake. This demo never uses your microphone.",
       previous: "Previous line",
       next: "Next line",
       lines: [
@@ -175,19 +175,16 @@ export const spark = {
     },
     references: {
       title: "Thumbnail reference library",
-      text: "Save thumbnails and design notes by channel. Compare two of the 48 designs for The Knowledge Divide with six saved references.",
+      text: "Save thumbnails and design notes by channel. Explore eight of the 48 designs for The Knowledge Divide alongside six saved references.",
       open: "Compare thumbnails",
     },
     rule: "Show the source and enlarge the quoted passage.",
     keepRule: "Use on the next video",
     skipRule: "Just this video",
-    overview: "64 shots",
-    draftOverview: "Draft · 75 shots",
-    notes: "21 notes",
     publishing: {
       label: "Thumbnails",
       title: "YouTube feed preview",
-      text: "Compare title and thumbnail combinations alongside other videos. Apply a selection to update the workspace and publishing preview.",
+      text: "Compare title and thumbnail combinations alongside other videos. Apply a combination to update the publishing preview below.",
       options: "Thumbnail options",
       feed: "YouTube feed preview",
       swap: "Swap title",
@@ -204,7 +201,7 @@ export const spark = {
     editor: {
       label: "Edit notes",
       title: "Shot-by-shot AI review",
-      text: "See the whole video at once, with notes where narration, captions and visuals don’t match. The Knowledge Divide went from 75 shots in the draft shown here to 64 in the revised cut.",
+      text: "Spark compares the edit with the narration and leaves notes on individual shots. In this cut, the missing term is back in the translation and a nine-second view of the source replaces a microscope clip.",
     },
     upload: {
       title: "YouTube upload and scheduling",
@@ -234,23 +231,23 @@ export const spark = {
       notes: [
         {
           shot: 6,
-          time: "0:17",
+          time: "0:15",
           name: "Captions",
           line: "How to design the architecture,",
           text: "The translation omits “tokenizers.” Include all five items in the caption, from pretraining data to scaling.",
         },
         {
           shot: 7,
-          time: "0:21",
+          time: "0:19",
           name: "Flow",
           line: "It says they’re deliberately blocking this kind of work.",
           text: "The microscope doesn’t identify which activities are restricted. Show the passage in the announcement about pretraining research.",
         },
       ],
       rewrite: "Rewrite",
-      keep: "Keep for later",
+      keep: "Accept note",
       restore: "Revert",
-      own: "Edited note",
+      own: "Saved note",
       save: "Save note",
       cancel: "Cancel",
       input: "Edit this note",
@@ -259,11 +256,9 @@ export const spark = {
     week: {
       title: "Weekly AI Shorts",
       label: "Shorts editor",
-      body: "3 sample clips · 9:16",
-      edit: "3D motion in code",
+      edit: "Mountains, waves and a black hole",
       example:
-        "This demo uses three still frames. Reorder the clips, adjust their duration and preview the sequence in 9:16.",
-      shots: ["Blue glass", "Paper folds", "Copper wire"],
+        "Preview the sequence and timing with stills from the edit. The preview links to the source post for each clip.",
       earlier: "Move earlier",
       later: "Move later",
       play: "Play preview",

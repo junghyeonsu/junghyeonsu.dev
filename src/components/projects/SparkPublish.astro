@@ -2,6 +2,7 @@
 import type { ProjectLanguage } from "@/data/projects";
 import { spark } from "@/data/spark";
 import { thumbnailOptions } from "@/data/spark-comparison";
+import SparkScreen from "./SparkScreen.astro";
 
 interface Props {
   lang: ProjectLanguage;
@@ -14,11 +15,11 @@ const words = en
   ? {
       label: "Publishing",
       title: "Publishing across platforms",
-      body: "Manage YouTube videos, Threads posts and X drafts under one brand. Reuse a selected cover or an editing note to prepare a different post for each audience.",
+      body: "Manage YouTube videos, Threads posts and X drafts by brand. Build a post from an edit note, describe a cover in English for X, or download the copy and attachments as a ZIP.",
       draft: "Draft previews only. Nothing gets posted.",
       notes: [
-        "At 0:17 in The Knowledge Divide, the translation lost a word. Putting the source beside the narration made it obvious which one was missing. Tokenizers.",
-        "At 0:21 in The Knowledge Divide, a microscope illustrated the word “research.” The sentence in the announcement explained what was actually restricted.",
+        "At 0:15 in The Knowledge Divide, the translation lost a word. Putting the source beside the narration made it obvious which one was missing. Tokenizers.",
+        "At 0:19 in The Knowledge Divide, a microscope illustrated the word “research.” The sentence in the announcement explained what was actually restricted.",
       ],
       from: "Edit note",
       cover: "Cover",
@@ -27,26 +28,24 @@ const words = en
   : {
       label: "발행 준비",
       title: "플랫폼별 발행 준비",
-      body: "한 브랜드의 유튜브 영상과 Threads, X 게시물을 함께 관리합니다. 같은 영상의 편집 메모와 썸네일을 활용해 플랫폼에 맞는 게시물을 준비할 수 있습니다.",
+      body: "브랜드별로 유튜브 영상과 Threads·X 게시물을 관리합니다. 편집 메모로 한국어 원고를 쓰고, 선택한 썸네일로 영어 게시물을 준비할 수 있습니다. 원고와 첨부 파일은 ZIP으로 내려받습니다.",
       draft: "발행 미리보기입니다. 실제 계정에는 게시되지 않습니다.",
       notes: [
-        "〈지식 신분제〉 0:17. 사전학습 과정을 설명하는 장면. 원문과 번역을 대조해 학습 데이터와 모델 구조 사이에 누락된 ‘토크나이저’를 확인했다.",
-        "〈지식 신분제〉 0:21. 사전학습 연구의 제한 범위를 설명하는 장면. 현미경 이미지와 실제 공지 문구가 전달하는 정보의 차이를 비교했다.",
+        "〈지식 신분제〉 0:15. 사전학습 과정을 설명하는 장면. 원문과 번역을 대조해 학습 데이터와 모델 구조 사이에 누락된 ‘토크나이저’를 확인했다.",
+        "〈지식 신분제〉 0:19. 사전학습 연구의 제한 범위를 설명하는 장면. 현미경 이미지와 실제 공지 문구가 전달하는 정보의 차이를 비교했다.",
       ],
       from: "편집 메모",
       cover: "표지 시안",
       jump: "작업실로 돌아가기",
     };
-const covers = [
-  "The Knowledge Divide. A green terminal, a cursor and a single line of text. “Access denied.”",
-  "The Knowledge Divide. A laptop set inside a traditional Korean chaekgado painting puts a modern question about access to knowledge on a bookshelf.",
-];
+const covers = thumbnailOptions.map((option) => option.caption);
 ---
 <section class="publish-chapter story-block" id="upload" aria-labelledby="publish-title">
   <div class="chapter-heading">
     <span class="process-kicker">psps <span>/</span> {words.label}</span>
     <h2 id="publish-title">{words.title}</h2>
     <p>{words.body}</p>
+    <SparkScreen {lang} screen="social" />
   </div>
   <div class="destinations">
     <article class="video-post">
@@ -93,6 +92,7 @@ const covers = [
     scroll-margin-top:5svh;
   }
   .publish-chapter .chapter-heading p { max-width:42em; }
+  .publish-chapter :global(.screen-link) {margin-top:.7rem;color:var(--blue);}
   .destinations {
     display:grid;
     grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);
