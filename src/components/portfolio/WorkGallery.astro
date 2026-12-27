@@ -1,0 +1,183 @@
+---
+const en = Astro.url.pathname.startsWith("/en/");
+const galleries = {
+  assets: [
+    {
+      id: "e-at-figma",
+      alt: en
+        ? "Asset Town shows a grid of illustrations, including a book, a boot and parcels."
+        : "Asset Town에서 책과 등산화, 택배 상자 일러스트를 격자로 보여 주는 화면",
+      file: "asset-town-figma-plugin.webp",
+      width: 1840,
+      height: 1910,
+      caption: en ? "Asset Town · Browse assets" : "Asset Town · 에셋 찾기",
+    },
+    {
+      id: "e-storage-figma",
+      alt: en
+        ? "Asset Storage previews a SEED design and offers WebP or PNG export."
+        : "Asset Storage에서 SEED 이미지를 미리 보고 WebP나 PNG를 고르는 화면",
+      file: "asset-storage-figma-plugin.webp",
+      width: 1032,
+      height: 1532,
+      caption: en ? "Asset Storage · Export" : "Asset Storage · 내보내기",
+    },
+  ],
+  surveys: [
+    {
+      id: "e-survey-webview",
+      alt: en
+        ? "A game survey with five rating choices, a comment box and a screenshot upload."
+        : "붕어빵 게임 설문에서 만족도를 1~5점으로 고르고 의견과 스크린샷을 보내는 화면",
+      file: "karrot-form.webp",
+      width: 678,
+      height: 1454,
+      caption: en ? "Karrot Form · Game feedback" : "Karrot Form · 게임 만족도 설문",
+    },
+  ],
+  admin: [
+    {
+      id: "e-form-flow",
+      alt: en
+        ? "A sample survey funnel shows where respondents left across three sections."
+        : "예시 데이터로 설문의 세 섹션을 지나는 응답자와 도중에 이탈한 응답자를 나타낸 그래프",
+      file: "karrot-form-flow.png",
+      width: 2472,
+      height: 820,
+      caption: en
+        ? "Where people left the survey · Sample data"
+        : "섹션별로 도달과 이탈을 보여 주는 그래프 · 예시 데이터",
+    },
+    {
+      id: "e-form-notifications",
+      alt: en
+        ? "A sample notification puts a meetup rating and a suggestion into a Slack message."
+        : "모임 만족도와 건의 사항을 담은 Slack 알림의 예시를 편집하고 미리 보는 화면",
+      file: "karrot-form-notifications.png",
+      width: 2128,
+      height: 744,
+      caption: en
+        ? "Building a Slack notification · Example survey"
+        : "문항과 답변을 조합해 만드는 Slack 알림 · 예시 설문",
+    },
+  ],
+  games: [
+    {
+      id: "e-number-game-season1",
+      alt: en
+        ? "In season one, confetti and a pixel puppy celebrate a correct guess of five."
+        : "숫자게임 시즌 1에서 정답 5를 맞히자 색종이와 픽셀 강아지가 등장한 화면",
+      file: "number-game-season-1.webp",
+      width: 390,
+      height: 844,
+      caption: en ? "Number Game · Season one" : "숫자게임 · 시즌 1",
+    },
+    {
+      id: "e-number-game-season2",
+      alt: en
+        ? "In season two, a hint above the number nine suggests a lower guess."
+        : "숫자게임 시즌 2에서 숫자 9 위에 조금 낮춰 보라는 힌트가 나타난 화면",
+      file: "number-game-season-2.webp",
+      width: 390,
+      height: 844,
+      caption: en ? "Number Game · Season two" : "숫자게임 · 시즌 2",
+    },
+  ],
+  brand: [
+    {
+      id: "e-landing-page",
+      alt: en
+        ? "The new orange Karrot wordmark in Korean, framed by colorful shapes."
+        : "다채로운 도형이 가장자리를 감싸고 가운데 주황색 당근 로고가 놓인 첫 화면",
+      file: "daangn-rebranding-landing-page.webp",
+      width: 2906,
+      height: 1452,
+      caption: en
+        ? "Karrot’s new name · Campaign homepage"
+        : "당근의 새 이름을 소개하는 캠페인 첫 화면",
+    },
+  ],
+};
+
+interface Props {
+  group: keyof typeof galleries;
+}
+const { group } = Astro.props;
+---
+
+<div class="work-gallery" data-group={group} data-zoom-track>
+  {galleries[group].map(({ id, file, width, height, caption, alt }) => {
+    const src = `/portfolio/${file}`;
+    return (
+      <a {id} class="no-underline" href={src} target="_blank" rel="noopener"
+        data-zoom-src={src} data-zoom-alt={alt}
+        aria-label={(en ? "Enlarge image — " : "사진 크게 보기 · ") + caption}>
+        <span class="work-image">
+          <img {src} {width} {height} {alt} loading="lazy" decoding="async" />
+        </span>
+        <span class="caption">
+          {caption}
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="6.6" cy="6.6" r="5" /><path d="m10.4 10.4 4 4M4.4 6.6h4.4M6.6 4.4v4.4" />
+          </svg>
+        </span>
+      </a>
+    );
+  })}
+</div>
+
+<style>
+  .work-gallery {
+    --gap: clamp(.55rem, 2vw, 1rem);
+    display: grid;
+    gap: 1.35rem var(--gap);
+    margin-block: 1.35rem .25rem;
+    line-height: 1.45;
+  }
+  /* Give the two plugin windows equal height without trimming the UI. */
+  [data-group="assets"] { grid-template-columns: minmax(0, 1.43fr) minmax(0, 1fr); }
+  [data-group="games"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-group="surveys"] { max-width: 13.25rem; margin-inline: auto; }
+  [data-group="games"] { max-width: 29rem; margin-inline: auto; }
+  a { display: grid; align-content: start; gap: .65rem; cursor: zoom-in; }
+  .work-image {
+    display: grid;
+    place-items: center;
+    border-radius: .85rem;
+    overflow: hidden;
+    background: var(--inset);
+    outline: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+    outline-offset: -1px;
+  }
+  img { display: block; width: 100%; height: auto; }
+  .caption {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: .45rem;
+    font-size: .82rem;
+    line-height: 1.5;
+    text-wrap: balance;
+    text-align: center;
+    color: var(--soft);
+  }
+  svg { flex: none; }
+  a:is(:hover, :focus-visible) .caption { color: var(--ink); }
+  a:is(:hover, :focus-visible) .work-image { outline-color: var(--quiet); }
+  @media (prefers-reduced-motion: no-preference) {
+    .work-image { transition: outline-color .2s; }
+  }
+  @media screen and (max-width: 32rem) {
+    [data-group="assets"] { grid-template-columns: 1fr; }
+    [data-group="assets"] a + a { width: 76%; justify-self: center; }
+    .caption { font-size: .805rem; }
+  }
+  @media print {
+    .work-gallery { display: flex; justify-content: center; gap: 1rem; margin-block: .75rem .3rem; }
+    a { min-width: 0; justify-items: center; gap: .25rem; }
+    .work-image { border-radius: .38rem; }
+    img { width: auto; height: auto; max-height: 9rem; }
+    .caption { font-size: 8pt; }
+    .caption svg { display: none; }
+  }
+</style>

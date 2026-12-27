@@ -6,6 +6,8 @@ type Cover = (typeof work)[keyof typeof work]["cover"];
 const photos: Partial<Record<Cover, string>> = {
   keyboard: "/projects/seed/keyboard.webp",
   site: "/projects/seed/homepage.webp",
+  assets: "/portfolio/asset-town-figma-plugin.webp",
+  brand: "/portfolio/daangn-rebranding-landing-page.webp",
 };
 
 // The other covers are illustrations, independent of project names and screenshots.
@@ -55,34 +57,71 @@ const drawings: Partial<Record<Cover, ReactNode>> = {
       strokeLinejoin="round"
     />
   ),
-  assets: (
+  branches: (
+    <g stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15v24m0-12h9c10 0 5-12 15-12h6M36 24c-1 10 1 15 12 15" />
+      <circle cx="21" cy="15" r="4.5" fill="#6a90ff" />
+      <circle cx="21" cy="39" r="4.5" fill="#84aaff" />
+      <circle cx="51" cy="15" r="4.5" fill="#b2d3ff" />
+      <circle cx="51" cy="39" r="4.5" fill="#b2d3ff" />
+    </g>
+  ),
+  flow: (
     <>
-      <rect
-        x="16"
-        y="11"
-        width="34"
-        height="28"
-        rx="4"
-        fill="#ffc64a"
-        transform="rotate(-16 33 25)"
+      <path
+        d="M13 11C25 11 29 16 36 16S51 20 59 20V34C49 34 47 37 36 37S25 43 13 43Z"
+        fill="#fff2de"
       />
-      <g transform="rotate(9 40 29)">
-        <rect x="22" y="14" width="36" height="30" rx="4" fill="white" />
-        <rect x="25" y="17" width="30" height="24" rx="2" fill="#95cdff" />
-        <circle cx="46.5" cy="24" r="3.7" fill="#fffccb" />
-        <path d="m25 32 9-7 12 16H27a2 2 0 0 1-2-2Z" fill="#008c69" />
-        <path d="m37 41 11-11 7 5v4a2 2 0 0 1-2 2Z" fill="#58b866" />
-      </g>
+      <path
+        d="M13 11v32m23-27v21m23-17v14"
+        stroke="#b43119"
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
     </>
   ),
-  brand: (
-    <g transform="rotate(-14 36 27)">
-      <path d="M21 29h7l3 13h-5a2 2 0 0 1-2-1.5Z" fill="#322416" />
-      <path d="M28 20c6 0 13-3 20-9v29c-7-6-14-9-20-9Z" fill="#fff2df" />
-      <path d="M28 20H18a5.5 5.5 0 0 0 0 11h10Z" fill="#fbbe28" />
-      <path d="M48 11v29" stroke="#352416" strokeWidth="3" strokeLinecap="round" />
-      <path d="m54 19 3-3m-3 16 3 3m-2-9h5" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
+  screens: (
+    <g stroke="#475889" strokeWidth="2.3" strokeLinejoin="round">
+      <path d="M20 27h30" />
+      {[9, 27, 45].map((x, i) => (
+        <g key={x} transform={`translate(${x} ${i === 1 ? 9 : 14})`}>
+          <rect width="17" height="30" rx="4" fill={i === 1 ? "#fff" : "#e5ebff"} />
+          <path d="M4 7h9M4 11h6" strokeWidth="1.7" />
+          <circle cx="8.5" cy="23" r="2" fill="#7796fc" stroke="none" />
+        </g>
+      ))}
     </g>
+  ),
+  pen: (
+    <g transform="rotate(36 36 27)" stroke="#113d35" strokeWidth="2.2" strokeLinejoin="round">
+      <path d="m36 8 13 20-6 10H29l-6-10Z" fill="#fefff8" />
+      <path d="M36 8v17" />
+      <circle cx="36" cy="26" r="3" fill="#86cfb4" />
+      <rect x="26" y="36" width="20" height="8" rx="3" fill="#2c765c" />
+    </g>
+  ),
+  chart: (
+    <g strokeWidth="9" transform="rotate(-90 36 27)">
+      <circle cx="36" cy="27" r="15" stroke="#d6d5ce" />
+      <circle cx="36" cy="27" r="15" stroke="#ed6522" strokeDasharray="42 55" />
+      <circle
+        cx="36"
+        cy="27"
+        r="15"
+        stroke="#ffbd48"
+        strokeDasharray="21 78"
+        strokeDashoffset="-45"
+      />
+    </g>
+  ),
+  bubble: (
+    <>
+      <path
+        d="M21 11h30a8 8 0 0 1 8 8v11a8 8 0 0 1-8 8H33L21 45v-7a8 8 0 0 1-8-8V19a8 8 0 0 1 8-8Z"
+        fill="#fff"
+      />
+      <path d="M25 22h22m-22 6h14" stroke="#604194" strokeWidth="3.2" strokeLinecap="round" />
+    </>
   ),
 };
 

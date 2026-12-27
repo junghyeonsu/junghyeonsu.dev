@@ -20,7 +20,9 @@ if (toggle && projects.length) {
   sync();
 }
 
+const translation = document.querySelector<HTMLAnchorElement>(".portfolio-language");
 function revealProject() {
+  if (translation?.hash) translation.setAttribute("href", translation.pathname);
   if (!location.hash) return;
   let id: string;
   try {
@@ -30,7 +32,10 @@ function revealProject() {
   }
   const target = document.getElementById(id);
   const project = target?.closest<HTMLDetailsElement>(".portfolio-project");
-  if (!project || !target || project.open) return;
+  if (!project || !target) return;
+  // Project and image IDs are shared by both translations.
+  if (translation) translation.setAttribute("href", `${translation.pathname}#${target.id}`);
+  if (project.open) return;
   // A direct link needs the full layout before the browser scrolls to the card.
   project.dataset.revealing = "";
   project.open = true;

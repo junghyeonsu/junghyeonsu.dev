@@ -5,17 +5,19 @@ import { work } from "@/data/portfolio";
 interface ProjectSectionProps {
   project: keyof typeof work;
   title: string;
+  summary: string;
   children: ReactNode;
 }
 
-export default function ProjectSection({ project, title, children }: ProjectSectionProps) {
+export default function ProjectSection({ project, title, summary, children }: ProjectSectionProps) {
   const { cover, period } = work[project];
 
   return (
     <details className="portfolio-project" id={`work-${project}`}>
       <summary>
         <WorkCover art={cover} />
-        <h3>{title}</h3>
+        <h4>{title}</h4>
+        <span className="work-brief">{summary}</span>
         <span className="work-period">{period}</span>
         <svg
           className="work-disclosure"

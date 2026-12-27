@@ -39,10 +39,18 @@ const paths = { ko: "/portfolio/", en: "/en/portfolio/" };
         </div>
       </div>
       {en ? (
-        <p>I’m a design engineer at Karrot. I work on the <a href={projectHref("seed", lang)}>SEED design system</a> and build tools that help my teammates turn designs into code.</p>
+        <p>I’m a design engineer at Karrot, where I work on the <a href={projectHref("seed", lang)}>SEED design system</a>.</p>
       ) : (
-        <p>당근에서 디자인 엔지니어로 일해요. <a href={projectHref("seed", lang)}>SEED 디자인 시스템</a>을 만들고, 동료들이 디자인을 코드로 옮길 때 쓰는 도구를 다듬어요.</p>
+        <p>당근의 디자인 엔지니어예요. 동료들과 <a href={projectHref("seed", lang)}>SEED 디자인 시스템</a>을 만들어요.</p>
       )}
+      <div class="portfolio-now">
+        <span class="now-label"><span class="sr-only">{en ? "In progress" : "지금 하는 일"}</span><span aria-hidden="true">ing</span></span>
+        {en ? (
+          <p>I’m building a design tool to change how we work at Karrot. The goal is for anyone with an idea to build a prototype and try it out with a teammate.</p>
+        ) : (
+          <p>당근에서 일하는 방식을 바꿀 디자인 도구를 만들고 있어요. 아이디어를 낸 사람이 직접 시안을 만들고 동료와 함께 눌러 보며 이야기할 수 있게요.</p>
+        )}
+      </div>
       <h2 id="work-experience">Work Experience</h2>
       <WorkTimeline items={experience(lang)} />
       <Heading {lang}>Selected Work</Heading>

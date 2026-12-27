@@ -1,15 +1,93 @@
 ---
 slug: portfolio
 title: 정현수
-description: 당근에서 디자인 엔지니어로 일하는 정현수예요. SEED 디자인 시스템과 동료들을 위해 만든 도구, 발표를 소개해요.
+description: 당근에서 일하는 방식을 바꿀 디자인 도구를 만드는 정현수예요. SEED와 Follow, Kapture, Asset Town, 당근폼을 만들며 맡은 일을 소개해요.
 createdAt: "2023/09/05"
 updatedAt: "2026/12/27"
 featured: false
 ---
 
 import PressExample from "@/components/portfolio/PressExample.astro";
+import ReviewExample from "@/components/portfolio/ReviewExample.astro";
+import WorkGallery from "@/components/portfolio/WorkGallery.astro";
 
-<ProjectSection title="SEED 리브랜딩과 문서 사이트" project="seed-site">
+### 동료를 위한 도구
+
+<ProjectSection title="Follow" project="follow" summary="여러 저장소의 코드 마이그레이션과 SEED Observability">
+
+SEED의 버튼을 고치면 어떤 제품이 영향을 받을까요? Follow의 **SEED Observability**를 만들면서 코드에서 사용 현황을 수집하는 일부터 결과를 보여 주는 화면까지 맡았어요. 제품별로 어떤 버전의 SEED를 쓰는지, React와 CSS 컴포넌트, 디자인 토큰, 스니펫의 사용량이 어떻게 달라지는지 볼 수 있어요.
+
+여러 저장소의 코드를 한 번에 고칠 수 있도록 Follow에 마이그레이션 기능도 만들었어요. 예를 들어 [Asset Town](#work-assets)에서 모션 파일을 더 가볍게 만들면, 이전 파일을 쓰던 곳을 찾아 각 팀이 검토할 수 있도록 풀 리퀘스트를 보내요.
+
+처음에는 테스트용 저장소에도 수정안이 도착한다는 피드백을 받았어요. 그래서 고칠 곳을 먼저 보여 주고, 그중 어디에 수정안을 보낼지 직접 고르게 바꿨어요.
+
+</ProjectSection>
+
+<ProjectSection title="Kapture" project="kapture" summary="SEED의 화면 변화를 검토하는 시각 회귀 테스트 도구">
+
+버튼의 색을 바꿨을 때 다크 모드나 큰 글자 설정에서도 의도한 부분만 바뀌었는지 확인하고 싶었어요. 같은 조건에서 변경 전후를 캡처하고 두 화면을 나란히 보거나 겹쳐 볼 수 있는 Kapture를 만들었어요.
+
+코드가 같아도 캡처할 때마다 달라지는 화면은 승인 대상에서 뺐어요. 매번 같은 차이를 다시 확인할 필요가 없도록요. SEED 팀은 기존에 쓰던 외부 서비스를 Kapture로 교체했어요.
+
+<ReviewExample />
+
+</ProjectSection>
+
+<ProjectSection title="Asset Town" project="assets" summary="일러스트와 모션을 찾고 공유하는 브랜드 에셋 보관함">
+
+당근의 일러스트와 모션을 한곳에 모으려고 [Asset Town](/posts/asset-town-introduction/)을 기획하고 개발했어요. [Sanity로 만든 관리 화면](/posts/asset-town-admin-with-sanity/)에 파일을 올리면 [CDN에 배포](/posts/asset-town-provide-cdn-using-webhook-and-cloudflare/)하고, 디자이너는 [Figma 플러그인](/posts/asset-town-figma-plugin/)에서 필요한 그림을 바로 꺼내 쓸 수 있게 했어요.
+
+디자이너가 Figma에서 만든 이미지를 개발자에게 건네는 일도 자주 있었어요. 그래서 선택한 레이어를 업로드하고 바로 공유할 수 있는 주소를 알려 주는 **Asset Storage**를 만들었어요.
+
+<WorkGallery group="assets" />
+
+두 도구를 웹에서 하나로 합치면서 Figma 권한이 없는 동료도 직접 파일을 찾아 원하는 크기로 받을 수 있게 했어요. 용량이 큰 모션은 가볍게 만들고, 실제로 전송량이 많았던 파일부터 [Follow](#work-follow)로 교체를 제안했어요.
+
+</ProjectSection>
+
+<ProjectSection title="Karrot Form" project="surveys" summary="답변에 따라 질문이 달라지고, 멈춘 곳에서 이어 쓰는 설문">
+
+당근에 입사하고 처음 맡은 웹뷰가 당근폼이에요. 설문을 여러 섹션으로 나누고 답변에 따라 다음 질문이 달라지도록 만들었어요. 이미지와 파일 첨부, 응답자에게 보이지 않는 숨김 필드도 구현했어요.
+
+가령 붕어빵 게임 설문에선 점수를 매기고, 의견을 쓰고, 문제가 생긴 화면을 첨부할 수 있어요. 스크린샷을 찾다가 설문을 닫았다면 처음부터 다시 써야 할까요?
+
+이전에 쓴 답변을 불러와 멈춘 곳에서 이어 쓸 수 있게 했어요. 놓친 필수 문항도 쉽게 찾도록 표시와 포커스 이동을 다듬었어요.
+
+<WorkGallery group="surveys" />
+
+</ProjectSection>
+
+<ProjectSection title="Karrot Form Admin" project="form-admin" summary="설문 설계부터 문항별 이탈 분석, 조건별 알림까지">
+
+답변에 따라 갈림길이 생기면 설문을 만드는 사람도 다음에 어떤 질문이 나올지 헷갈려요. 관리 화면을 새로 만들면서 설문 전체를 지도로 보여 주고, 응답자가 볼 화면에서 문항을 바로 고칠 수 있게 했어요.
+
+설문을 공개하고 나면 사람들이 어느 질문에서 작성을 멈추는지 궁금해져요. 데이터팀과 함께 각 섹션과 문항까지 몇 명이 도달하고 떠났는지 보여 주는 그래프를 만들었어요. 운영자가 필요한 답변만 골라 Slack으로 받고, 알림에 어떤 내용을 담을지도 정할 수 있어요.
+
+<WorkGallery group="admin" />
+
+</ProjectSection>
+
+<ProjectSection title="앱 화면 지도와 갤러리" project="screens" summary="진입 경로를 따라가며 기기와 환경별로 화면 비교하기">
+
+앱에 공통 상단 바를 도입하려면 어떤 화면부터 살펴봐야 할까요? 먼저 실제 기기에서 화면을 수집하는 도구를 만들었어요. 이어서 동료와 함께 수집한 화면을 탐색하는 도구를 개발하며 지도와 갤러리를 맡았어요.
+
+지도에서 한 화면으로 들어가는 여러 경로를 따라가고, 갤러리에서 운영체제와 글자 크기, 색상 모드에 따른 차이를 나란히 볼 수 있어요. 동료는 이 화면들을 비교해 공통 상단 바를 그대로 쓸 수 있는 곳과 배경 옵션이 더 필요한 곳을 구분했어요.
+
+다른 나라의 앱도 보고 싶다는 요청을 받아 일본과 캐나다 화면을 추가했어요. 웹에서는 데스크톱과 모바일 화면을 비교할 수 있게 했어요.
+
+</ProjectSection>
+
+<ProjectSection title="아이콘 작업대" project="icon-workbench" summary="대화로 시안을 다듬고 실제 크기에서 검수하는 도구">
+
+큰 캔버스에서는 선명한 아이콘도 작은 버튼 안에서는 모양이 뭉개지곤 해요. 대화로 아이콘 시안을 요청하고 색과 모양을 고친 뒤, 실제로 쓰일 크기와 어두운 배경에서 바로 비교할 수 있게 했어요.
+
+이름과 파일을 검사하고 담당자가 승인하면 웹과 iOS, Android에 배포돼요. 처음 시안을 요청했던 대화에서 배포가 어디까지 진행됐는지도 확인할 수 있어요.
+
+</ProjectSection>
+
+### SEED 디자인 시스템
+
+<ProjectSection title="SEED 리브랜딩과 문서 사이트" project="seed-site" summary="리브랜딩 제안과 새 첫 화면, 검색, 버전별 문서 개발">
 
 SEED를 처음 보는 사람도 당근의 디자인 시스템임을 알아볼 수 있도록 리브랜딩을 제안했어요.<EvidenceRef n={1} to="e-seed-project" /> 브랜딩팀은 동네 지도의 교차로와 앱 화면의 여백에서 새 로고의 모양을 찾았어요.<EvidenceRef n={2} to="e-seed-brand" />
 
@@ -23,9 +101,9 @@ SEED를 처음 보는 사람도 당근의 디자인 시스템임을 알아볼 �
 
 </ProjectSection>
 
-<ProjectSection title="Lynx용 SEED" project="seed-lynx">
+<ProjectSection title="Lynx용 SEED" project="seed-lynx" summary="레이아웃과 컴포넌트부터 크기에 따라 달라지는 눌림 효과까지">
 
-[Lynx용 SEED](https://seed-design.io/lynx)를 만들면서 버튼 크기와 색을 고르는 방법을 웹의 React 컴포넌트와 맞췄어요. 글자 크기는 기기 설정을 따르고, 배경과 글자색은 다크 모드에 맞춰 바뀌어요.
+[Lynx용 SEED](https://seed-design.io/lynx)를 만들면서 버튼 크기와 색을 고르는 방법을 웹의 React 컴포넌트와 맞췄어요. 글자 크기는 기기 설정을 따르고, 배경과 글자색은 다크 모드에 맞춰 바뀌어요. 화면 배치에 쓰는 Box와 Stack부터 입력 폼과 바텀 시트까지 구현하고, CLI에서 Lynx용 예제를 설치할 수 있게 했어요.
 
 작은 아이콘과 화면을 꽉 채우는 버튼을 같은 비율로 줄이면 큰 버튼이 훨씬 깊게 눌려 보여요. 여러 플랫폼의 [눌림 효과](https://seed-design.io/lynx/components/concepts/scale-feedback)를 맞추는 작업에서 Lynx 구현을 맡아, 버튼 크기에 따라 줄어드는 비율을 달리했어요.
 
@@ -33,7 +111,9 @@ SEED를 처음 보는 사람도 당근의 디자인 시스템임을 알아볼 �
 
 </ProjectSection>
 
-<ProjectSection title="SEED 2.0과 코드 진단" project="seed-doctor">
+<ProjectSection title="SEED 2.0과 SEED Doctor" project="seed-doctor" summary="업그레이드 전에 패키지 호환성과 코드 사용법 점검하기">
+
+SEED 2.0에서 SidePanel과 Accordion을 구현했어요. 기존 코드가 깨질 수 있는 변경은 메이저 버전에서만 하기로 원칙을 정했어요.
 
 컴포넌트를 하나 업데이트할 때 어떤 패키지를 함께 올려야 하는지 알기 어려웠어요. 호환되는 버전을 표로 정리하고, 같은 정보를 설치 도구에서도 읽어 의존성을 점검할 수 있게 했어요.
 
@@ -41,31 +121,11 @@ SEED를 처음 보는 사람도 당근의 디자인 시스템임을 알아볼 �
 
 </ProjectSection>
 
-<ProjectSection title="제품 화면 비교와 시각 회귀 테스트" project="screens">
-
-상단 바 하나를 바꾸려면 어떤 화면을 살펴봐야 할까요? 동료와 함께 앱의 여러 화면을 모아 보는 도구를 만들었어요. 저는 각 화면까지 가는 경로를 연결하고, 글자 크기와 색상 모드를 바꿔 가며 나란히 비교할 수 있게 했어요.
-
-컴포넌트를 고쳤을 때는 같은 조건에서 변경 전후를 비교하도록 했어요. 캡처할 때마다 달라지는 화면은 검토 대상에서 빼고, 코드 변경으로 달라진 곳에 집중할 수 있게 했어요.
-
-</ProjectSection>
-
-<ProjectSection title="디자인 엔지니어 채용과 팀 운영" project="hiring">
-
-디자인과 개발을 함께 맡는 [디자인 엔지니어라는 직군](https://seed-design.io/updates/why-we-hired-a-design-engineer)을 제안하고 채용을 이끌었어요. 동료들과 어떤 일을 맡길지 글로 정리하고, 그 일을 경험해 볼 수 있는 과제와 평가 기준을 만들었어요.
-
-디자인 시스템 팀의 주간 회의도 진행했어요. 같은 컴포넌트가 플랫폼마다 다르게 동작할 때 어디까지 맞출지, 새 버전으로 어떻게 넘어갈지 함께 결정했어요.
-
-</ProjectSection>
-
-<ProjectSection title="모바일 게임과 캠페인" project="campaigns">
-
-당근 앱에서 미니게임 두 편의 클라이언트를 개발했어요. 각각 세 시즌과 두 시즌에 걸쳐 작업했고, 저금통을 소재로 한 캠페인도 맡았어요.
-
-</ProjectSection>
-
-<ProjectSection title="React용 SEED와 개발 도구" project="seed-react">
+<ProjectSection title="React용 SEED와 개발 도구" project="seed-react" summary="React 컴포넌트 설계와 CLI, Docs MCP 개발">
 
 SEED의 웹 컴포넌트를 React로 설계하고 구현했어요.<EvidenceRef n={1} to="e-seed-gh" /> 프로젝트를 처음 설정할 때도, 쓰던 프로젝트에 버튼 하나만 추가할 때도 명령 하나로 시작할 수 있게 CLI를 만들었어요.<EvidenceRef n={2} to="e-seed-cli" />
+
+Stackflow에서는 화면 가장자리를 밀어 뒤로 갈 때 더 부드럽게 움직이도록 AppScreen의 성능을 개선했어요. 이미지가 도착하기 전에도 자리가 유지되도록 이미지와 플레이스홀더 컴포넌트를 다듬었어요.
 
 코드 편집기에서 SEED 문서와 예제를 바로 찾을 수 있도록 Docs MCP를 만들었어요.<EvidenceRef n={3} to="e-docs-mcp" /> 첫 정식 버전을 내기까지의 이야기는 〈싹 틔우기〉에 담았어요.<EvidenceRef n={4} to="e-sprouting" />
 
@@ -78,7 +138,7 @@ SEED의 웹 컴포넌트를 React로 설계하고 구현했어요.<EvidenceRef n
 
 </ProjectSection>
 
-<ProjectSection title="SEED 마이그레이션" project="migration">
+<ProjectSection title="SEED 마이그레이션" project="migration" summary="코드와 Figma 파일을 함께 옮기는 변환 도구와 아이콘 교체">
 
 색상이나 글자 스타일 이름이 바뀌면 디자인 파일과 코드를 함께 고쳐야 해요. 코드에서는 [변환 명령](https://seed-design.io/react/developer-tools/codemods/available-transforms)으로, Figma에서는 플러그인으로 한 번에 바꿀 수 있게 했어요.
 
@@ -86,33 +146,53 @@ SEED의 웹 컴포넌트를 React로 설계하고 구현했어요.<EvidenceRef n
 
 </ProjectSection>
 
-<ProjectSection title="설문 이어쓰기와 응답 분석" project="surveys">
+<ProjectSection title="Icona" project="icons" summary="Figma 아이콘을 웹과 iOS, Android 코드로 배포">
 
-설문을 쓰다가 창을 닫아도 지난 답변을 불러와 멈춘 곳부터 이어 쓸 수 있게 했어요. 답변에 따라 다음 질문이 달라지는 설문도 만들 수 있어요.
+아이콘 하나를 수정할 때마다 플랫폼별로 파일을 내려받고 이름을 맞추는 일을 줄이고 싶었어요. Figma에서 그린 아이콘을 코드로 바꾸고 배포하는 [Icona](https://github.com/daangn/icona)를 만들었어요.
 
-설문을 만드는 사람은 전체 흐름을 한눈에 보고 미리보기에서 바로 문항을 고칠 수 있어요. 데이터 분석을 맡은 동료들과 함께 문항별로 얼마나 많은 사람이 답변을 멈췄는지도 보여 줬어요.
-
-</ProjectSection>
-
-<ProjectSection title="브랜드 에셋 검색과 최적화" project="assets">
-
-일러스트와 모션을 찾는 곳이 여러 군데로 흩어져 있었어요. 보관함과 디자인 도구의 플러그인을 연결하고, 웹에서도 필요한 파일을 찾아 원하는 크기로 내려받을 수 있게 했어요.
-
-용량이 큰 모션은 더 가벼운 파일로 바꿨어요. 같은 파일을 쓰는 여러 서비스에서 교체할 곳을 찾고, 각 팀에 수정안을 보내는 도구도 만들었어요.
+단색과 다색 아이콘을 나눠 React와 Vue에서 쓸 수 있게 배포하고, iOS와 Android에도 같은 아이콘이 반영되도록 자동화했어요. [처음 만든 Figma 플러그인](/posts/quickly-apply-icons-that-exist-in-figma-to-your-dev-team/)과 [운영하면서 남은 과제](/posts/about-icona-remaining-tasks/)를 글로 기록했어요.
 
 </ProjectSection>
 
-<ProjectSection title="아이콘 제작과 배포" project="icons">
+<ProjectSection title="SEED Charts" project="charts" summary="SEED의 색상과 글꼴을 적용한 차트 라이브러리 시안">
 
-Figma에서 그린 아이콘을 코드로 바꾸고 웹과 iOS, Android에 배포하는 과정을 자동화했어요.
+화면마다 그래프를 새로 그리지 않도록 공통 차트 라이브러리를 제안했어요. 다음 날 바로 팀원들이 만져 볼 수 있게 SEED의 색상과 글꼴로 여러 차트를 만들어 보여 줬어요.
 
-큰 캔버스에서 또렷하던 모양도 작은 버튼 안에서는 뭉개져 보여요. 아이콘을 고치면서 작은 크기와 어두운 배경에서 어떻게 보이는지 비교하고, 배포 전에 이름과 파일을 검사할 수 있게 했어요.
+실제 차트를 같이 보니 구체적인 이야기가 나왔어요. 서울 지도에서 어색해 보이는 구 경계를 고쳤고, 여러 값 가운데 어떤 값에 당근의 주황색을 써서 시선을 모을지도 함께 논의했어요.
 
 </ProjectSection>
 
-<ProjectSection title="당근 리브랜딩 캠페인" project="rebrand">
+### 제품과 팀
+
+<ProjectSection title="AI 답변 카드 갤러리" project="answers" summary="답변을 기다릴 때부터 다시 시도할 때까지의 화면 정리">
+
+AI가 답하는 동안 무엇을 보여 줄지, 답변을 받지 못하면 어떻게 다시 시도할지 공통 기준을 제안했어요. 제품팀과 함께 기다리는 동안의 표시와 재시도 동작부터 고쳤어요.
+
+답변 카드마다 어떤 상태가 있는지 한곳에서 볼 수 있는 갤러리도 만들었어요. 팀이 아직 만들지 않은 화면과 다음에 필요한 공통 컴포넌트를 찾을 때 썼어요.
+
+</ProjectSection>
+
+<ProjectSection title="식빵게임과 숫자게임" project="campaigns" summary="당근 앱 안의 미니게임과 비밀저금통 캠페인">
+
+Growth X TF에서 식빵게임 시즌 1부터 3까지, 숫자게임 시즌 1과 2의 클라이언트를 개발했어요. 비밀저금통 캠페인에서도 사용자가 앱에서 직접 조작하는 화면을 맡았어요.
+
+<WorkGallery group="games" />
+
+</ProjectSection>
+
+<ProjectSection title="당근 리브랜딩 캠페인" project="rebrand" summary="당근마켓에서 당근으로, 새 이름을 소개하는 페이지">
 
 당근마켓이 당근으로 이름을 바꿀 때 새 이름을 소개하는 [캠페인 페이지](https://brandnew.daangn.com/)를 만들었어요. 작업을 마치고 [개인 회고](/posts/daangn-rebranding/)와 [당근 테크 블로그 글](https://medium.com/daangn/%EB%8B%B9%EA%B7%BC-%EB%A6%AC%EB%B8%8C%EB%9E%9C%EB%94%A9-%EC%BA%A0%ED%8E%98%EC%9D%B8-%ED%8E%98%EC%9D%B4%EC%A7%80%EB%A5%BC-%EA%B0%9C%EB%B0%9C%ED%95%98%EB%A9%B0-%EB%B0%B0%EC%9A%B4-%EA%B2%83-b41d866df9b7)을 썼어요.
+
+<WorkGallery group="brand" />
+
+</ProjectSection>
+
+<ProjectSection title="디자인 엔지니어 채용과 팀 운영" project="hiring" summary="새 직군 제안부터 채용, 입사한 동료의 첫 주까지">
+
+디자인과 개발을 함께 맡는 [디자인 엔지니어라는 직군](https://seed-design.io/updates/why-we-hired-a-design-engineer)을 제안하고 채용을 이끌었어요. 동료들과 어떤 일을 맡길지 글로 정리하고, 그 일을 경험해 볼 수 있는 과제와 평가 기준을 만들었어요. 새 동료가 합류했을 때는 첫 주부터 작업을 시작할 수 있도록 프로젝트를 시작한 이유와 작업 환경을 정리해 공유했어요.
+
+디자인 시스템 팀의 주간 회의도 진행했어요. 같은 컴포넌트가 플랫폼마다 다르게 동작할 때 어디까지 맞출지, 새 버전으로 어떻게 넘어갈지 함께 결정했어요.
 
 </ProjectSection>
 

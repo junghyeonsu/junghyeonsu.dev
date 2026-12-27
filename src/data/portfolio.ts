@@ -46,16 +46,24 @@ export const experience = (lang: "ko" | "en") =>
   }));
 
 export const work = {
+  follow: { cover: "branches", period: "2026" },
+  kapture: { cover: "compare", period: "2026" },
+  assets: { cover: "assets", period: "2023 – Present" },
+  surveys: { cover: "form", period: "2024 – Present" },
+  "form-admin": { cover: "flow", period: "2026" },
+  screens: { cover: "screens", period: "2026" },
+  "icon-workbench": { cover: "pen", period: "2026" },
+
   "seed-site": { cover: "keyboard", period: "2026" },
   "seed-lynx": { cover: "switch", period: "2026 – Present" },
   "seed-doctor": { cover: "seed", period: "2026 – Present" },
-  screens: { cover: "compare", period: "2026" },
-  hiring: { cover: "paper", period: "2026" },
-  campaigns: { cover: "game", period: "2025.06 – 2026.01" },
   "seed-react": { cover: "site", period: "2024 – Present" },
   migration: { cover: "transfer", period: "2024 – 2025" },
-  surveys: { cover: "form", period: "2024 – Present" },
-  assets: { cover: "assets", period: "2023 – Present" },
   icons: { cover: "icons", period: "2023 – Present" },
+  charts: { cover: "chart", period: "2026" },
+
+  answers: { cover: "bubble", period: "2026" },
+  campaigns: { cover: "game", period: "2025.06 – 2026.01" },
   rebrand: { cover: "brand", period: "2023.08 – 2023.09" },
+  hiring: { cover: "paper", period: "2026" },
 } as const;
