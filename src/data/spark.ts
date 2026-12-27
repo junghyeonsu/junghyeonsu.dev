@@ -128,9 +128,9 @@ export const spark = {
     week: {
       title: "AI 주간 쇼츠",
       label: "쇼츠 편집기",
-      body: "주제와 요일을 정하면 에이전트가 매주 쇼츠를 만들어요. 이번 주 주제는 코드로 만든 3D 모션이에요.",
-      edit: "이번 주에 고른 세 장면",
-      example: "장면의 순서를 바꾸고 6초 미리보기를 재생해 보세요.",
+      body: "주제와 요일을 정하면 에이전트가 매주 쇼츠를 만들어요.",
+      edit: "코드로 만든 3D 모션",
+      example: "썸네일을 드래그하거나 화살표로 순서를 바꾼 뒤 6초간 재생해 보세요.",
       shots: ["파란 유리", "종이의 결", "구리선"],
       earlier: "앞으로 옮기기",
       later: "뒤로 옮기기",
@@ -277,9 +277,10 @@ export const spark = {
     week: {
       title: "Weekly AI Shorts",
       label: "Shorts editor",
-      body: "Pick a topic and a day. Your agent puts together a Short every week. This week’s theme is 3D motion made with code.",
-      edit: "This week’s three shots",
-      example: "Reorder the shots, then play the six-second preview.",
+      body: "Pick a topic and a day. Your agent makes a new Short each week.",
+      edit: "3D motion in code",
+      example:
+        "Drag a thumbnail or use the arrows to reorder shots, then play the six-second preview.",
       shots: ["Blue glass", "Paper folds", "Copper wire"],
       earlier: "Move earlier",
       later: "Move later",

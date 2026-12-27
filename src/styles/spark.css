@@ -60,6 +60,17 @@ html:has(.spark) { scroll-padding-top: 0; }
   .spark .product-header nav { gap: 1.24rem; }
 }
 .spark .spark-workspace { width: min(75rem, var(--product-width)); }
+/* Keep the transport visible alongside the first cut on a laptop. */
+@media (min-width: 45.01rem) {
+  .spark {
+    --product-header-height: clamp(4rem, 8svh, 5.5rem);
+    --product-top: clamp(1rem, 10svh - 3.75rem, 3rem);
+  }
+  .spark .product-intro { padding-bottom: clamp(1.75rem, 8svh - 2rem, 3.8rem); }
+  .spark .product-intro h1 { font-size: clamp(2.5rem, min(5.15vw, 8.15svh), 5.15rem); }
+  .spark .project-actions { margin-top: clamp(1.125rem, 5svh - 1.25rem, 2rem); }
+  .spark .spark-workspace { width: min(clamp(61rem, 130svh, 75rem), var(--product-width)); }
+}
 .spark .story-block { width: min(75rem, 100% - 2 * var(--product-edge)); margin-inline: auto; }
 .spark .chapter-heading h2 {
   font-size: clamp(2rem, 3.84vw, 3.72rem);

@@ -58,6 +58,9 @@ const examples = [
     font-family: var(--seed-font-family);
   }
   .seed-sheet {
+    /* Use the deeper SEED palette steps so even the small labels stay legible. */
+    --seed-color-bg-brand-solid: var(--seed-color-palette-carrot-800);
+    --seed-color-bg-critical-solid: var(--seed-color-palette-red-800);
     background: #fff;
     border: 1px solid #0000000c;
     box-shadow: inset 0 1px 1px white, 0 1px 2px #14100d14, 0 5px 12px -6px #14100d12, 0 1.6rem 3.4rem -1.6rem #35170438;
@@ -116,8 +119,8 @@ const examples = [
   .interactive:has([value="small"]:checked) [data-size]:not([data-size="small"]) { display: none; }
   @media (prefers-contrast: more) {
     .seed-sheet {
-      --seed-color-bg-brand-solid: var(--seed-color-palette-carrot-800);
-      --seed-color-bg-critical-solid: var(--seed-color-palette-red-800);
+      --seed-color-bg-brand-solid: var(--seed-color-palette-carrot-900);
+      --seed-color-bg-critical-solid: var(--seed-color-palette-red-900);
     }
   }
   @media (forced-colors: active) {

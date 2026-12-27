@@ -1,10 +1,13 @@
 ---
+import type { ProjectLanguage } from "@/data/projects";
+
 interface Props {
+  lang: ProjectLanguage;
   name: string;
   ends: readonly [string, string];
 }
 
-const { name, ends } = Astro.props;
+const { name, ends, lang } = Astro.props;
 ---
 
 <label class="handle">
@@ -15,7 +18,7 @@ const { name, ends } = Astro.props;
       min="0"
       max="1000"
       value="1000"
-      aria-label={`${name}, ${ends[0]}에서 ${ends[1]}까지`}
+      aria-label={lang === "en" ? `${name}, from ${ends[0]} to ${ends[1]}` : `${name}, ${ends[0]}에서 ${ends[1]}까지`}
     />
   </span>
   <span class="handle-end">{ends[1]}</span>

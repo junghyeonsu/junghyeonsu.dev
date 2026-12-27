@@ -1,9 +1,16 @@
 ---
-import { projectHref } from "@/data/projects";
+import { type ProjectLanguage, projectHref } from "@/data/projects";
+import PlaybackIcon from "./PlaybackIcon.astro";
+
+interface Props {
+  lang: ProjectLanguage;
+}
+const { lang } = Astro.props;
+const en = lang === "en";
 ---
 
 <div class="work-piece" data-piece="spark">
-  <a class="work-scene" href={projectHref("spark")} aria-label="Spark 자세히 보기" aria-describedby="spark-motion">
+  <a class="work-scene" href={projectHref("spark", lang)} aria-label={en ? "Explore Spark" : "Spark 자세히 보기"} aria-describedby="spark-motion">
     <video
       muted
       playsinline
@@ -16,20 +23,18 @@ import { projectHref } from "@/data/projects";
       aria-hidden="true"
     ></video>
   </a>
-  <span class="sr-only" id="spark-motion">목소리 파형 위로 썸네일이 지나가고, 초록색 ‘권한이 없습니다.’ 시안이 가운데 멈춰요.</span>
+  <span class="sr-only" id="spark-motion">
+    {en ? "Thumbnails move across a voice waveform. A green design reading “Access denied” stops in the center." : "목소리 파형 위로 썸네일이 지나가고, 초록색 ‘권한이 없습니다.’ 시안이 가운데 멈춰요."}
+  </span>
   <div class="handle" hidden>
-    <button type="button" aria-label="Spark 미리보기 재생">
-      <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-        <path class="play" d="M5 3.9a1 1 0 0 1 1.52-.85l10 6.1a1 1 0 0 1 0 1.7l-10 6.1A1 1 0 0 1 5 16.1Z"/>
-        <path class="pause" d="M4 4h4v12H4zm8 0h4v12h-4z"/>
-        <path class="again" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 4v5h5M3.2 8.3A7 7 0 1 1 4 14"/>
-      </svg>
+    <button type="button" aria-label={en ? "Play Spark preview" : "Spark 미리보기 재생"}>
+      <PlaybackIcon size={18} />
     </button>
-    <span>목소리</span>
+    <span>{en ? "Voice" : "목소리"}</span>
     <span class="handle-track">
-      <input type="range" min="0" max="8" step="0.01" value="0" aria-label="Spark 미리보기 재생 위치" />
+      <input type="range" min="0" max="8" step="0.01" value="0" aria-label={en ? "Spark preview position" : "Spark 미리보기 재생 위치"} />
     </span>
-    <span>썸네일</span>
+    <span>{en ? "Thumbnail" : "썸네일"}</span>
   </div>
 </div>
 
@@ -37,6 +42,7 @@ import { projectHref } from "@/data/projects";
   import { still } from "@/scripts/still";
 
   function initPreview(piece: HTMLElement) {
+    const en = document.documentElement.lang === "en";
     const video = piece.querySelector("video")!;
     const controls = piece.querySelector<HTMLElement>(".handle")!;
     const button = controls.querySelector("button")!;
@@ -57,7 +63,7 @@ import { projectHref } from "@/data/projects";
 
     function update(seconds: number) {
       slider.valueAsNumber = seconds;
-      const label = `${seconds.toFixed(1)}초 / ${duration}초`;
+      const label = en ? `${seconds.toFixed(1)} of ${duration} seconds` : `${seconds.toFixed(1)}초 / ${duration}초`;
       if (slider.ariaValueText !== label) slider.ariaValueText = label;
       piece.style.setProperty("--t", String(seconds / duration));
     }
@@ -73,7 +79,9 @@ import { projectHref } from "@/data/projects";
       const ended = slider.value === slider.max;
       const playing = !video.paused;
       button.dataset.state = playing ? "playing" : ended ? "ended" : "paused";
-      button.ariaLabel = `Spark 미리보기 ${playing ? "일시 정지" : ended ? "다시 재생" : "재생"}`;
+      button.ariaLabel = en
+        ? `${playing ? "Pause" : ended ? "Replay" : "Play"} Spark preview`
+        : `Spark 미리보기 ${playing ? "일시 정지" : ended ? "다시 재생" : "재생"}`;
       if (playing) tick();
     }
 
@@ -157,9 +165,6 @@ import { projectHref } from "@/data/projects";
     border-radius: 50%;
   }
   .handle button:hover { background: var(--inset); }
-  .handle :is(.pause, .again),
-  [data-state="playing"] .play, [data-state="ended"] .play { display: none; }
-  .handle [data-state="playing"] .pause, .handle [data-state="ended"] .again { display: block; }
   /* Some browsers add their own controls with scripting disabled, even without a source. */
   @media (scripting: none) {
     .work-scene { background: #6480ff url("/projects/spark/edit.webp") center / cover; }

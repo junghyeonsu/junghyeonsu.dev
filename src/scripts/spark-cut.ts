@@ -2,6 +2,7 @@ import { still } from "./still";
 
 function initCut(cut: HTMLElement) {
   const stage = cut.querySelector<HTMLElement>(".cut-stage")!;
+  const hint = stage.querySelector<HTMLElement>(".cut-hint")!;
   const cards = [...stage.querySelectorAll("button")];
   const titles = cards.map((card) => card.querySelector("img")!.alt);
   const list = cut.querySelector("ol")!;
@@ -23,6 +24,7 @@ function initCut(cut: HTMLElement) {
 
   function describe() {
     const shot = Number(stage.dataset.active);
+    hint.dataset.state = play.dataset.state;
     cards.forEach((card, i) => {
       const action = i === shot ? play.ariaLabel : time(order.indexOf(original[i]) * length);
       card.ariaLabel = `${titles[i]} · ${action}`;
@@ -114,17 +116,30 @@ function initCut(cut: HTMLElement) {
   });
 
   // Keep DOM, reading order, filmstrip, and playback in the same sequence.
-  function reorder(focus: HTMLButtonElement) {
-    const before = order.map((row) => row.getBoundingClientRect().top);
-    list.append(...order);
+  const positions = () => order.map((row) => row.getBoundingClientRect().top);
+  function settle(before: number[]) {
+    if (still.matches) return;
+    for (const row of order) {
+      for (const animation of row.getAnimations()) {
+        if (animation.id === "move-shot") animation.cancel();
+      }
+    }
+    const after = positions();
     order.forEach((row, i) => {
-      const top = before[i] - row.getBoundingClientRect().top;
-      if (top && !still.matches) {
+      const top = before[i] - after[i];
+      if (top) {
         row.animate([{ transform: `translateY(${top}px)` }, { transform: "none" }], {
+          id: "move-shot",
           duration: 275,
           easing: "cubic-bezier(.22,1,.36,1)",
         });
       }
+    });
+  }
+  function reorder(focus: HTMLButtonElement, before = positions()) {
+    list.append(...order);
+    settle(before);
+    order.forEach((row, i) => {
       strips[Number(row.dataset.shot)].style.order = String(i);
       row.querySelector("small")!.textContent = time(i * length);
       for (const move of row.querySelectorAll<HTMLButtonElement>("[data-move]")) {
@@ -141,10 +156,73 @@ function initCut(cut: HTMLElement) {
     status.textContent = order.map((row) => titles[Number(row.dataset.shot)]).join(", ");
   }
 
+  // Move only the visual rows while dragging. Dropping commits the same edit as
+  // the arrow buttons, so an interrupted touch never changes the cut.
   for (const row of order) {
-    row
-      .querySelector(".shot-skip")!
-      .addEventListener("click", () => pause(order.indexOf(row) * length));
+    const skip = row.querySelector<HTMLButtonElement>(".shot-skip")!;
+    const handle = row.querySelector<HTMLElement>(".shot-handle")!;
+    let dragged = false;
+    skip.addEventListener("click", (event) => {
+      if (!dragged || !event.detail) pause(order.indexOf(row) * length);
+    });
+    skip.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      dragged = false;
+      if (!(event.target instanceof Node && handle.contains(event.target))) return;
+      const from = order.indexOf(row);
+      const tops = positions();
+      const events = new AbortController();
+      const { signal } = events;
+      let to = from;
+      skip.setPointerCapture(event.pointerId);
+      skip.addEventListener(
+        "pointermove",
+        (move) => {
+          if (move.pointerId !== event.pointerId) return;
+          const delta = move.clientY - event.clientY;
+          if (!dragged) {
+            if (Math.abs(delta) < 5) return;
+            dragged = true;
+            pause();
+            row.classList.add("dragging");
+          }
+          const top = Math.max(tops[0], Math.min(tops[tops.length - 1], tops[from] + delta));
+          to = tops.reduce(
+            (best, y, i) => (Math.abs(y - top) < Math.abs(tops[best] - top) ? i : best),
+            from,
+          );
+          order.forEach((item, i) => {
+            const slot = i > from && i <= to ? i - 1 : i < from && i >= to ? i + 1 : i;
+            item.style.translate = `0 ${(i === from ? top : tops[slot]) - tops[i]}px`;
+          });
+        },
+        { signal },
+      );
+      const finish = (commit: boolean) => {
+        events.abort();
+        if (!dragged) return;
+        if (commit) {
+          order.splice(from, 1);
+          order.splice(to, 0, row);
+        }
+        const before = positions();
+        row.classList.remove("dragging");
+        for (const item of order) item.style.removeProperty("translate");
+        if (commit && from !== to) reorder(skip, before);
+        else settle(before);
+      };
+      skip.addEventListener("pointerup", () => finish(true), { signal });
+      skip.addEventListener("pointercancel", () => finish(false), { signal });
+      skip.addEventListener("lostpointercapture", () => finish(false), { signal });
+      window.addEventListener("blur", () => finish(false), { signal });
+      window.addEventListener(
+        "keydown",
+        (key) => {
+          if (key.key === "Escape") finish(false);
+        },
+        { signal },
+      );
+    });
     for (const move of row.querySelectorAll<HTMLButtonElement>("[data-move]")) {
       move.addEventListener("click", () => {
         const i = order.indexOf(row);

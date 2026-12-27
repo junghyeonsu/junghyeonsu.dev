@@ -129,8 +129,8 @@ import second from "./opened.webp";
 
 ## 프로젝트 소개 추가하기
 
-1. `src/data/projects.ts`에 프로젝트 이름과 한 줄 소개를 적어요. 목록과 ‘다음 프로젝트’ 링크가 이 순서를 따라가요. `scope`가 `personal`인 프로젝트는 홈에도 보여요.
-2. `src/components/projects/ProjectBrand.astro`에 로고를 넣고, `src/pages/projects/index.astro`에서 대표 화면을 정해요. 홈에 쓸 아이콘은 `public/projects/프로젝트이름/mark.svg`에 둬요.
+1. `src/data/projects.ts`에 프로젝트 이름과 한국어·영어 소개를 적어요. 목록과 ‘다음 프로젝트’ 링크가 이 순서를 따라가요. `scope`가 `personal`인 프로젝트는 홈에도 보여요.
+2. `src/components/projects/ProjectBrand.astro`에 로고를 넣고, `src/components/projects/ProjectIndex.astro`에서 대표 화면을 정해요. 홈에 쓸 아이콘은 `public/projects/프로젝트이름/mark.svg`에 둬요.
 3. `src/layouts/ProjectLayout.astro`로 소개 페이지를 만들어요. 페이지 제목과 설명, 공유 이미지, 목차를 넣으면 언어 전환과 프로젝트 이동 링크가 함께 생겨요.
 4. `src/pages/projects/`와 `src/pages/en/projects/`에 같은 이름으로 한국어와 영어 페이지를 만들어요. 두 페이지에서 같은 컴포넌트를 불러오고 `lang`만 바꿔요.
 
