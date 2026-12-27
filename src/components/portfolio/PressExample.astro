@@ -1,0 +1,97 @@
+---
+const en = Astro.url.pathname.startsWith("/en/");
+---
+
+<figure class="press-example">
+  <div class="examples">
+    <label>
+      <input type="checkbox" class="sr-only" aria-label={en ? "Like example" : "좋아요 예시"} />
+      <span class="heart" aria-hidden="true">
+        <svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" fill="none">
+          <path d="M12 21C10 19.6 2 14.4 2 8.7A5.6 5.6 0 0 1 12 5.3 5.6 5.6 0 0 1 22 8.7C22 14.4 14 19.6 12 21Z" />
+        </svg>
+      </span>
+    </label>
+    <label>
+      <input type="checkbox" class="sr-only" />
+      <span class="save">
+        <span>{en ? "Save" : "저장하기"}</span>
+        <span>
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 10 4.5 4.5L17 5" />
+          </svg>
+          {en ? "Saved" : "저장됨"}
+        </span>
+      </span>
+    </label>
+  </div>
+  <figcaption>{en ? "Press and hold each button to compare the two sizes." : "두 버튼을 하나씩 꾹 눌러 보세요."}</figcaption>
+</figure>
+
+<style>
+  .press-example {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    margin: 1.4rem 0 0;
+    padding: 2.25rem 1rem 1.4rem;
+    border-radius: 1rem;
+    background: var(--inset) radial-gradient(color-mix(in srgb, var(--quiet) 16%, transparent) .75px, transparent .9px) center / 16px 16px;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .examples {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    width: min(100%, 22rem);
+    gap: .75rem;
+  }
+  label {
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  label > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    border-radius: .85rem;
+    color: var(--ink);
+    background: var(--paper);
+    box-shadow: 0 1px 4px #0001, inset 0 0 0 1px var(--rule);
+  }
+  label > .save {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: none;
+    font-weight: 640;
+    font-size: 1rem;
+  }
+  .save span { display: flex; align-items: center; gap: .35em; }
+  :checked + .save span:first-child, :not(:checked) + .save span:last-child { display: none; }
+  :checked + .heart svg { color: var(--accent); fill: currentColor; }
+  input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 4px; }
+  label:active > span, input:active + span { filter: brightness(.86); }
+  figcaption { text-align: center; text-wrap: balance; font-size: .84rem; color: var(--soft); line-height: 1.5; }
+  @media (prefers-reduced-motion: no-preference) {
+    label > span { transition: transform .34s var(--ease-june), filter .15s; }
+    label:active > span, input:active + span {
+      transition-duration: .1s;
+      transform: scale(var(--press-scale, .96));
+    }
+  }
+  @media print { .press-example { display: none; } }
+</style>
+
+<script>
+  // Demonstrate SEED’s public sizing rule on the web. The checkboxes stay local.
+  const sizing = new ResizeObserver((entries) => {
+    for (const { target, contentRect } of entries) {
+      if (!contentRect.height || !(target instanceof HTMLElement)) continue;
+      const basis = Math.max(contentRect.height, contentRect.width / 4, 24);
+      target.style.setProperty("--press-scale", String(1 - 2 / basis));
+    }
+  });
+  for (const example of document.querySelectorAll(".press-example label")) sizing.observe(example);
+</script>

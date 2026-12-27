@@ -26,10 +26,15 @@ const blog = defineCollection({
 });
 
 const portfolio = defineCollection({
-  loader: glob({ pattern: "**/*.mdx", base: "./portfolio" }),
+  loader: glob({
+    pattern: "**/*.mdx",
+    base: "./portfolio",
+    generateId: ({ entry }) => entry,
+  }),
   schema: ({ image }) =>
     z.object({
       slug: z.string(),
+      locale: z.enum(["en"]).optional(),
       title: z.string(),
       description: z.string(),
       thumbnail: image().optional(),

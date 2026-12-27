@@ -1,0 +1,56 @@
+---
+import { getCollection, render } from "astro:content";
+import MdxContent from "@/components/mdx/MdxContent.astro";
+import WorkTimeline from "@/components/mdx/WorkTimeline";
+import { experience } from "@/data/portfolio";
+import { projectHref } from "@/data/projects";
+import PostLayout from "@/layouts/PostLayout.astro";
+import Heading from "./Heading.astro";
+import PhotoStack from "./PhotoStack.astro";
+import "@/styles/portfolio.css";
+
+interface Props {
+  lang: "ko" | "en";
+}
+
+const { lang } = Astro.props;
+const en = lang === "en";
+const other = en ? "ko" : "en";
+const [page] = await getCollection("portfolio", ({ data }) => (data.locale ?? "ko") === lang);
+if (!page) throw new Error(`Missing ${lang} portfolio`);
+const { Content } = await render(page);
+const paths = { ko: "/portfolio/", en: "/en/portfolio/" };
+---
+
+<PostLayout title={en ? "Portfolio" : "포트폴리오"} description={page.data.description} {lang}>
+  <Fragment slot="head">
+    {Object.entries(paths).map(([locale, path]) => (
+      <link rel="alternate" hreflang={locale} href={new URL(path, Astro.site)} />
+    ))}
+  </Fragment>
+  <article class="portfolio-page measure">
+    <PhotoStack {lang} />
+    <div class="portfolio-content">
+      <div class="portfolio-name">
+        <h1>{page.data.title}</h1>
+        <div class="portfolio-alias">
+          <span>June.jung</span>
+          <a class="portfolio-language" lang={other} hreflang={other} href={paths[other]}>{en ? "한국어" : "English"}</a>
+        </div>
+      </div>
+      {en ? (
+        <p>I’m a design engineer at Karrot. I work on the <a href={projectHref("seed", lang)}>SEED design system</a> and build tools that help my teammates turn designs into code.</p>
+      ) : (
+        <p>당근에서 디자인 엔지니어로 일해요. <a href={projectHref("seed", lang)}>SEED 디자인 시스템</a>을 만들고, 동료들이 디자인을 코드로 옮길 때 쓰는 도구를 다듬어요.</p>
+      )}
+      <h2 id="work-experience">Work Experience</h2>
+      <WorkTimeline items={experience(lang)} />
+      <Heading {lang}>Selected Work</Heading>
+      <MdxContent {Content} />
+    </div>
+  </article>
+</PostLayout>
+
+<script>
+  import "@/scripts/portfolio";
+</script>

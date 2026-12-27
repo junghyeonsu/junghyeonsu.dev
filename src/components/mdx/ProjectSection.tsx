@@ -1,49 +1,38 @@
 import type { ReactNode } from "react";
+import WorkCover from "@/components/portfolio/WorkCover";
+import { work } from "@/data/portfolio";
 
 interface ProjectSectionProps {
+  project: keyof typeof work;
   title: string;
-  startYear: number;
-  startMonth?: number;
-  endYear?: number;
-  endMonth?: number;
   children: ReactNode;
 }
 
-function formatPeriod(
-  startYear: number,
-  startMonth?: number,
-  endYear?: number,
-  endMonth?: number,
-): string {
-  const startStr = startMonth
-    ? `${startYear}.${String(startMonth).padStart(2, "0")}`
-    : `${startYear}`;
-
-  if (endYear === undefined) {
-    return `${startStr} – Present`;
-  }
-
-  const endStr = endMonth ? `${endYear}.${String(endMonth).padStart(2, "0")}` : `${endYear}`;
-  return `${startStr} – ${endStr}`;
-}
-
-export default function ProjectSection({
-  title,
-  startYear,
-  startMonth,
-  endYear,
-  endMonth,
-  children,
-}: ProjectSectionProps) {
-  const period = formatPeriod(startYear, startMonth, endYear, endMonth);
+export default function ProjectSection({ project, title, children }: ProjectSectionProps) {
+  const { cover, period } = work[project];
 
   return (
-    <section className="mb-8 last:mb-0">
-      <header className="mb-3">
-        <h3 className="text-base font-semibold m-0 leading-tight">{title}</h3>
-        <span className="text-xs text-[var(--soft)]">{period}</span>
-      </header>
-      <div className="text-sm leading-relaxed">{children}</div>
-    </section>
+    <details className="portfolio-project" id={`work-${project}`}>
+      <summary>
+        <WorkCover art={cover} />
+        <h3>{title}</h3>
+        <span className="work-period">{period}</span>
+        <svg
+          className="work-disclosure"
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <path d="M2.5 9h13" />
+          <path d="M9 2.5v13" />
+        </svg>
+      </summary>
+      <div className="work-detail">{children}</div>
+    </details>
   );
 }

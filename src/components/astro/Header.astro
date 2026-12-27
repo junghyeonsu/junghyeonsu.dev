@@ -10,13 +10,13 @@ const en = lang === "en";
 const path = Astro.url.pathname;
 const location = path.includes("/projects")
   ? "projects"
-  : path.startsWith("/portfolio")
+  : path.includes("/portfolio")
     ? "about"
     : "posts";
 const links = [
   ["posts", en ? "Posts" : "글", "/"],
   ["projects", en ? "Projects" : "프로젝트", projectsHref(lang)],
-  ["about", en ? "About" : "소개", "/portfolio"],
+  ["about", en ? "About" : "소개", en ? "/en/portfolio" : "/portfolio"],
 ];
 const searchLabel = en ? "Search posts" : "글 검색";
 ---

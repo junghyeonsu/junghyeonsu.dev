@@ -19,7 +19,7 @@ const links = [
 <aside class="byline" aria-label={en ? "Author" : "글쓴이"}>
   {
     !linksOnly && (
-      <a href="/portfolio" class="portrait">
+      <a href={en ? "/en/portfolio" : "/portfolio"} class="portrait">
         <img
           src="/profile.webp"
           width="64"

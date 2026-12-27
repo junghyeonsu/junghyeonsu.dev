@@ -1,0 +1,137 @@
+---
+slug: portfolio
+locale: en
+title: Hyeonsu Jung
+description: I’m a design engineer at Karrot. Explore my work on SEED, the tools I build for teammates and my talks on design engineering.
+createdAt: "2026/12/27"
+updatedAt: "2026/12/27"
+featured: false
+---
+
+import PressExample from "@/components/portfolio/PressExample.astro";
+
+<ProjectSection title="The SEED rebrand and docs" project="seed-site">
+
+I proposed a new visual identity for SEED so people could recognize it as Karrot’s design system at a glance.<EvidenceRef n={1} to="e-seed-project" lang="en" /> Our brand team drew on two familiar shapes for the mark — intersections on a neighborhood map and the gaps between elements in our app.<EvidenceRef n={2} to="e-seed-brand" />
+
+I built the new homepage and search for the documentation site.<EvidenceRef n={3} to="e-seed-site" lang="en" /> I cut the amount of JavaScript needed on the first visit and published separate docs for each version of the React library.
+
+<EvidenceRail>
+  <EvidenceCard id="e-seed-project" type="link" title="Explore SEED" href="/en/projects/seed/" thumb="/projects/seed/keyboard.webp" />
+  <EvidenceCard id="e-seed-brand" type="link" title="Behind the rebrand" href="https://seed-design.io/updates/why-design-system-needs-branding" thumb="/projects/seed/stationery.webp" />
+  <EvidenceCard id="e-seed-site" type="link" title="SEED website" href="https://seed-design.io/" thumb="/projects/seed/homepage.webp" />
+</EvidenceRail>
+
+</ProjectSection>
+
+<ProjectSection title="SEED for Lynx" project="seed-lynx">
+
+I built [SEED for Lynx](https://seed-design.io/lynx) so developers could choose button sizes and colors the same way they do in React. The components respond to the device’s text size and color scheme.
+
+Shrink a small icon and a full-width button by the same percentage and the button looks like it sinks much further. I worked on the Lynx implementation of [press feedback](https://seed-design.io/lynx/components/concepts/scale-feedback), adjusting the scale to the size of each component.
+
+<PressExample />
+
+</ProjectSection>
+
+<ProjectSection title="SEED 2.0 and code checks" project="seed-doctor">
+
+Updating one component often meant working out which packages to upgrade together. I put compatible versions in a table and made the installer check dependencies against the same data.
+
+I added a way to install snippets that match an older version of SEED. I also released [SEED Doctor](https://seed-design.io/ai-integration/skill/doctor), which points out mistakes in a project’s code and links to the relevant docs.
+
+</ProjectSection>
+
+<ProjectSection title="Visual regression testing" project="screens">
+
+How many screens do you need to check when you change a navigation bar? A teammate and I built a tool to explore the screens in our app. I mapped how people reach each screen and made it possible to compare text sizes and color schemes side by side.
+
+For component changes, I built a way to compare before and after screenshots under the same conditions. I filtered out screens that looked different on every run so reviewers could focus on changes caused by the code.
+
+</ProjectSection>
+
+<ProjectSection title="Hiring design engineers" project="hiring">
+
+I proposed a [design engineering role](https://seed-design.io/updates/why-we-hired-a-design-engineer) and led hiring for it. Together with my teammates, I wrote the job description and designed an exercise and evaluation criteria around the work we do.
+
+I also ran our weekly design system meetings. We worked out how components should behave across platforms and how to help teams move to new versions.
+
+</ProjectSection>
+
+<ProjectSection title="In-app games and campaigns" project="campaigns">
+
+I worked on the client side of two minigames in the Karrot app, through three seasons of one game and two of the other. I also built a campaign around a virtual piggy bank.
+
+</ProjectSection>
+
+<ProjectSection title="SEED for React and the CLI" project="seed-react">
+
+I designed and built the React components for SEED.<EvidenceRef n={1} to="e-seed-gh" lang="en" /> I made a CLI so developers could set up a new project or add a single button to an existing one with one command.<EvidenceRef n={2} to="e-seed-cli" lang="en" />
+
+I built Docs MCP to bring SEED guides and examples into the code editor.<EvidenceRef n={3} to="e-docs-mcp" lang="en" /> I wrote about shipping our first stable release in *Sprouting*.<EvidenceRef n={4} to="e-sprouting" lang="en" />
+
+<EvidenceRail>
+  <EvidenceCard id="e-seed-gh" type="github" title="Source code" href="https://github.com/daangn/seed-design" />
+  <EvidenceCard id="e-seed-cli" type="terminal" title="CLI commands" href="https://seed-design.io/react/getting-started/cli/commands" />
+  <EvidenceCard id="e-docs-mcp" type="link" title="Docs MCP" href="https://seed-design.io/ai-integration/docs-mcp" />
+  <EvidenceCard id="e-sprouting" type="post" title="Sprouting (Korean)" href="/posts/sprouting/" thumb="/projects/seed/logo-grid.webp" />
+</EvidenceRail>
+
+</ProjectSection>
+
+<ProjectSection title="Migrating to SEED" project="migration">
+
+Renaming a color or a text style means updating both code and design files. I wrote [codemods](https://seed-design.io/react/developer-tools/codemods/available-transforms) and a Figma plugin to make those changes in bulk.
+
+I migrated webviews across several products, defined a naming convention for icons and led the switch to the [new icon set](https://seed-design.io/foundations/iconography/library).
+
+</ProjectSection>
+
+<ProjectSection title="Resumable surveys and analytics" project="surveys">
+
+I made it possible to close a survey and pick up where you left off, even when earlier answers determine which questions come next.
+
+Authors can see the flow of a survey and edit questions directly in the preview. I worked with data analysts to show authors where people dropped out, question by question.
+
+</ProjectSection>
+
+<ProjectSection title="Brand asset library" project="assets">
+
+Illustrations and animations were scattered across several tools. I connected the asset library to a design plugin and made it possible to find and download assets at the right size on the web.
+
+I reduced the size of large animations. When several products used the same file, a tool I built found the references and proposed code changes to each team.
+
+</ProjectSection>
+
+<ProjectSection title="Making and shipping icons" project="icons">
+
+I automated the path from an icon drawn in Figma to code for the web, iOS and Android.
+
+An icon that looks crisp on a large canvas can lose detail inside a small button. I added previews at small sizes and on dark backgrounds, along with checks for file and naming errors before release.
+
+</ProjectSection>
+
+<ProjectSection title="Karrot’s rebrand campaign" project="rebrand">
+
+When Karrot shortened its name in Korea, I built the [campaign site](https://brandnew.daangn.com/) introducing the new name. I wrote about the project on [my blog](/posts/daangn-rebranding/) and [Karrot’s engineering blog](https://medium.com/daangn/%EB%8B%B9%EA%B7%BC-%EB%A6%AC%EB%B8%8C%EB%9E%9C%EB%94%A9-%EC%BA%A0%ED%8E%98%EC%9D%B8-%ED%8E%98%EC%9D%B4%EC%A7%80%EB%A5%BC-%EA%B0%9C%EB%B0%9C%ED%95%98%EB%A9%B0-%EB%B0%B0%EC%9A%B4-%EA%B2%83-b41d866df9b7).
+
+</ProjectSection>
+
+## Speaking
+
+- **2026.10** [FEConf 2026 · Beyond the Design System](https://junghyeonsu.github.io/feconf-2026-public/)
+- **2026.09** [Karrot Builder Meetup · What Do Design Engineers Do?](https://www.youtube.com/watch?v=_ghq6gupHec)
+- **2025.01** Vanilla Coding Demo Day interviewer
+- **2024.10** [Karrot Tech Meetup speaker](https://www.youtube.com/watch?v=34nhOoRYMmc)
+- **2024.03** [NEXTSTEP · Publishing an npm package](/posts/deploy-simple-npm-library/)
+- **2023.10** [Teo Conference speaker](https://github.com/junghyeonsu/teoconf2)
+- **2023.03** [NEXTSTEP · Publishing an npm utility](/posts/deploy-simple-util-npm-library/)
+
+## Contact
+
+- [GitHub](https://github.com/junghyeonsu)
+- [LinkedIn](https://www.linkedin.com/in/hyeonsu-jung-5483911a5/)
+
+## Legacy
+
+- [Previous portfolio](https://hyeonsu-jung.vercel.app/)
