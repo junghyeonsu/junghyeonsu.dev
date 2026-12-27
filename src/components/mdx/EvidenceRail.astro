@@ -1,35 +1,221 @@
 ---
-
+const en = Astro.url.pathname.startsWith("/en/");
 ---
 
-<div class="evidence-rail my-6 w-screen relative left-1/2 -translate-x-1/2">
-  <div class="evidence-rail__viewport overflow-hidden cursor-grab active:cursor-grabbing">
-    <div class="evidence-rail__container flex gap-3" style="padding-left: max(1.25rem, calc((100vw - 800px) / 2 + 1.25rem)); padding-right: max(1.25rem, calc((100vw - 800px) / 2 + 1.25rem));">
-      <slot />
-    </div>
+<div class="evidence-gallery">
+  <div class="evidence-rail" data-zoom-track>
+    <slot />
   </div>
+  <button type="button" aria-label={en ? "Previous reference" : "이전 자료 보기"} data-prev hidden>
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+      <path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+  <button type="button" aria-label={en ? "Next reference" : "다음 자료 보기"} data-next hidden>
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+      <path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
 </div>
 
-<script>
-  import EmblaCarousel from "embla-carousel";
+<style>
+  .evidence-gallery {
+    position: relative;
+    margin-top: 1.125rem;
+  }
+  .evidence-gallery button:not([hidden]) {
+    position: absolute;
+    top: calc(50% - 0.85rem);
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 2.125rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    cursor: pointer;
+    box-shadow: 0 2px 8px #0001;
+  }
+  [data-prev] { left: -1.0625rem; }
+  [data-next] { right: -1.0625rem; }
 
-  function initCarousels() {
-    const viewports = document.querySelectorAll<HTMLElement>(
-      ".evidence-rail__viewport"
-    );
-
-    viewports.forEach((viewport) => {
-      if (viewport.dataset.emblaInitialized) return;
-      viewport.dataset.emblaInitialized = "true";
-
-      EmblaCarousel(viewport, {
-        dragFree: true,
-        containScroll: "trimSnaps",
-        align: "start",
-      });
-    });
+  .evidence-rail {
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: -0.375rem;
+    padding: 0.375rem;
+    overflow-x: auto;
+    scroll-padding-inline: 0.375rem;
+    scrollbar-width: none;
+    overscroll-behavior-inline: contain;
   }
 
-  initCarousels();
-  document.addEventListener("astro:page-load", initCarousels);
+  .evidence-rail :global(.evidence-card) {
+    display: flex;
+    flex: 0 0 clamp(10rem, (100% - 1.5rem) / 3, 13.5rem);
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    text-align: left;
+    border-radius: 0.625rem;
+    scroll-margin-top: min(25vh, 13rem);
+  }
+
+  .evidence-rail :global(.evidence-preview) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    display: grid;
+    place-items: center;
+    background: var(--inset);
+    border-radius: inherit;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+
+  .evidence-rail :global(.evidence-preview[data-kind="github"]) {
+    background: #24232b;
+    color: #fdfbff;
+  }
+  .evidence-rail :global(.evidence-preview[data-kind="terminal"]) {
+    background: linear-gradient(140deg, #c6ffe4, #83cab3);
+  }
+  .evidence-rail :global(.evidence-preview[data-kind="link"]:has(> svg)) {
+    background: #ff681d;
+    color: #171714;
+  }
+  .evidence-rail :global(.evidence-preview img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    min-height: 0;
+    transition: transform 300ms var(--ease-june);
+  }
+
+  .evidence-rail :global(.evidence-caption) {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    color: var(--soft);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .evidence-rail :global(.evidence-caption svg) {
+    flex: none;
+    align-self: center;
+  }
+
+  .evidence-rail:not(:focus-within) :global(.evidence-card:target .evidence-preview),
+  .evidence-rail :global(.evidence-card:focus .evidence-preview) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .evidence-rail :global(.evidence-card:is(:hover, :target, :focus-visible) .evidence-caption) {
+    color: var(--ink);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .evidence-rail :global(.evidence-card:hover img) {
+      transform: scale(1.035);
+    }
+  }
+
+  @media print {
+    .evidence-gallery button:not([hidden]) { display: none; }
+  }
+
+  @media screen and (max-width: 32rem) {
+    .evidence-rail {
+      margin-inline: calc(-1 * var(--edge));
+      padding-inline: var(--edge);
+      scroll-padding-inline: var(--edge);
+    }
+    .evidence-rail :global(.evidence-card) {
+      flex-basis: min(62%, 12rem);
+    }
+    .evidence-rail:has(> :nth-child(2):last-child) :global(.evidence-card) {
+      flex-basis: calc((100% - 0.75rem) / 2);
+    }
+    @media (pointer: coarse) {
+      .evidence-gallery button:not([hidden]) { display: none; }
+    }
+  }
+
+  .evidence-rail.dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .evidence-rail.dragging :global(*) {
+    cursor: inherit;
+  }
+</style>
+
+<script>
+  // Native scrolling handles swipes, keyboard focus and links to individual cards.
+  for (const gallery of document.querySelectorAll<HTMLElement>(".evidence-gallery")) {
+    const rail = gallery.querySelector<HTMLElement>(".evidence-rail");
+    const prev = gallery.querySelector<HTMLButtonElement>("[data-prev]");
+    const next = gallery.querySelector<HTMLButtonElement>("[data-next]");
+    if (!rail || !prev || !next) continue;
+
+    const sync = () => {
+      prev.hidden = rail.scrollLeft <= 1;
+      next.hidden = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 1;
+    };
+    const step = (direction: number) => {
+      const [first, second] = rail.children;
+      if (!second) return;
+      const gap = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+      rail.scrollBy({
+        left: direction * gap,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    };
+    prev.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    // Safari can focus a partly visible card without bringing the rest of it into view.
+    rail.addEventListener("focusin", (event) => {
+      const card = event.target;
+      if (!(card instanceof HTMLElement)) return;
+      requestAnimationFrame(() => {
+        if (document.activeElement !== card) return;
+        const frame = rail.getBoundingClientRect();
+        const item = card.getBoundingClientRect();
+        if (item.left < frame.left + 4 || item.right > frame.right - 4) {
+          rail.scrollLeft += item.left + item.width / 2 - frame.left - frame.width / 2;
+        }
+      });
+    });
+    rail.addEventListener("scroll", sync, { passive: true });
+    new ResizeObserver(sync).observe(rail);
+    sync();
+
+    rail.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "mouse" || event.button !== 0 || rail.scrollWidth <= rail.clientWidth) return;
+      if (!(event.target instanceof Element) || !event.target.closest(".evidence-card")) return;
+      const left = rail.scrollLeft;
+      const move = (e: PointerEvent) => {
+        const delta = e.clientX - event.clientX;
+        if (!rail.hasPointerCapture(e.pointerId)) {
+          if (Math.abs(delta) < 6) return;
+          rail.setPointerCapture(e.pointerId);
+          rail.classList.add("dragging");
+        }
+        rail.scrollLeft = left - delta;
+      };
+      const end = () => {
+        rail.classList.remove("dragging");
+        rail.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", end);
+        window.removeEventListener("pointercancel", end);
+      };
+      rail.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", end);
+      window.addEventListener("pointercancel", end);
+    });
+  }
 </script>

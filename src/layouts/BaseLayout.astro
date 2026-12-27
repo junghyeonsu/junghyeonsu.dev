@@ -112,44 +112,5 @@ const siteTitle = title ? `${title} | ${author}` : author;
     ]}
   >
     <slot />
-    <script is:inline>
-      document.addEventListener("click", function (e) {
-        const link = e.target.closest("[data-evidence-target]");
-        if (!link) return;
-
-        e.preventDefault();
-        const targetId = link.dataset.evidenceTarget;
-        const targetEl = document.getElementById(targetId);
-
-        if (targetEl) {
-          var viewport = targetEl.closest("[class*='overflow-hidden']");
-          if (viewport && window.__emblaInstances) {
-            var embla = window.__emblaInstances.get(viewport);
-            if (embla) {
-              var slides = embla.slideNodes();
-              for (var i = 0; i < slides.length; i++) {
-                if (slides[i] === targetEl || slides[i].contains(targetEl)) {
-                  embla.scrollTo(i);
-                  break;
-                }
-              }
-            }
-          }
-
-          targetEl.scrollIntoView({
-            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-            block: "center",
-            inline: "center",
-          });
-
-          targetEl.classList.add("evidence-active");
-          setTimeout(function () {
-            targetEl.classList.remove("evidence-active");
-          }, 2000);
-
-          history.pushState(null, "", "#" + targetId);
-        }
-      });
-    </script>
   </body>
 </html>

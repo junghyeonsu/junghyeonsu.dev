@@ -189,11 +189,3 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
-
-.evidence-active {
-  pointer-events: auto;
-}
-
-.evidence-active > div:last-child {
-  opacity: 1 !important;
-}
