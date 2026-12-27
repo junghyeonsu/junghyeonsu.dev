@@ -8,8 +8,8 @@ export type Tone =
   | "oxblood"
   | "pink";
 
-// Order here controls the index and the next project on each detail page.
-export const projects = [
+// Only personal work appears on the home page, in Projects and in the next-project loop.
+const projects = [
   {
     piece: "spark",
     name: "Spark",
@@ -32,10 +32,7 @@ export const projects = [
     piece: "seed",
     name: "SEED Design System",
     scope: "karrot",
-    description: {
-      ko: "당근의 디자인 시스템이에요. React와 Lynx용 컴포넌트를 만들고, 리브랜딩에 맞춰 웹사이트를 개편했어요.",
-      en: "Karrot’s design system. I built React and Lynx components and redesigned the site to match our new brand.",
-    },
+    section: "work-seed-site",
   },
 ] as const;
 
@@ -46,5 +43,32 @@ export const personal = projects.filter(({ scope }) => scope === "personal");
 
 export const projectsHref = (lang: ProjectLanguage) =>
   lang === "en" ? "/en/projects" : "/projects";
-export const projectHref = (piece: Project, lang: ProjectLanguage = "ko") =>
-  `${projectsHref(lang)}/${piece}`;
+export const portfolioHref = (lang: ProjectLanguage) =>
+  lang === "en" ? "/en/portfolio" : "/portfolio";
+
+const findProject = (piece: Project) => projects.find((p) => p.piece === piece)!;
+
+export function projectHref(piece: Project, lang: ProjectLanguage = "ko") {
+  const root = findProject(piece).scope === "personal" ? projectsHref(lang) : portfolioHref(lang);
+  return `${root}/${piece}`;
+}
+
+export function projectNavigation(piece: Project, lang: ProjectLanguage) {
+  const current = findProject(piece);
+  const en = lang === "en";
+  if (current.scope === "karrot") {
+    return {
+      name: current.name,
+      back: {
+        href: `${portfolioHref(lang)}/#${current.section}`,
+        label: en ? "Portfolio" : "포트폴리오",
+      },
+      next: null,
+    };
+  }
+  return {
+    name: current.name,
+    back: { href: `${projectsHref(lang)}#${piece}`, label: en ? "Projects" : "프로젝트" },
+    next: personal[(personal.indexOf(current) + 1) % personal.length],
+  };
+}

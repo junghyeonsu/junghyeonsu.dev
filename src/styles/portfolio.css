@@ -44,7 +44,7 @@
   font-weight: 650;
   white-space: nowrap;
 }
-.portfolio-content > p a[href$="/projects/seed"]::before {
+.portfolio-content .seed-link::before {
   clip-path: polygon(43% 0,57% 0,57% 34%,81% 10%,90% 19%,66% 43%,100% 43%,100% 57%,66% 57%,90% 81%,81% 90%,57% 66%,57% 100%,43% 100%,43% 66%,19% 90%,10% 81%,34% 57%,0 57%,0 43%,34% 43%,10% 19%,19% 10%,43% 34%);
   content: "";
   display: inline-block;

@@ -22,6 +22,10 @@ function sectionHeadings() {
 
 export default defineConfig({
   site: "https://junghyeonsu.com",
+  redirects: {
+    "/projects/seed": "/portfolio/seed/",
+    "/en/projects/seed": "/en/portfolio/seed/",
+  },
   integrations: [
     react(),
     mdx(),

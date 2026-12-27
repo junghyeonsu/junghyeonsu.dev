@@ -1,14 +1,15 @@
 ---
-import { type Project, type ProjectLanguage, projectHref, projectsHref } from "@/data/projects";
+import { type Project, type ProjectLanguage, projectHref } from "@/data/projects";
 import ProjectBrand from "./ProjectBrand.astro";
 
 interface Props {
   project: Project;
   lang: ProjectLanguage;
   sections: [string, string][];
+  back: { href: string; label: string };
 }
 
-const { project, lang, sections } = Astro.props;
+const { project, lang, sections, back } = Astro.props;
 const en = lang === "en";
 const other = en ? "ko" : "en";
 ---
@@ -21,11 +22,11 @@ const other = en ? "ko" : "en";
   </nav>
   <div class="product-links">
     <a class="product-language" href={projectHref(project, other)} lang={other} hreflang={other}>{en ? "한국어" : "English"}</a>
-    <a class="project-return" href={`${projectsHref(lang)}#${project}`}>
+    <a class="project-return" href={back.href}>
       <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
         <path d="M17 10H3m6-6-6 6 6 6" />
       </svg>
-      {en ? "Projects" : "프로젝트"}
+      {back.label}
     </a>
   </div>
 </header>

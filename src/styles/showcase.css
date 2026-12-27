@@ -154,6 +154,7 @@
   border-top: 1px solid var(--rule);
   color: var(--ink);
 }
+.project-next > strong { font-size: var(--brand-size); font-weight: 660; letter-spacing: -.04em; line-height: 1.24; }
 .project-next > span:first-child { grid-column: 1 / -1; font-weight: 510; font-size: .91rem; color: var(--soft); }
 @media (prefers-reduced-motion: no-preference) {
   .project-next > svg { transition: transform .2s ease-out; }

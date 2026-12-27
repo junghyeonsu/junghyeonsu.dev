@@ -119,7 +119,7 @@ const prints = [
       advance(event.key === "ArrowRight" ? 1 : -1);
     });
 
-    const seed = document.querySelector('.portfolio-content > p a[href$="/projects/seed"]');
+    const seed = document.querySelector(".portfolio-content .seed-link");
     if (seed instanceof HTMLAnchorElement) {
       seed.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(1); });
       seed.addEventListener("pointerleave", () => show(current));

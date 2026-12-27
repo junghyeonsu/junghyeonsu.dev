@@ -4,7 +4,12 @@ import Lightbox from "@/components/astro/Lightbox.astro";
 import ProjectBrand from "@/components/projects/ProjectBrand.astro";
 import ProjectHeader from "@/components/projects/ProjectHeader.astro";
 import ProjectIntro from "@/components/projects/ProjectIntro.astro";
-import { type Project, type ProjectLanguage, projectHref, projects } from "@/data/projects";
+import {
+  type Project,
+  type ProjectLanguage,
+  projectHref,
+  projectNavigation,
+} from "@/data/projects";
 import BaseLayout from "./BaseLayout.astro";
 import "@/styles/showcase.css";
 
@@ -20,9 +25,7 @@ interface Props {
 }
 
 const { project, lang, title, subtitle, description, image, sections, analytics } = Astro.props;
-const index = projects.findIndex(({ piece }) => piece === project);
-const { name } = projects[index];
-const next = projects[(index + 1) % projects.length];
+const { name, back, next } = projectNavigation(project, lang);
 ---
 
 <BaseLayout journal {analytics} title={name} {description} {image} {lang}>
@@ -32,15 +35,17 @@ const next = projects[(index + 1) % projects.length];
     ))}
   </Fragment>
   <div class:list={["showcase", project]}>
-    <ProjectHeader {project} {lang} {sections} />
+    <ProjectHeader {project} {lang} {sections} {back} />
     <main id="content">
       <ProjectIntro {name} {title} {subtitle}>
         {Astro.slots.has("action") && <div class="project-actions"><slot name="action" /></div>}
       </ProjectIntro>
       <slot />
-      <a class="project-next" href={projectHref(next.piece, lang)}>
-        <span>{lang === "ko" ? "다음 프로젝트" : "Next project"}</span>
-        <ProjectBrand project={next.piece} />
+      <a class="project-next" href={next ? projectHref(next.piece, lang) : back.href}>
+        <span>{next ? (lang === "ko" ? "다음 프로젝트" : "Next project") : back.label}</span>
+        {next ? <ProjectBrand project={next.piece} /> : (
+          <strong>{lang === "ko" ? "당근에서 맡은 일" : "My work at Karrot"}</strong>
+        )}
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7" /></svg>
       </a>
     </main>

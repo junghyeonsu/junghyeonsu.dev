@@ -1,5 +1,5 @@
 ---
-import { projectsHref } from "@/data/projects";
+import { portfolioHref, projectsHref } from "@/data/projects";
 import HomeLink from "./HomeLink.astro";
 
 interface Props {
@@ -16,7 +16,7 @@ const location = path.includes("/projects")
 const links = [
   ["posts", en ? "Posts" : "글", "/"],
   ["projects", en ? "Projects" : "프로젝트", projectsHref(lang)],
-  ["about", en ? "About" : "소개", en ? "/en/portfolio" : "/portfolio"],
+  ["about", en ? "About" : "소개", portfolioHref(lang)],
 ];
 const searchLabel = en ? "Search posts" : "글 검색";
 ---

@@ -3,7 +3,7 @@ import { getCollection, render } from "astro:content";
 import MdxContent from "@/components/mdx/MdxContent.astro";
 import WorkTimeline from "@/components/mdx/WorkTimeline";
 import { experience } from "@/data/portfolio";
-import { projectHref } from "@/data/projects";
+import { portfolioHref, projectHref } from "@/data/projects";
 import PostLayout from "@/layouts/PostLayout.astro";
 import Heading from "./Heading.astro";
 import PhotoStack from "./PhotoStack.astro";
@@ -19,13 +19,12 @@ const other = en ? "ko" : "en";
 const [page] = await getCollection("portfolio", ({ data }) => (data.locale ?? "ko") === lang);
 if (!page) throw new Error(`Missing ${lang} portfolio`);
 const { Content } = await render(page);
-const paths = { ko: "/portfolio/", en: "/en/portfolio/" };
 ---
 
 <PostLayout title={en ? "Portfolio" : "포트폴리오"} description={page.data.description} {lang}>
   <Fragment slot="head">
-    {Object.entries(paths).map(([locale, path]) => (
-      <link rel="alternate" hreflang={locale} href={new URL(path, Astro.site)} />
+    {(["ko", "en"] as const).map((locale) => (
+      <link rel="alternate" hreflang={locale} href={new URL(`${portfolioHref(locale)}/`, Astro.site)} />
     ))}
   </Fragment>
   <article class="portfolio-page measure">
@@ -35,13 +34,13 @@ const paths = { ko: "/portfolio/", en: "/en/portfolio/" };
         <h1>{page.data.title}</h1>
         <div class="portfolio-alias">
           <span>June.jung</span>
-          <a class="portfolio-language" lang={other} hreflang={other} href={paths[other]}>{en ? "한국어" : "English"}</a>
+          <a class="portfolio-language" lang={other} hreflang={other} href={`${portfolioHref(other)}/`}>{en ? "한국어" : "English"}</a>
         </div>
       </div>
       {en ? (
-        <p>I’m a design engineer at Karrot, where I work on the <a href={projectHref("seed", lang)}>SEED design system</a>.</p>
+        <p>I’m a design engineer at Karrot, where I work on the <a class="seed-link" href={projectHref("seed", lang)}>SEED design system</a>.</p>
       ) : (
-        <p>당근의 디자인 엔지니어예요. 동료들과 <a href={projectHref("seed", lang)}>SEED 디자인 시스템</a>을 만들어요.</p>
+        <p>당근의 디자인 엔지니어예요. 동료들과 <a class="seed-link" href={projectHref("seed", lang)}>SEED 디자인 시스템</a>을 만들어요.</p>
       )}
       <div class="portfolio-now">
         <span class="now-label"><span class="sr-only">{en ? "In progress" : "지금 하는 일"}</span><span aria-hidden="true">ing</span></span>

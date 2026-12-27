@@ -5,10 +5,9 @@ import { actionButton } from "@seed-design/css/recipes/action-button";
 
 interface Props {
   lang: ProjectLanguage;
-  interactive?: boolean;
 }
-const { lang, interactive = false } = Astro.props;
-const sizes = interactive ? (["small", "medium", "large"] as const) : (["large"] as const);
+const { lang } = Astro.props;
+const sizes = ["small", "medium", "large"] as const;
 const examples = [
   { variant: "neutralSolid", ko: "저장하기", en: "Save" },
   { variant: "neutralWeak", ko: "취소", en: "Cancel" },
@@ -17,18 +16,16 @@ const examples = [
 ] as const;
 ---
 
-<div class:list={["seed-example", { interactive }]} data-seed-color-mode="light-only">
-  {interactive && (
-    <fieldset>
-      <legend class="sr-only">{lang === "en" ? "Button size" : "버튼 크기"}</legend>
-      {sizes.map(size => (
-        <label>
-          <input type="radio" class="sr-only" name="button-size" value={size} checked={size === "large"} />
-          {size}
-        </label>
-      ))}
-    </fieldset>
-  )}
+<div class="seed-example" data-seed-color-mode="light-only">
+  <fieldset>
+    <legend class="sr-only">{lang === "en" ? "Button size" : "버튼 크기"}</legend>
+    {sizes.map(size => (
+      <label>
+        <input type="radio" class="sr-only" name="button-size" value={size} checked={size === "large"} />
+        {size}
+      </label>
+    ))}
+  </fieldset>
   <div class="seed-sheet">
     <div class="seed-sheet-head">
       <span>Action Button</span>
@@ -48,7 +45,6 @@ const examples = [
 </div>
 
 <style>
-  :global(.seed-paper) { background: #eeebe6 radial-gradient(#342d211f .9px, transparent .95px) center / 16px 16px; }
   .seed-example {
     color: var(--seed-color-fg-neutral);
     width: min(100% - 2rem, 29rem);
@@ -114,9 +110,9 @@ const examples = [
   }
   label:has(:checked) { background: white; box-shadow: 0 1px 4px #0001; }
   label:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; }
-  .interactive:has([value="large"]:checked) [data-size]:not([data-size="large"]),
-  .interactive:has([value="medium"]:checked) [data-size]:not([data-size="medium"]),
-  .interactive:has([value="small"]:checked) [data-size]:not([data-size="small"]) { display: none; }
+  .seed-example:has([value="large"]:checked) [data-size]:not([data-size="large"]),
+  .seed-example:has([value="medium"]:checked) [data-size]:not([data-size="medium"]),
+  .seed-example:has([value="small"]:checked) [data-size]:not([data-size="small"]) { display: none; }
   @media (prefers-contrast: more) {
     .seed-sheet {
       --seed-color-bg-brand-solid: var(--seed-color-palette-carrot-900);
