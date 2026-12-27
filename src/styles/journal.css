@@ -78,10 +78,10 @@
   padding: 10px 16px;
   background: var(--ink);
   color: var(--paper);
-  transform: translateY(-180%);
 }
-.skip-content:focus {
-  transform: none;
+/* Offscreen links can peek into view during overscroll and swipe navigation. */
+.skip-content:not(:focus-visible) {
+  clip-path: inset(50%);
 }
 .journal-header {
   background: var(--paper);
