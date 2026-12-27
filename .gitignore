@@ -19,3 +19,6 @@ gatsby-schema.graphql
 
 dist/
 .astro/
+
+# Unpublished essays and their local media
+/content/_drafts/

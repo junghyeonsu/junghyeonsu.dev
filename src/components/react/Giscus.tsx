@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 const COMMENTS_ID = "comments-container";
 
-const Giscus = () => {
+const Giscus = ({ lang }: { lang: "ko" | "en" }) => {
   const [theme, setTheme] = useState<string>("light");
 
   useEffect(() => {
@@ -42,19 +42,19 @@ const Giscus = () => {
     script.setAttribute("data-reactions-enabled", "1");
     script.setAttribute("data-emit-metadata", "0");
     script.setAttribute("data-input-position", "bottom");
-    script.setAttribute("data-lang", "ko");
+    script.setAttribute("data-lang", lang);
     script.setAttribute("data-theme", theme === "dark" ? "dark_dimmed" : "light_protanopia");
     script.setAttribute("crossorigin", "anonymous");
     script.async = true;
 
     comments.appendChild(script);
-  }, [theme]);
+  }, [lang, theme]);
 
   useEffect(() => {
     loadComments();
   }, [loadComments]);
 
-  return <div className="mt-24 giscus" id={COMMENTS_ID} />;
+  return <div className="my-14 giscus min-h-6" id={COMMENTS_ID} />;
 };
 
 export default Giscus;

@@ -1,0 +1,29 @@
+---
+import type { ProjectLanguage } from "@/data/projects";
+import { spark } from "@/data/spark";
+import SparkReview from "./SparkReview.astro";
+import "@/styles/workspace.css";
+
+interface Props {
+  lang: ProjectLanguage;
+}
+const { lang } = Astro.props;
+const copy = spark[lang];
+---
+
+<section id="editor" class="story-block" aria-labelledby="editor-title">
+  <div class="chapter-heading">
+    <span class="process-kicker">{copy.board} <span>/</span> {copy.editor.label}</span>
+    <h2 id="editor-title">{copy.editor.title}</h2>
+    <p>{copy.editor.text}</p>
+  </div>
+  <div class="workbench">
+    <div class="view-title">
+      <img src="/projects/spark/wordmark.svg" width="98" height="31" alt="Spark" />
+      <h3>{copy.board}</h3>
+      <a href="#workspace">{lang === "ko" ? "편집판으로" : "Storyboard"} ↑</a>
+    </div>
+    <SparkReview {copy} {lang} />
+  </div>
+  <p class="desk-hint">{copy.workspace.guide}</p>
+</section>

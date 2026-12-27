@@ -1,171 +1,211 @@
 ---
 slug: portfolio
 title: 정현수
-description: 정현수를 소개합니다.
+description: 당근의 디자인 엔지니어 정현수예요. 디자인 도구를 만들며 Asset Town, Follow, Atlas, 당근폼과 SEED에서 맡은 일을 소개해요.
 createdAt: "2023/09/05"
-updatedAt: ""
+updatedAt: "2026/12/27"
 featured: false
 ---
 
-<h1 className="text-2xl md:text-4xl font-bold leading-snug mb-6">
-  정현수 <span className="text-gray-400 text-base font-normal">June.jung</span>
-</h1>
+import AtlasCaptures from "@/components/portfolio/AtlasCaptures.astro";
+import PressExample from "@/components/portfolio/PressExample.astro";
+import ReviewExample from "@/components/portfolio/ReviewExample.astro";
+import WorkGallery from "@/components/portfolio/WorkGallery.astro";
+import WorkTour from "@/components/portfolio/WorkTour.astro";
 
-만드는 것을 좋아합니다. 복잡한 문제를 단순하게 풀고, 그 과정을 글로 남기는 것을 좋아합니다.<br />
-디자인시스템을 만들고, 확장하고, 생산성 폭발을 위한 일을 하고 있습니다.
+### 동료를 위한 도구
 
-<br />
-<br />
+<ProjectSection title="Asset Town" project="assets" summary="AI 아이콘 제작부터 브랜드 에셋 배포까지, 당근의 에셋 플랫폼">
 
-## Work Experience
+[Asset Town](/posts/asset-town-introduction/)은 당근의 모든 에셋을 한곳에서 만들고 관리하는 플랫폼이에요. 2023년에 일러스트와 모션을 모으려고 기획하고 개발했어요. 지금은 아이콘 작업대와 에셋 창고를 갖췄고, 최근에는 제가 만든 아이콘 배포 도구 [Icona](#work-icons)도 통합됐어요.
 
-<WorkTimeline
-  items={[
-    { id: "intern", company: "Daangn", team: "Frontend Core", role: "Intern", companyLogo: "/portfolio/daangn-logo.webp", startYear: 2022, startMonth: 6, endYear: 2022, endMonth: 10, color: "#5A9CB5" },
-    { id: "ds", company: "Daangn", team: "Design System", role: "Frontend Engineer", companyLogo: "/portfolio/daangn-logo.webp", startYear: 2022, startMonth: 10, color: "#FA8112" },
-    { id: "growthx", company: "Daangn", team: "Growth X TF", role: "Frontend Engineer", companyLogo: "/portfolio/daangn-logo.webp", startYear: 2025, startMonth: 6, color: "#FACE68" },
-  ]}
-/>
+<WorkTour group="library" />
 
-## Selected Work
+<section>
+<h5 id="work-icon-workbench">AI로 아이콘을 만들고 검수하기</h5>
 
-<ProjectSection title="당근 디자인시스템 관측 도구 및 확장된 디자인시스템 구축" startYear={2026}>
+Slack에서 AI에게 아이콘을 그려 달라고 하고 같은 대화에서 색과 모양을 바꿀 수 있게 했어요. 큰 그림에서는 잘 보이는 선도 작은 버튼 안에서는 뭉개지곤 해요. 그래서 작업대에서 실제 크기로 줄여 보고, 목록과 탭에 넣어 밝은 화면과 어두운 화면을 비교할 수 있게 했어요.
 
-- Seed Observability Platform — 디자인시스템 관측 도구 제작중
-- 웹, Lynx 디자인시스템 확장 예정
+<WorkGallery group="workbench" />
+</section>
+
+<section>
+<h5 id="work-icons">아이콘 배포 자동화와 Icona</h5>
+
+Figma에서 아이콘을 고칠 때마다 플랫폼별로 파일을 내려받고 이름을 맞추는 일을 줄이려고 [Icona](https://github.com/daangn/icona)를 만들었어요. 단색과 다색 아이콘 모두 Asset Town에서 관리해요. **React, Lynx, Vue** 등 프레임워크별 클라이언트 패키지와 **CDN**으로 제공하고, iOS와 Android에도 같은 아이콘을 반영해요.
+
+Asset Town이 이름과 파일을 검사한 뒤 담당자가 승인하면 배포해요. 요청한 Slack 대화에서 진행 상황도 볼 수 있어요. [첫 Figma 플러그인](/posts/quickly-apply-icons-that-exist-in-figma-to-your-dev-team/)과 [운영하며 남은 과제](/posts/about-icona-remaining-tasks/)를 글로 남겼어요.
+
+<WorkGallery group="icona" />
+</section>
+
+<section>
+<h5>브랜드 에셋과 창고</h5>
+
+[관리 화면](/posts/asset-town-admin-with-sanity/)에 올린 에셋을 [CDN에 배포](/posts/asset-town-provide-cdn-using-webhook-and-cloudflare/)하고 [Figma 플러그인](/posts/asset-town-figma-plugin/)에서 찾아 쓰게 했어요. 디자이너가 선택한 레이어를 올리고 개발자에게 링크로 건넬 수 있도록 **Asset Storage**도 만들었어요.
+
+<WorkGallery group="assets" />
+
+두 도구를 웹에서 통합해 Figma 권한이 없는 동료도 파일을 찾아 원하는 크기로 받을 수 있어요.
+
+</section>
+
+<section>
+<h5>에셋 사용 통계</h5>
+
+[트래픽](#e-asset-town-traffic)을 보고 전송량이 큰 모션부터 가볍게 만들어 [Follow](#work-follow)로 교체를 제안했어요. [MCP 통계](#e-asset-town-mcp)에서는 에이전트가 자주 쓰는 도구와 검색 결과가 없는 비율을 확인해요.
+
+</section>
 
 </ProjectSection>
 
-<ProjectSection title="당근 디자인시스템 AI Integration" startYear={2025}>
+<ProjectSection title="Follow" project="follow" summary="SEED 사용 현황 관측과 코드 마이그레이션을 위한 사내 플랫폼">
 
-- Docs MCP 제작 — 디자인시스템 의사결정 및 가이드라인을 AI 에이전트에 노출 <EvidenceRef n={1} to="e-docs-mcp" />
-- 모든 문서에 LLMs.txt 제공으로 AI 도구 호환성 확보 <EvidenceRef n={2} to="e-llms-txt" />
-- n8n 기반 디자인시스템 CS 자동 아카이브, 디자인시스템 의사결정 지식화 자동화 워크플로우 구축
-- SEED Helpdesk 슬랙 챗봇으로 반복 문의 대응 자동화
+SEED의 버튼 하나를 바꾸면 어떤 제품에 영향을 줄까요? Follow의 **SEED Observability**를 만들면서 코드에서 사용 현황을 수집하는 일부터 결과를 보여 주는 화면까지 맡았어요. 제품마다 어떤 버전의 SEED를 쓰는지, React와 CSS 컴포넌트, 디자인 토큰, 스니펫 사용량이 어떻게 달라지는지 볼 수 있어요.
+
+여러 저장소의 코드를 한 번에 고칠 수 있는 **마이그레이션** 기능도 만들었어요. 예를 들어 [Asset Town](#work-assets)에서 모션 파일을 가볍게 만들면 Follow가 이전 파일을 쓰는 코드를 찾아 각 팀에 풀 리퀘스트를 보내요.
+
+처음에는 테스트용 저장소에도 수정안이 도착한다는 피드백을 받았어요. 그래서 고칠 곳을 먼저 보여 주고, 어디에 수정안을 보낼지 직접 고르게 바꿨어요.
+
+<WorkGallery group="follow" />
+
+</ProjectSection>
+
+<ProjectSection title="Atlas" project="atlas" summary="당근의 모든 웹·앱 화면과 진입 경로를 담은 아카이브">
+
+Atlas는 당근의 모든 제품 화면을 모아 두는 스크린 아카이브예요. 실제 기기에서 앱 화면을 수집하는 도구를 먼저 만들고, 동료와 함께 Atlas를 개발하면서 화면 지도와 갤러리를 맡았어요.
+
+<h5 id="work-screens">화면 지도와 갤러리</h5>
+
+중고거래 글쓰기 화면을 찾으면 어디서 무엇을 눌러 들어왔는지, 다음에는 어떤 화면으로 갈 수 있는지 한눈에 보여요.
+
+<WorkTour group="screens" />
+
+일본과 캐나다 앱을 추가하고, 웹은 데스크톱과 모바일 화면을 함께 볼 수 있게 했어요. 같은 화면도 운영체제, 글자 크기, 다크 모드에 따라 나란히 비교해요. 공통 상단 바를 도입할 때는 동료가 Atlas에서 화면을 비교해 배경 옵션이 더 필요한 곳을 찾아냈어요.
+
+<h5 id="work-atlas-captures">진입 트랜지션과 긴 화면</h5>
+
+화면이 아래에서 올라왔는지, 옆으로 밀려 들어왔는지 알 수 있도록 진입하는 순간을 녹화해요. 한 번에 다 보이지 않는 긴 화면은 스크롤 끝까지 담아요.
+
+<AtlasCaptures />
+
+전환은 [FEConf 2026](https://junghyeonsu.github.io/feconf-2026-public/)에서 공개한 당근 앱 녹화예요. 긴 화면은 이 블로그의 [SEED 소개 페이지](/portfolio/seed/)를 모바일로 캡처한 예시예요.
+
+</ProjectSection>
+
+<ProjectSection title="Karrot Form" project="surveys" summary="설문 클라이언트와 설계·분석용 어드민을 함께 개발하고 운영">
+
+당근폼은 입사하고 처음 맡은 웹뷰예요. 지금은 설문에 답하는 **클라이언트**와 설문을 만들고 운영하는 **어드민**을 모두 개발하고 관리해요.
+
+답변에 따라 다음 질문이 달라지게 했어요. 이미지와 파일 첨부, 응답자에게 보이지 않는 숨김 필드도 구현했어요. 붕어빵 게임 설문에서 스크린샷을 찾다가 창을 닫더라도 이전 답변을 불러와 이어 쓸 수 있어요. 놓친 필수 문항을 쉽게 찾도록 표시와 포커스 이동도 다듬었어요.
+
+<WorkGallery group="surveys" />
+
+<h5 id="work-form-admin">Karrot Form Admin</h5>
+
+답변에 따라 갈림길이 생기면 설문을 만드는 사람도 다음에 어떤 질문이 나올지 헷갈려요. 어드민을 개편하면서 설문 흐름을 지도로 보여 주고, 응답자가 볼 화면에서 문항을 바로 고칠 수 있게 했어요.
+
+데이터팀과 함께 각 섹션과 문항까지 몇 명이 도달하고 어디서 이탈했는지 보여 주는 그래프를 만들었어요. 운영자는 조건에 맞는 답변만 Slack으로 받고 알림에 담을 내용도 직접 정할 수 있어요.
+
+<WorkTour group="admin" />
+
+</ProjectSection>
+
+<ProjectSection title="Kapture" project="kapture" summary="SEED 팀에서 Chromatic을 대체한 시각 회귀 테스트 도구">
+
+버튼의 색을 바꿨을 때 다크 모드나 큰 글자 설정에서도 의도한 부분만 바뀌었는지 확인하고 싶었어요. 같은 조건에서 변경 전후를 캡처하고 두 화면을 나란히 보거나 겹쳐 볼 수 있는 Kapture를 만들었어요.
+
+코드가 같아도 캡처할 때마다 달라지는 화면은 승인 대상에서 뺐어요. 매번 같은 차이를 다시 확인할 필요가 없도록요. 2026년에 SEED 팀은 Chromatic에서 Kapture로 옮겼어요.
+
+<WorkGallery group="buttons" />
+
+<ReviewExample />
+
+</ProjectSection>
+
+### SEED 디자인 시스템
+
+<ProjectSection title="SEED 리브랜딩과 문서 사이트" project="seed-site" summary="리브랜딩 제안과 새 첫 화면, 검색, 버전별 문서 개발">
+
+SEED를 처음 보는 사람도 당근의 디자인 시스템임을 알아볼 수 있도록 리브랜딩을 제안했어요.<EvidenceRef n={1} to="e-seed-project" /> 브랜딩팀은 동네 지도의 교차로와 앱 화면의 여백에서 새 로고의 모양을 찾았어요.<EvidenceRef n={2} to="e-seed-brand" />
+
+저는 문서 사이트의 첫 화면과 검색을 만들었어요.<EvidenceRef n={3} to="e-seed-site" /> 처음 열 때 내려받는 자바스크립트를 줄이고, 사용 중인 React 라이브러리 버전에 맞춰 문서를 볼 수 있게 했어요.
+
+<WorkGallery group="identity" />
 
 <EvidenceRail>
+  <EvidenceCard id="e-seed-project" type="link" title="SEED 디자인 시스템" href="/portfolio/seed/" thumb="/projects/seed/keyboard.webp" />
+  <EvidenceCard id="e-seed-brand" type="link" title="브랜딩팀의 이야기" href="https://seed-design.io/updates/why-design-system-needs-branding" thumb="/projects/seed/stationery.webp" />
+  <EvidenceCard id="e-seed-site" type="link" title="SEED 웹사이트" href="https://seed-design.io/" thumb="/projects/seed/homepage.webp" />
+</EvidenceRail>
+
+</ProjectSection>
+
+<ProjectSection title="Lynx용 SEED" project="seed-lynx" summary="레이아웃과 컴포넌트부터 크기에 따라 달라지는 눌림 효과까지">
+
+[Lynx용 SEED](https://seed-design.io/lynx)를 만들면서 버튼 크기와 색을 고르는 방법을 웹의 React 컴포넌트와 맞췄어요. 글자 크기는 기기 설정을 따르고, 배경과 글자색은 다크 모드에 맞춰 바뀌어요. 화면 배치에 쓰는 Box와 Stack부터 입력 폼과 바텀 시트까지 구현하고, CLI에서 Lynx용 예제를 설치할 수 있게 했어요.
+
+작은 아이콘과 화면을 꽉 채우는 버튼을 같은 비율로 줄이면 큰 버튼이 훨씬 깊게 눌려 보여요. 여러 플랫폼의 [눌림 효과](https://seed-design.io/lynx/components/concepts/scale-feedback)를 맞추는 작업에서 Lynx 구현을 맡아, 버튼 크기에 따라 줄어드는 비율을 달리했어요.
+
+<PressExample />
+
+</ProjectSection>
+
+<ProjectSection title="SEED 2.0과 SEED Doctor" project="seed-doctor" summary="업그레이드 전에 패키지 호환성과 코드 사용법 점검하기">
+
+SEED 2.0에서 SidePanel과 Accordion을 구현했어요. 기존 코드가 깨질 수 있는 변경은 메이저 버전에서만 하기로 원칙을 정했어요.
+
+컴포넌트를 하나 업데이트할 때 어떤 패키지를 함께 올려야 하는지 알기 어려웠어요. 호환되는 버전을 표로 정리하고, 같은 정보를 설치 도구에서도 읽어 의존성을 점검할 수 있게 했어요.
+
+이전 버전을 쓰는 프로젝트에는 그 버전에 맞는 코드를 설치할 수 있게 했어요. 코드에서 SEED를 잘못 쓴 곳을 찾아 관련 문서와 함께 알려 주는 [SEED Doctor](https://seed-design.io/ai-integration/skill/doctor)도 공개했어요.
+
+<WorkGallery group="doctor" />
+
+</ProjectSection>
+
+<ProjectSection title="SEED Charts" project="charts" summary="SEED의 색상과 글꼴을 적용한 공통 차트 라이브러리 개발">
+
+팀마다 같은 그래프를 처음부터 그리는 일을 줄이려고 공통 차트 라이브러리를 만들고 있어요. 처음 제안한 다음 날, 팀원들이 직접 만져 볼 수 있도록 SEED의 색상과 글꼴을 적용한 차트를 여러 개 만들어 갔어요.
+
+실제 차트를 같이 보니 구체적인 이야기가 나왔어요. 서울 지도에서 어색해 보이는 구 경계를 고쳤고, 여러 값 가운데 어떤 값에 당근의 주황색을 써서 시선을 모을지도 함께 논의했어요.
+
+<WorkGallery group="charts" />
+
+</ProjectSection>
+
+<ProjectSection title="React용 SEED와 개발 도구" project="seed-react" summary="React 컴포넌트 설계와 CLI, Docs MCP 개발">
+
+SEED의 웹 컴포넌트를 React로 설계하고 구현했어요.<EvidenceRef n={1} to="e-seed-gh" /> 프로젝트를 처음 설정할 때도, 쓰던 프로젝트에 버튼 하나만 추가할 때도 명령 하나로 시작할 수 있게 CLI를 만들었어요.<EvidenceRef n={2} to="e-seed-cli" />
+
+Stackflow에서는 화면 가장자리를 밀어 뒤로 갈 때 더 부드럽게 움직이도록 AppScreen의 성능을 개선했어요. 이미지가 도착하기 전에도 자리가 유지되도록 이미지와 플레이스홀더 컴포넌트를 다듬었어요.
+
+코드 편집기에서 SEED 문서와 예제를 바로 찾을 수 있도록 Docs MCP를 만들었어요.<EvidenceRef n={3} to="e-docs-mcp" /> 첫 정식 버전을 내기까지의 이야기는 〈싹 틔우기〉에 담았어요.<EvidenceRef n={4} to="e-sprouting" />
+
+<WorkGallery group="components" />
+
+<EvidenceRail>
+  <EvidenceCard id="e-seed-gh" type="github" title="SEED 소스 코드" href="https://github.com/daangn/seed-design" />
+  <EvidenceCard id="e-seed-cli" type="terminal" title="CLI 사용법" href="https://seed-design.io/react/getting-started/cli/commands" />
   <EvidenceCard id="e-docs-mcp" type="link" title="Docs MCP" href="https://seed-design.io/ai-integration/docs-mcp" />
-  <EvidenceCard id="e-llms-txt" type="link" title="LLMs.txt" href="https://seed-design.io/ai-integration/llms-txt" />
+  <EvidenceCard id="e-sprouting" type="post" title="싹 틔우기" href="/posts/sprouting/" thumb="/projects/seed/logo-grid.webp" />
 </EvidenceRail>
 
 </ProjectSection>
 
-<ProjectSection title="당근 디자인시스템 구축" startYear={2024}>
+<ProjectSection title="SEED 마이그레이션" project="migration" summary="코드와 Figma 파일을 함께 옮기는 변환 도구와 아이콘 교체">
 
-- 다양한 플랫폼(iOS, Android, Web)을 위한 당근 디자인시스템 구축 및 유지보수 <EvidenceRef n={1} to="e-seed-design" />
-- [seed-design.io](https://seed-design.io) 문서 사이트 구축 <EvidenceRef n={2} to="e-docs" />
-- React 기반 컴포넌트 라이브러리 설계 및 구현
-- `@seed-design/cli` 도구 제작 — `init`, `add`, `add-all` 명령어로 컴포넌트 자동 설치 <EvidenceRef n={3} to="e-cli" />
+색상이나 글자 스타일 이름이 바뀌면 디자인 파일과 코드를 함께 고쳐야 해요. 코드에서는 [변환 명령](https://seed-design.io/react/developer-tools/codemods/available-transforms)으로, Figma에서는 플러그인으로 한 번에 바꿀 수 있게 했어요.
 
-<EvidenceRail>
-  <EvidenceCard id="e-seed-gh" type="github" title="seed-design" href="https://github.com/daangn/seed-design" />
-  <EvidenceCard id="e-docs" type="link" title="seed-design.io 문서" href="https://seed-design.io" />
-  <EvidenceCard id="e-seed-cli" type="link" title="@seed-design/cli" href="https://seed-design.io/react/getting-started/cli/commands" />
-  <EvidenceCard id="e-sprouting" type="post" title="싹 틔우기 (Sprouting)" href="/posts/sprouting" />
-</EvidenceRail>
+직접 여러 서비스의 웹뷰를 새 버전으로 옮겼어요. 아이콘 이름을 짓는 규칙도 정하고, 기존 아이콘을 [새 아이콘](https://seed-design.io/foundations/iconography/library)으로 교체하는 작업을 이끌었어요. [색상을 옮기며 배운 점](/posts/design-system-color-migration-middle-retrospect/)도 글로 남겼어요.
 
-</ProjectSection>
-
-<ProjectSection title="당근 디자인시스템 전사 마이그레이션 리딩" startYear={2024} endYear={2025}>
-
-- Codemod — [19개 Codemod Transformer](https://seed-design.io/react/developer-tools/codemods/available-transforms) 개발 및 릴리즈, CLI 한 줄로 파운데이션 마이그레이션 <EvidenceRef n={1} to="e-codemod" />
-- Migration Figma Plugin — Icon, Foundation, Component 마이그레이션을 위한 플러그인 제작 <EvidenceRef n={2} to="e-migration-figma-plugin" />
-- 당근 전사 웹뷰 직접 마이그레이션 (부동산, 중고차, 알바, 광고, 당근페이 등 39개 서비스)
-- 아이콘 전사 마이그레이션 리딩 — 새 아이콘 네이밍 규칙 수립
-- 아이콘 패키지 배포 — 모노크롬, 멀티컬러 아이콘 배포 지원, 메타데이터 시스템 구축 (React, Vue 패키지) <EvidenceRef n={3} to="e-icon-library" />
-
-<EvidenceRail>
-  <EvidenceCard id="e-codemod" type="link" title="Codemod" href="https://seed-design.io/react/developer-tools/codemods/available-transforms" />
-  <EvidenceCard id="e-migration-figma-plugin" type="image" title="Migration Figma Plugin" thumb="/portfolio/figma-migration-plugin.webp" />
-  <EvidenceCard id="e-icon-library" type="link" title="아이콘 라이브러리" href="https://seed-design.io/docs/foundation/iconography/library" />
-</EvidenceRail>
-
-</ProjectSection>
-
-<ProjectSection title="Asset Town" startYear={2023}>
-
-- 당근 브랜딩 에셋(모션, 일러스트) 관리 플랫폼 기획 및 개발
-- Sanity CMS 기반 어드민 → 자동 CDN 배포 파이프라인 구축
-- Figma Plugin → 브랜딩 에셋 탐색 및 사용 가능하도록 구축 <EvidenceRef n={1} to="e-at-figma" />
-
-<EvidenceRail>
-  <EvidenceCard id="e-at-figma" type="image" title="에셋타운 피그마 플러그인" thumb="/portfolio/asset-town-figma-plugin.webp" />
-  <EvidenceCard id="e-at-gh" type="github" title="에셋타운 템플릿" href="https://github.com/junghyeonsu/asset-town" />
-  <EvidenceCard id="e-at-intro" type="post" title="Asset Town 소개" href="/posts/asset-town-introduction" />
-  <EvidenceCard id="e-at-sanity" type="post" title="Sanity 어드민" href="/posts/asset-town-admin-with-sanity" />
-  <EvidenceCard id="e-at-cdn" type="post" title="CDN 제공하기" href="/posts/asset-town-provide-cdn-using-webhook-and-cloudflare" />
-  <EvidenceCard id="e-at-figma" type="post" title="Figma 플러그인" href="/posts/asset-town-figma-plugin" />
-</EvidenceRail>
-
-</ProjectSection>
-
-<ProjectSection title="Asset Storage" startYear={2023}>
-
-- 피그마에서 이미지를 클라우드에 올리고 public URL을 즉시 받는 서비스 제작 <EvidenceRef n={1} to="e-at-figma" />
-
-<EvidenceRail>
-  <EvidenceCard id="e-at-cdn" type="image" title="에셋 스토리지 피그마 플러그인" thumb="/portfolio/asset-storage-figma-plugin.webp" />
-</EvidenceRail>
-
-</ProjectSection>
-
-<ProjectSection title="Icona" startYear={2023}>
-
-- Figma 아이콘 → 코드 자동 변환 및 배포 시스템 제작
-- 모노크롬/멀티컬러 분리 배포, iOS/Android Sync Workflow 구축
-
-<EvidenceRail>
-  <EvidenceCard id="e-icona-figma-plugin" type="image" title="Icona 피그마 플러그인" thumb="/portfolio/icona-figma-plugin.webp" />
-  <EvidenceCard id="e-icona-intro" type="post" title="Icona 소개" href="/posts/quickly-apply-icons-that-exist-in-figma-to-your-dev-team" />
-  <EvidenceCard id="e-icona-tasks" type="post" title="Icona 남은 과제" href="/posts/about-icona-remaining-tasks" />
-  <EvidenceCard id="e-icona-gh" type="github" title="Icona" href="https://github.com/daangn/icona" />
-</EvidenceRail>
-
-</ProjectSection>
-
-<ProjectSection title="당근 그로스 캠페인" startYear={2025} startMonth={6}>
-
-- 식빵게임 시즌1, 2, 3 클라이언트 개발 <EvidenceRef n={1} to="e-bread-game-season1" /> <EvidenceRef n={2} to="e-bread-game-season2" /> <EvidenceRef n={3} to="e-bread-game-season3" />
-- 숫자게임 시즌1, 2 클라이언트 개발 <EvidenceRef n={4} to="e-number-game-season1" /> <EvidenceRef n={5} to="e-number-game-season2" />
-- 비밀저금통 클라이언트 개발 <EvidenceRef n={6} to="e-secret-bank" />
-
-<EvidenceRail>
-  <EvidenceCard id="e-bread-game-season1" type="image" title="식빵게임 시즌1" thumb="/portfolio/bread-game-season-1.webp" />
-  <EvidenceCard id="e-bread-game-season2" type="image" title="식빵게임 시즌2" thumb="/portfolio/bread-game-season-2.webp" />
-  <EvidenceCard id="e-bread-game-season3" type="image" title="식빵게임 시즌3" thumb="/portfolio/bread-game-season-3.webp" />
-  <EvidenceCard id="e-number-game-season1" type="image" title="숫자게임 시즌1" thumb="/portfolio/number-game-season-1.webp" />
-  <EvidenceCard id="e-number-game-season2" type="image" title="숫자게임 시즌2" thumb="/portfolio/number-game-season-2.webp" />
-  <EvidenceCard id="e-secret-bank" type="image" title="비밀저금통" thumb="/portfolio/secret-bank.webp" />
-</EvidenceRail>
-
-</ProjectSection>
-
-<ProjectSection title="당근폼" startYear={2024}>
-
-- 당근 앱 내 설문 웹뷰 클라이언트 개발 <EvidenceRef n={1} to="e-survey-webview" />
-- 섹션, Hidden field, 조건부 라우팅, 이미지/파일 업로드 기능 구현
-
-<EvidenceRail>
-  <EvidenceCard id="e-survey-webview" type="image" title="당근폼 웹뷰" thumb="/portfolio/karrot-form.webp" />
-</EvidenceRail>
-
-</ProjectSection>
-
-<ProjectSection title="당근 리브랜딩 캠페인 랜딩" startYear={2023} startMonth={8} endYear={2023} endMonth={9}>
-
-- 리브랜딩 캠페인 랜딩 페이지 개발 <EvidenceRef n={1} to="e-landing-page" />
-- 팀 당근 블로그, 당근 테크 블로그 회고 작성 <EvidenceRef n={2} to="e-rebrand" /> <EvidenceRef n={3} to="e-team-daangn" />
-
-<EvidenceRail>
-  <EvidenceCard id="e-landing-page" type="link" title="당근 리브랜딩 랜딩페이지" href="https://brandnew.daangn.com/" thumb="/portfolio/daangn-rebranding-landing-page.webp" />
-  <EvidenceCard id="e-rebrand" type="post" title="리브랜딩 개인 회고" href="/posts/daangn-rebranding" />
-  <EvidenceCard id="e-team-daangn" type="post" title="당근 테크 미디엄 회고" thumb="/portfolio/medium-logo.webp" href="https://medium.com/daangn/%EB%8B%B9%EA%B7%BC-%EB%A6%AC%EB%B8%8C%EB%9E%9C%EB%94%A9-%EC%BA%A0%ED%8E%98%EC%9D%B8-%ED%8E%98%EC%9D%B4%EC%A7%80%EB%A5%BC-%EA%B0%9C%EB%B0%9C%ED%95%98%EB%A9%B0-%EB%B0%B0%EC%9A%B4-%EA%B2%83-b41d866df9b7" />
-</EvidenceRail>
+<WorkGallery group="migration" />
 
 </ProjectSection>
 
 ## Speaking
 
+- **2026.10** [FEConf 2026 · 디자인 시스템, 더 나아가서](https://junghyeonsu.github.io/feconf-2026-public/)
+- **2026.09** [당근 빌더 밋업 · 디자인 엔지니어는 뭐 하나요?](https://www.youtube.com/watch?v=_ghq6gupHec)
 - **2025.01** 바닐라코딩 데모데이 인터뷰어
 - **2024.10** [당근 테크밋업 연사](https://www.youtube.com/watch?v=34nhOoRYMmc)
 - **2024.03** [NEXTSTEP NPM 배포 강의](/posts/deploy-simple-npm-library/)
@@ -177,6 +217,6 @@ featured: false
 - [GitHub](https://github.com/junghyeonsu)
 - [LinkedIn](https://www.linkedin.com/in/hyeonsu-jung-5483911a5/)
 
-## LEGACY
+## Legacy
 
 - [예전 포트폴리오](https://hyeonsu-jung.vercel.app/)

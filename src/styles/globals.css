@@ -1,6 +1,23 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+::view-transition-group(*) {
+  animation-duration: 160ms;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
 /* Enable class-based dark mode for Tailwind v4 */
 @variant dark (&:where(.dark, .dark *));
 
@@ -45,6 +62,7 @@
   }
 
   html {
+    scrollbar-gutter: stable;
     scroll-padding-top: 75px;
     scroll-behavior: smooth;
   }
@@ -114,23 +132,29 @@
   counter-reset: line;
 }
 
-/* Shiki line numbers */
+/* A shared track keeps the highlight as wide as the longest line, even when scrolled. */
+.prose pre code {
+  display: grid;
+  min-width: max-content;
+}
+
 .prose pre code .line::before {
   counter-increment: line;
   content: counter(line);
   display: inline-block;
-  width: 1.5rem;
-  margin-right: 1rem;
+  width: 2ch;
+  margin-right: 1.7ch;
   text-align: right;
-  color: rgba(115, 138, 148, 0.4);
+  color: #8c98a8;
+  user-select: none;
 }
 
 /* Shiki highlighted lines */
 .prose pre .highlighted {
-  background-color: #afa62d30;
-  display: block;
-  margin: 0 -1rem;
-  padding: 0 1rem;
+  background: #fac26419;
+  box-shadow: inset 3px 0 #fac264;
+  margin-inline: calc(-1 * var(--code-inset, 1rem));
+  padding-inline: var(--code-inset, 1rem);
 }
 
 /* Shiki diff lines */
@@ -151,12 +175,9 @@
   padding: 0;
 }
 
-.prose :not(pre) > code::before {
-  content: "`";
-}
-
+.prose :not(pre) > code::before,
 .prose :not(pre) > code::after {
-  content: "`";
+  content: none;
 }
 
 /* Utility for hiding scrollbar */
@@ -167,96 +188,4 @@
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
-}
-
-.evidence-active {
-  pointer-events: auto;
-}
-
-.evidence-active > div:last-child {
-  opacity: 1 !important;
-}
-
-/* Image Lightbox */
-.image-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.2s ease, visibility 0.2s ease;
-}
-
-.image-lightbox.is-open {
-  opacity: 1;
-  visibility: visible;
-}
-
-.image-lightbox__backdrop {
-  position: absolute;
-  inset: 0;
-  background-color: rgba(0, 0, 0, 0.85);
-}
-
-.image-lightbox__content {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  max-width: calc(100vw - 40px);
-  max-height: calc(100vh - 40px);
-  transform: scale(0.95);
-  transition: transform 0.2s ease;
-}
-
-.image-lightbox.is-open .image-lightbox__content {
-  transform: scale(1);
-}
-
-.image-lightbox__img {
-  max-width: calc(100vw - 40px);
-  max-height: calc(100vh - 40px);
-  object-fit: contain;
-  border-radius: 8px;
-  cursor: zoom-out;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-}
-
-.image-lightbox__close {
-  position: absolute;
-  top: -40px;
-  right: -40px;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: rgba(255, 255, 255, 0.9);
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
-  color: #333;
-  transition: background-color 0.15s ease, transform 0.15s ease;
-}
-
-.image-lightbox__close:hover {
-  background-color: #fff;
-  transform: scale(1.1);
-}
-
-.image-lightbox__close:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-
-/* Mobile adjustments for close button */
-@media (max-width: 768px) {
-  .image-lightbox__close {
-    top: 16px;
-    right: 16px;
-    position: fixed;
-  }
 }

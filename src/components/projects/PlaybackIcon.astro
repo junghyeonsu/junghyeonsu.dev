@@ -1,0 +1,20 @@
+---
+interface Props {
+  size: number;
+}
+const { size } = Astro.props;
+---
+
+<svg width={size} height={size} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+  <path class="play" d="M5 3.9a1 1 0 0 1 1.52-.85l10 6.1a1 1 0 0 1 0 1.7l-10 6.1A1 1 0 0 1 5 16.1Z" />
+  <path class="pause" d="M4 4h4v12H4zm8 0h4v12h-4z" />
+  <path class="again" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 4v5h5M3.2 8.3A7 7 0 1 1 4 14" />
+</svg>
+
+<style>
+  .pause, .again,
+  :global([data-state="playing"]) .play,
+  :global([data-state="ended"]) .play { display: none; }
+  :global([data-state="playing"]) .pause,
+  :global([data-state="ended"]) .again { display: inline; }
+</style>

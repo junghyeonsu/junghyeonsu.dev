@@ -1,0 +1,69 @@
+---
+import Footer from "@/components/astro/Footer.astro";
+import Header from "@/components/astro/Header.astro";
+import Handle from "@/components/projects/Handle.astro";
+import ProjectBrand from "@/components/projects/ProjectBrand.astro";
+import SparkPiece from "@/components/projects/SparkPiece.astro";
+import XrefPiece from "@/components/projects/XrefPiece.astro";
+import { type ProjectLanguage, personal, projectHref, projectsHref } from "@/data/projects";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import "@/styles/tones.css";
+import "@/styles/projects.css";
+
+interface Props {
+  lang: ProjectLanguage;
+}
+const { lang } = Astro.props;
+const en = lang === "en";
+const other = en ? "ko" : "en";
+const title = en ? "Personal projects" : "개인 프로젝트";
+const description = en
+  ? "Two tools I built for myself. I edit videos in Spark and collect design references in xref."
+  : "영상을 편집하는 Spark와 디자인 레퍼런스를 모으는 xref를 소개해요. 둘 다 제가 쓰려고 만든 도구예요.";
+---
+
+<BaseLayout journal {lang} {title} {description}>
+  <Fragment slot="head">
+    {(["ko", "en"] as const).map((locale) => (
+      <link rel="alternate" hreflang={locale} href={new URL(projectsHref(locale), Astro.site)} />
+    ))}
+  </Fragment>
+  <Header {lang} />
+  <main id="content" class="projects-index">
+    <header class="projects-lead shell">
+      <h1>{title}</h1>
+      <nav aria-label={en ? "Jump to project" : "프로젝트 바로가기"}>
+        {personal.map(({ piece, name }) => <a href={`#${piece}`}>{name}</a>)}
+        <a href={projectsHref(other)} lang={other} hreflang={other}>{en ? "한국어" : "English"}</a>
+      </nav>
+    </header>
+    {personal.map(({ piece, name, description }) => (
+      <article class="work" id={piece} aria-labelledby={`${piece}-name`}>
+        <div class="work-text shell">
+          <h2 id={`${piece}-name`}>
+            <a href={projectHref(piece, lang)}>
+              <ProjectBrand project={piece} />
+              <svg class="open-piece" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M4 16 16 4M5 4h11v11" />
+              </svg>
+            </a>
+          </h2>
+          <p>{description[lang]}</p>
+        </div>
+        {piece === "spark" ? <SparkPiece {lang} /> : (
+          <div class="work-piece" data-piece={piece}>
+            <a class="work-scene" href={projectHref(piece, lang)} aria-label={en ? `Explore ${name}` : `${name} 자세히 보기`}>
+              <XrefPiece />
+            </a>
+            <Handle {lang} {name} ends={en ? ["12 links", "1 collection"] : ["링크 12개", "컬렉션 하나"]} />
+          </div>
+        )}
+      </article>
+    ))}
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  import "@/scripts/pieces";
+</script>

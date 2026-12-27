@@ -1,0 +1,108 @@
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --gutter: clamp(20px, 5.5vw, 88px);
+}
+
+[data-tone="orange"] { --paint: #ff5b22; --on-paint: #2f0b00; --deep: #d23f0b; }
+[data-tone="green"] { --paint: #00684a; --on-paint: #c9f9dd; --deep: #004b35; }
+[data-tone="graphite"] { --paint: #1d1d1f; --on-paint: #ece8df; --deep: #000; }
+[data-tone="blue"] { --paint: #2148f5; --on-paint: #e3ebff; --deep: #1431bd; }
+[data-tone="purple"] { --paint: #c6b3ff; --on-paint: #2c1470; --deep: #a48bf3; }
+[data-tone="butter"] { --paint: #ffd84d; --on-paint: #463000; --deep: #ecb916; }
+[data-tone="oxblood"] { --paint: #7b1231; --on-paint: #ffcfda; --deep: #570a20; }
+[data-tone="pink"] { --paint: #ffa3d1; --on-paint: #5c0a35; --deep: #ee77b4; }
+
+/* The folder xref draws. Everything inside follows its width, --fw. */
+.folder {
+  --fr: calc(var(--fw) * 0.06);
+  position: absolute;
+  display: block;
+  width: var(--fw);
+  height: calc(var(--fw) * 0.98);
+  color: var(--on-paint);
+  font-family: "Wanted Sans Variable", "Pretendard Variable", sans-serif;
+}
+
+.folder-back {
+  position: absolute;
+  inset: calc(var(--fw) * 0.075) 0 0;
+  border-radius: 0 var(--fr) var(--fr);
+  background: var(--deep);
+  color: var(--deep);
+}
+
+.folder-back svg {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 1px);
+  overflow: visible;
+  width: calc(var(--fw) * 0.43);
+  height: calc(var(--fw) * 0.0785);
+}
+
+.sheet {
+  --back: 0;
+  position: absolute;
+  top: calc(23% - var(--back) * 7%);
+  left: 9%;
+  width: 82%;
+  aspect-ratio: 1.9;
+  overflow: hidden;
+  border-radius: calc(var(--fw) * 0.032);
+  background: #fff;
+  box-shadow: 0 1px 2px #0002, 0 6px 18px #0000001f;
+  scale: calc(1 - var(--back) * 0.06);
+}
+
+.sheet:nth-last-child(2) { --back: 0; }
+.sheet:nth-last-child(3) { --back: 1; }
+.sheet:nth-last-child(n + 4) { --back: 2; }
+
+.sheet img,
+.loose img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.folder-front {
+  position: absolute;
+  inset: 48% 0 0;
+  padding: 5.6% 6.2%;
+  border-radius: var(--fr);
+  background: var(--paint);
+  box-shadow: inset 0 1px 0 #ffffff2e;
+  font-size: calc(var(--fw) * 0.074);
+  font-weight: 760;
+  letter-spacing: -0.052em;
+  line-height: 1.1;
+}
+
+.folder-name { display: block; }
+
+.folder-front sup {
+  position: relative;
+  top: 0.24em;
+  margin-left: 0.3em;
+  vertical-align: top;
+  font-size: 0.44em;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.word {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 8%;
+  background: #f3f2ee;
+  color: #141413;
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  text-align: center;
+}

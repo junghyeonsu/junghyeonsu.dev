@@ -1,0 +1,32 @@
+---
+import "@/styles/media.css";
+const en = Astro.url.pathname.startsWith("/en/");
+---
+
+<dialog id="photo-viewer" aria-label={en ? "Image viewer" : "사진 확대 보기"}>
+  <div class="viewer-controls">
+    <button type="button" data-zoom aria-label={en ? "Full size" : "원본 크기"} aria-pressed="false"
+      >1:1</button
+    >
+    <a href="#" target="_blank" rel="noopener">{en ? "Open image" : "원본 열기"}</a>
+    <form method="dialog">
+      <button type="submit" aria-label={en ? "Close" : "닫기"}
+        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg
+        ></button
+      >
+    </form>
+  </div>
+  <div class="viewer-photo" tabindex="0"><img alt="" /></div>
+  <div class="viewer-bottom">
+    <button type="button" data-step="-1" aria-label={en ? "Previous image" : "이전 사진"}
+      ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg></button
+    >
+    <p aria-live="polite"></p>
+    <button type="button" data-step="1" aria-label={en ? "Next image" : "다음 사진"}
+      ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button
+    >
+  </div>
+</dialog>
+<script>
+  import "@/scripts/lightbox";
+</script>

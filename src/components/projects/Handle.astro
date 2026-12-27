@@ -1,0 +1,25 @@
+---
+import type { ProjectLanguage } from "@/data/projects";
+
+interface Props {
+  lang: ProjectLanguage;
+  name: string;
+  ends: readonly [string, string];
+}
+
+const { name, ends, lang } = Astro.props;
+---
+
+<label class="handle">
+  <span class="handle-end">{ends[0]}</span>
+  <span class="handle-track">
+    <input
+      type="range"
+      min="0"
+      max="1000"
+      value="1000"
+      aria-label={lang === "en" ? `${name}, from ${ends[0]} to ${ends[1]}` : `${name}, ${ends[0]}에서 ${ends[1]}까지`}
+    />
+  </span>
+  <span class="handle-end">{ends[1]}</span>
+</label>

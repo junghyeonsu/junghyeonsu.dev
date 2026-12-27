@@ -1,0 +1,223 @@
+---
+slug: portfolio
+locale: en
+title: Hyeonsu Jung
+description: I’m Hyeonsu Jung, a design engineer at Karrot. I build our design tools and work on Asset Town, Follow, Atlas, Karrot Form and SEED.
+createdAt: "2026/12/27"
+updatedAt: "2026/12/27"
+featured: false
+---
+
+import AtlasCaptures from "@/components/portfolio/AtlasCaptures.astro";
+import PressExample from "@/components/portfolio/PressExample.astro";
+import ReviewExample from "@/components/portfolio/ReviewExample.astro";
+import WorkGallery from "@/components/portfolio/WorkGallery.astro";
+import WorkTour from "@/components/portfolio/WorkTour.astro";
+
+### Tools for teammates
+
+<ProjectSection title="Asset Town" project="assets" summary="Karrot’s platform for AI icon creation, brand assets and shared storage">
+
+[Asset Town](/posts/asset-town-introduction/) brings all of Karrot’s assets together. I designed and built it in 2023 as a library of illustrations and animations. It grew to include an icon workbench, shared storage and, most recently, [Icona](#work-icons), the publishing tool I built.
+
+<WorkTour group="library" />
+
+<section>
+<h5 id="work-icon-workbench">Creating and reviewing icons with AI</h5>
+
+Teammates can ask AI for an icon in Slack and refine its shape and colors in the same thread. I built a workbench to preview icons at actual size in lists and tabs, in both light and dark mode.
+
+<WorkGallery group="workbench" />
+</section>
+
+<section>
+<h5 id="work-icons">Publishing icons with Icona</h5>
+
+I built [Icona](https://github.com/daangn/icona) to automate exporting and renaming icons from Figma. Asset Town now manages both single-color and multicolor icons. It distributes them through the **CDN** and client packages for **React, Lynx and Vue**, and keeps iOS and Android in sync.
+
+Asset Town validates each file and name, publishes approved icons and posts updates in the Slack thread. I wrote about [the first Figma plugin](/en/posts/quickly-apply-icons-that-exist-in-figma-to-your-dev-team/) and [what still needed work](/posts/about-icona-remaining-tasks/).
+
+<WorkGallery group="icona" />
+</section>
+
+<section>
+<h5>Brand assets and shared storage</h5>
+
+My [Figma plugin](/posts/asset-town-figma-plugin/) let designers browse assets published from the [admin app](/posts/asset-town-admin-with-sanity/) to a [CDN](/posts/asset-town-provide-cdn-using-webhook-and-cloudflare/). I built **Asset Storage** to share selected layers with developers by link.
+
+<WorkGallery group="assets" />
+
+I combined the two tools on the web so teammates can find files and download them at the size they need, even without Figma access.
+
+</section>
+
+<section>
+<h5>Asset usage</h5>
+
+I optimized the animations that drove the most [CDN traffic](#e-asset-town-traffic) and proposed replacements via [Follow](#work-follow). [MCP analytics](#e-asset-town-mcp) shows which tools agents use and how often searches turn up empty.
+
+</section>
+
+</ProjectSection>
+
+<ProjectSection title="Follow" project="follow" summary="SEED observability and code migrations across repositories">
+
+Which products would a change to a SEED button affect? I built **SEED Observability** in Follow, from collecting usage data in code to displaying it. Teams can see which version of SEED each product uses and track adoption of React and CSS components, design tokens and snippets over time.
+
+I also built the **migration** workflow. When we optimize an animation in [Asset Town](#work-assets), for instance, Follow finds references to the old file across repositories and opens a pull request for each team to review.
+
+Early users told me that even test repositories were getting pull requests. I added a preview so people can choose exactly where to send a change.
+
+<WorkGallery group="follow" />
+
+</ProjectSection>
+
+<ProjectSection title="Atlas" project="atlas" summary="An archive of screens and flows across Karrot’s apps and websites">
+
+I started by building a tool that captures app screens on real devices. A teammate and I then built Atlas to bring every screen across Karrot’s apps and websites into one archive. I built the screen map and gallery.
+
+<h5 id="work-screens">Screen map and gallery</h5>
+
+Pick a screen to see how someone got there, what they tapped and where they could go next.
+
+<WorkTour group="screens" />
+
+I added our apps in Japan and Canada, and desktop and mobile views of our websites. We can compare the same screen across operating systems, font sizes and color schemes. When we introduced a shared navigation bar, a teammate used Atlas to spot the screens that needed a different background.
+
+<h5 id="work-atlas-captures">Transitions and long screens</h5>
+
+Atlas records how each screen opens and captures long pages all the way to the bottom.
+
+<AtlasCaptures />
+
+The transition comes from the app recording I shared at [FEConf 2026](https://junghyeonsu.github.io/feconf-2026-public/). For the scrolling example, I used the mobile version of [my write-up on SEED at Karrot](/en/portfolio/seed/).
+
+</ProjectSection>
+
+<ProjectSection title="Karrot Form" project="surveys" summary="Building and maintaining the survey client and admin app">
+
+Karrot Form was the first webview I worked on at Karrot. Today I develop and maintain both the **survey client** and the **admin app** that teams use to create surveys and analyze responses.
+
+I built branching questions, image and file uploads, and hidden fields. In a game survey, for example, a player might close the form to find a screenshot. I made it possible to resume where they left off and improved how the form highlights and focuses missed questions.
+
+<WorkGallery group="surveys" />
+
+<h5 id="work-form-admin">Karrot Form Admin</h5>
+
+With conditional questions, it’s easy for authors to lose track of where a survey leads. I redesigned the editor around a map of every path. Authors can edit questions directly in the preview that shows what respondents will see.
+
+I worked with the data team to show how many people reach each section and question and where they stop. Teams can also choose which responses trigger a Slack alert and decide what goes into the message.
+
+<WorkTour group="admin" />
+
+</ProjectSection>
+
+<ProjectSection title="Kapture" project="kapture" summary="Visual regression testing for SEED, replacing Chromatic">
+
+If I change a button color, I want to know exactly what changed in dark mode or with larger text. I built Kapture to capture screens under identical conditions before and after a code change. Reviewers can compare them side by side or as overlays.
+
+I keep screens that render differently on every run out of the approval queue, so reviewers don’t have to dismiss the same differences repeatedly. The SEED team switched from Chromatic to Kapture in 2026.
+
+<WorkGallery group="buttons" />
+
+<ReviewExample />
+
+</ProjectSection>
+
+### SEED design system
+
+<ProjectSection title="SEED rebrand and documentation" project="seed-site" summary="A new identity, homepage, search and versioned docs">
+
+I proposed a new visual identity for SEED so people could recognize it as Karrot’s design system at a glance.<EvidenceRef n={1} to="e-seed-project" lang="en" /> Our brand team drew on two familiar shapes for the mark — intersections on a neighborhood map and the gaps between elements in our app.<EvidenceRef n={2} to="e-seed-brand" lang="en" />
+
+I built the new homepage and search for the documentation site.<EvidenceRef n={3} to="e-seed-site" lang="en" /> I cut the amount of JavaScript needed on the first visit and published separate docs for each version of the React library.
+
+<WorkGallery group="identity" />
+
+<EvidenceRail>
+  <EvidenceCard id="e-seed-project" type="link" title="Explore SEED" href="/en/portfolio/seed/" thumb="/projects/seed/keyboard.webp" />
+  <EvidenceCard id="e-seed-brand" type="link" title="Behind the rebrand" href="https://seed-design.io/updates/why-design-system-needs-branding" thumb="/projects/seed/stationery.webp" />
+  <EvidenceCard id="e-seed-site" type="link" title="SEED website" href="https://seed-design.io/" thumb="/projects/seed/homepage.webp" />
+</EvidenceRail>
+
+</ProjectSection>
+
+<ProjectSection title="SEED for Lynx" project="seed-lynx" summary="Layout, components and press feedback that scales with size">
+
+I built [SEED for Lynx](https://seed-design.io/lynx) so developers could choose button sizes and colors the same way they do in React. The components respond to the device’s text size and color scheme. I built layout primitives, form controls and bottom sheets and connected the Lynx snippets to the SEED CLI.
+
+Shrink a small icon and a full-width button by the same percentage and the button looks like it sinks much further. I worked on the Lynx implementation of [press feedback](https://seed-design.io/lynx/components/concepts/scale-feedback), adjusting the scale to the size of each component.
+
+<PressExample />
+
+</ProjectSection>
+
+<ProjectSection title="SEED 2.0 and SEED Doctor" project="seed-doctor" summary="Checking package compatibility and catching mistakes in code">
+
+I built SidePanel and Accordion for SEED 2.0. We agreed to reserve breaking changes for major releases so teams could plan upgrades.
+
+Updating one component often meant working out which packages to upgrade together. I put compatible versions in a table and made the installer check dependencies against the same data.
+
+I added a way to install snippets that match an older version of SEED. I also released [SEED Doctor](https://seed-design.io/ai-integration/skill/doctor), which points out mistakes in a project’s code and links to the relevant docs.
+
+<WorkGallery group="doctor" />
+
+</ProjectSection>
+
+<ProjectSection title="SEED Charts" project="charts" summary="Building a shared charting library with SEED colors and typography">
+
+I’m building a charting library so teams can reuse the same charts across products. The day after I proposed it, I brought my teammates a working set of charts using SEED colors and type.
+
+Trying the charts together led to specific feedback. I redrew awkward district boundaries on a map of Seoul. We also discussed when a data point deserved the emphasis of Karrot orange.
+
+<WorkGallery group="charts" />
+
+</ProjectSection>
+
+<ProjectSection title="SEED for React" project="seed-react" summary="Building components, the CLI and Docs MCP">
+
+I designed and built the React components for SEED.<EvidenceRef n={1} to="e-seed-gh" lang="en" /> I made a CLI so developers could set up a new project or add a single button to an existing one with one command.<EvidenceRef n={2} to="e-seed-cli" lang="en" />
+
+I improved swipe-back performance in Stackflow’s AppScreen and refined image components and their placeholders to keep layouts steady while images load.
+
+I built Docs MCP to bring SEED guides and examples into the code editor.<EvidenceRef n={3} to="e-docs-mcp" lang="en" /> I wrote about shipping our first stable release in *Sprouting*.<EvidenceRef n={4} to="e-sprouting" lang="en" />
+
+<WorkGallery group="components" />
+
+<EvidenceRail>
+  <EvidenceCard id="e-seed-gh" type="github" title="Source code" href="https://github.com/daangn/seed-design" />
+  <EvidenceCard id="e-seed-cli" type="terminal" title="CLI commands" href="https://seed-design.io/react/getting-started/cli/commands" />
+  <EvidenceCard id="e-docs-mcp" type="link" title="Docs MCP" href="https://seed-design.io/ai-integration/docs-mcp" />
+  <EvidenceCard id="e-sprouting" type="post" title="Sprouting (Korean)" href="/posts/sprouting/" thumb="/projects/seed/logo-grid.webp" />
+</EvidenceRail>
+
+</ProjectSection>
+
+<ProjectSection title="Migrating to SEED" project="migration" summary="Codemods, a Figma plugin and a new icon set">
+
+Renaming a color or a text style means updating both code and design files. I wrote [codemods](https://seed-design.io/react/developer-tools/codemods/available-transforms) and a Figma plugin to make those changes in bulk.
+
+I migrated webviews across several products, defined a naming convention for icons and led the switch to the [new icon set](https://seed-design.io/foundations/iconography/library). I wrote about [what I learned from the color migration](/posts/design-system-color-migration-middle-retrospect/) (in Korean).
+
+<WorkGallery group="migration" />
+
+</ProjectSection>
+
+## Speaking
+
+- **2026.10** [FEConf 2026 · Beyond the Design System](https://junghyeonsu.github.io/feconf-2026-public/)
+- **2026.09** [Karrot Builder Meetup · What Do Design Engineers Do?](https://www.youtube.com/watch?v=_ghq6gupHec)
+- **2025.01** Vanilla Coding Demo Day interviewer
+- **2024.10** [Karrot Tech Meetup speaker](https://www.youtube.com/watch?v=34nhOoRYMmc)
+- **2024.03** [NEXTSTEP · Publishing an npm package](/posts/deploy-simple-npm-library/)
+- **2023.10** [Teo Conference speaker](https://github.com/junghyeonsu/teoconf2)
+- **2023.03** [NEXTSTEP · Publishing an npm utility](/posts/deploy-simple-util-npm-library/)
+
+## Contact
+
+- [GitHub](https://github.com/junghyeonsu)
+- [LinkedIn](https://www.linkedin.com/in/hyeonsu-jung-5483911a5/)
+
+## Legacy
+
+- [Previous portfolio](https://hyeonsu-jung.vercel.app/)

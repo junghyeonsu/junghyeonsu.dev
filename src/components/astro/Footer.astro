@@ -1,7 +1,14 @@
 ---
 const year = new Date().getFullYear();
+const en = Astro.url.pathname.startsWith("/en/");
 ---
 
-<footer class="flex items-center justify-center w-full h-[100px] text-xs overflow-hidden">
-  © {year}. junghyeonsu all rights reserved.
+<footer class="journal-footer">
+  <div class="shell">
+    <span>© {year} June Jung</span>
+    <a href="/rss.xml">RSS</a>
+    <a href="#top" class="to-top"
+      >{en ? "Back to top" : "맨 위로"} <span aria-hidden="true">↑</span></a
+    >
+  </div>
 </footer>

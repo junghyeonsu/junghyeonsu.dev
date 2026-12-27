@@ -1,0 +1,118 @@
+---
+import { getImage } from "astro:assets";
+import { workGalleries } from "@/data/portfolio-images";
+import { dimensionsOf, urlOf } from "@/lib/media";
+
+const en = Astro.url.pathname.startsWith("/en/");
+const galleries = workGalleries(en);
+interface Props {
+  group: keyof typeof galleries;
+}
+const { group } = Astro.props;
+
+// Keep full-resolution originals for zoom, with a lighter preview for the reading column.
+const pictures = await Promise.all(
+  galleries[group].map(async ({ image, ...item }) => {
+    const src = urlOf(image);
+    const width = group === "buttons" ? 720 : 1344;
+    const preview =
+      typeof image !== "string" && image.width > width
+        ? (await getImage({ src: image, width, format: "webp", quality: 90 })).src
+        : src;
+    return { ...item, src, preview, ...(await dimensionsOf(image)) };
+  }),
+);
+---
+
+<div class="work-gallery" data-group={group}>
+  {pictures.map(({ id, src, preview, width, height, caption, alt }) => (
+    <a {id} class="no-underline" href={src} target="_blank" rel="noopener"
+      data-zoom-src={src} data-zoom-alt={alt}
+      aria-label={(en ? "Enlarge image — " : "사진 크게 보기 · ") + caption}>
+      <span class="work-image">
+        <img src={preview} {width} {height} {alt} loading="lazy" decoding="async" />
+      </span>
+      <span class="caption">
+        {caption}
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <circle cx="6.6" cy="6.6" r="5" /><path d="m10.4 10.4 4 4M4.4 6.6h4.4M6.6 4.4v4.4" />
+        </svg>
+      </span>
+    </a>
+  ))}
+</div>
+
+<style>
+  .work-gallery {
+    --gap: clamp(.55rem, 2vw, 1rem);
+    display: grid;
+    gap: 1.35rem var(--gap);
+    margin-block: 1.35rem .25rem;
+    line-height: 1.45;
+  }
+  /* Give the two plugin windows equal height without trimming the UI. */
+  [data-group="assets"] { grid-template-columns: minmax(0, 1.43fr) minmax(0, 1fr); }
+  [data-group="surveys"] { max-width: 13.25rem; margin-inline: auto; }
+  [data-group="buttons"] { max-width: 23rem; margin-inline: auto; }
+  a { min-width: 0; display: grid; align-content: start; gap: .65rem; cursor: zoom-in; }
+  .work-image {
+    display: grid;
+    place-items: center;
+    border-radius: .85rem;
+    overflow: hidden;
+    background: var(--inset);
+    outline: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+    outline-offset: -1px;
+  }
+  img { display: block; width: 100%; height: auto; }
+  @media screen {
+    /* The public Icona diagram has wide, empty margins around the two panels. */
+    [data-group="icona"] img { scale: 1.55; }
+    [data-group="follow"] .work-image {
+      padding: clamp(.65rem, 3vw, 1.7rem);
+      background: linear-gradient(130deg, #ffe7b6, #c3e4f0 50%, #fedf9c);
+    }
+    [data-group="follow"] img {
+      border-radius: .44rem;
+      box-shadow: 0 .6rem 1.3rem #4c3b2717, 0 .1rem .3rem #4c3b2721;
+    }
+  }
+  .caption {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: .45rem;
+    font-size: .82rem;
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    text-align: center;
+    color: var(--soft);
+  }
+  svg { flex: none; }
+  a:is(:hover, :focus-visible) .caption { color: var(--ink); }
+  a:is(:hover, :focus-visible) .work-image { outline-color: var(--quiet); }
+  @media (prefers-reduced-motion: no-preference) {
+    .work-image { transition: outline-color .2s; }
+  }
+  @media screen and (max-width: 32rem) {
+    [data-group="assets"] { grid-template-columns: 1fr; }
+    [data-group="assets"] a + a { width: 76%; justify-self: center; }
+    .caption { font-size: .805rem; }
+  }
+  @media print {
+    .work-gallery { display: flex; justify-content: center; gap: 1rem; margin-block: .75rem .3rem; }
+    a { min-width: 0; justify-items: center; gap: .25rem; }
+    .work-image { border-radius: .38rem; }
+    img { width: auto; height: auto; max-width: 100%; max-height: 9rem; }
+    [data-group="icona"] img { max-height: 6.5rem; }
+    [data-group="workbench"] img { max-height: 3.25rem; }
+    [data-group="assets"] img { max-height: 5.3rem; }
+    [data-group="follow"] img { max-height: 16rem; }
+    [data-group="surveys"] img { max-height: 16rem; }
+    [data-group="buttons"] img { max-height: 12rem; }
+    .caption { font-size: 8pt; }
+    .caption svg { display: none; }
+  }
+</style>

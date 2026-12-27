@@ -1,0 +1,150 @@
+---
+import type { ProjectLanguage } from "@/data/projects";
+import { spark } from "@/data/spark";
+import SparkScreen from "./SparkScreen.astro";
+
+interface Props {
+  lang: ProjectLanguage;
+}
+const { lang } = Astro.props;
+const { board, review } = spark[lang];
+const en = lang === "en";
+const copy = en
+  ? {
+      heading: "References linked to the script",
+      body: "Link documents, images and clips to individual lines. These two lines in The Knowledge Divide use the same announcement for different reasons.",
+      label: "Choose a line from this episode",
+      next: "Read the selected line",
+      type: "Announcement · Source notes",
+      question: "Elements of pretraining",
+      words: ["Training data", "Tokenizers", "Model architecture", "Optimization", "Scaling"],
+      scope: "Scope of the research restriction",
+      details: [
+        "Show the five original terms alongside the explanation of model architecture. Check the translation for the missing word “tokenizers.”",
+        "Enlarge the passage that defines the restriction. Keep the text on screen long enough to read it.",
+      ],
+      context: "Production note",
+    }
+  : {
+      heading: "대사별 레퍼런스 관리",
+      body: "대사마다 문서와 이미지, 영상을 연결하고 인용할 이유를 기록합니다. 〈지식 신분제〉에서 같은 공지의 어느 부분을 인용했는지 두 대사를 선택해 비교할 수 있습니다.",
+      label: "기획에 쓴 대사 선택",
+      next: "녹음 가이드에서 보기",
+      type: "발표 자료 · 요약",
+      question: "사전학습의 주요 구성 요소",
+      words: ["학습 데이터", "토크나이저", "모델 구조", "최적화", "확장"],
+      scope: "사전학습 연구의 제한 범위",
+      details: [
+        "모델 구조 설명에 원문의 다섯 항목을 표시합니다. 번역에서 ‘토크나이저’가 누락됐는지 확인합니다.",
+        "연구 제한의 범위를 설명하는 문장을 확대합니다. 인용문을 읽을 수 있도록 화면을 유지합니다.",
+      ],
+      context: "활용 메모",
+    };
+---
+
+<section id="materials" class="source-chapter story-block" aria-labelledby="source-title">
+  <div class="chapter-heading">
+    <span class="process-kicker">{board} <span>/</span> {en ? "Sources" : "자료 수집"}</span>
+    <h2 id="source-title">{copy.heading}</h2>
+    <p>{copy.body}</p>
+    <div class="material-count"><strong>{en ? "238 sources" : "자료 238개"}</strong><span>{en ? "58 videos & links" : "영상·링크 58개"}</span><span>{en ? "180 documents & images" : "원문·이미지 180개"}</span></div>
+    <fieldset class="source-lines">
+      <legend class="sr-only">{copy.label}</legend>
+      {review.notes.map(({time,line},i) => (
+        <label>
+          <input type="radio" class="sr-only" name="source-line" data-cue={i} aria-controls="source-paper" checked={i === 0}/>
+          <img class="spark-frame" src="/projects/spark/studio/citation.webp" width="1008" height="568" loading="lazy" alt="" />
+          <time datetime={`PT${time.slice(2)}S`}>{time}</time>
+          <span>{line}</span>
+          <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="m7 4 5 5-5 5"/></svg>
+        </label>
+      ))}
+    </fieldset>
+    <div class="source-links">
+      <a href="#recording" class="project-link">{copy.next} ↓</a>
+      <SparkScreen {lang} screen="sources" />
+    </div>
+  </div>
+  <div id="source-paper" class="source-paper" aria-live="polite" aria-atomic="true">
+    <div class="source-top">
+      <svg width="19" height="21" viewBox="0 0 20 22" aria-hidden="true"><path d="M3 2h9l5 5v13H3zm9 0v6h5M6 12h8m-8 3h5"/></svg>
+      <small>{copy.type}</small>
+    </div>
+    <h3>Claude Opus 5.6</h3>
+    <div class="source-passage">
+      <p>{copy.question}</p>
+      <ul>{copy.words.map((word,i) => <li>{i === 2 ? <mark>{word}</mark> : word}</li>)}</ul>
+      <p><mark>{copy.scope}</mark></p>
+    </div>
+    <div class="source-answer">
+      {copy.details.map((detail,i) => (
+        <div>
+          <small>{review.notes[i].time} · {copy.context}</small>
+          <p>{detail}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .source-chapter {
+    display:grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1.06fr);
+    gap:clamp(3rem,7vw,7rem);
+    align-items:center;
+    margin-top:calc(var(--space) * 1.15);
+    scroll-margin-top:8svh;
+  }
+  .source-chapter svg {fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+  .material-count {display:flex;flex-wrap:wrap;align-items:center;gap:.36rem 1rem;font-size:.9rem;margin-top:1.4rem;color:var(--muted);}
+  .material-count strong {color:var(--ink);font-weight:630;}
+  .source-lines { margin:1rem 0;min-width:0;display:grid;gap:.35rem; }
+  .source-lines label { display:grid;align-items:center;grid-template-columns:clamp(3.5rem,5.4vw,5rem) auto 1fr auto;gap:.8rem;padding:.85rem;cursor:pointer;line-height:1.5;font-weight:520;color:var(--muted);border-radius:.9rem;border:1px solid transparent; }
+  .source-lines label:hover {background:color-mix(in srgb, var(--ink) 4%,transparent);}
+  .source-lines label:has(:checked) {color:var(--ink);background:color-mix(in srgb, var(--blue) 7%,transparent);border-color:color-mix(in srgb, var(--blue) 26%,transparent);}
+  .source-lines label:has(:focus-visible){outline:3px solid var(--blue);outline-offset:2px;}
+  .source-lines label:not(:has(:checked)) svg{opacity:0;}
+  .source-lines time { font-size:.87rem;font-variant-numeric:tabular-nums;font-weight:600; }
+  .source-lines label:has(:checked) :is(time,svg) { color:var(--blue); }
+  .source-lines :global(.spark-frame) { aspect-ratio:16/9;width:100%; }
+  .source-links { display:flex; gap:.3rem 1.6rem; flex-wrap:wrap; align-items:center; }
+  .source-chapter .project-link {color:var(--blue); margin-top:0;}
+  .source-paper {
+    position:relative;
+    isolation:isolate;
+    color:#282823;
+    background:#fffcf3;
+    padding:clamp(1.55rem,3.4vw,3.45rem);
+    border-radius:.74rem;
+    box-shadow:inset 0 0 0 1px #372b0914, 0 2px 4px #37271312,0 20px 42px -22px #462c192b,0 1.35rem 0 -.8rem #eae5d7;
+  }
+  .source-top {display:flex;align-items:center;gap:.6rem;color:#645d47;}
+  .source-paper small { font-size:clamp(.79rem,1.1vw,.93rem);font-weight:565; }
+  .source-paper h3 { font:545 clamp(2rem,3.55vw,3.7rem)/1.18 Georgia,serif;letter-spacing:-.052em;margin:1.45rem 0; }
+  .source-passage { font-size:clamp(1rem,1.29vw,1.18rem);line-height:1.6; }
+  .source-passage ul { list-style:none;display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;font-size:.92em;color:#615940;margin:.6rem 0 1.1rem; }
+  .source-passage mark {padding:.14em .14em;color:inherit;background:transparent;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone;}
+  .source-chapter:not(:has([data-cue="1"]:checked)) li mark,.source-chapter:has([data-cue="1"]:checked) .source-passage p mark { background:#ffe175;color:#231d13; }
+  .source-answer { border-top:1px solid #dcd6c7;margin-top:1.8rem;padding-top:1.4rem;display:grid; }
+  .source-answer>div { grid-area:1/1; }
+  .source-chapter:not(:has([data-cue="1"]:checked)) .source-answer>div:last-child,
+  .source-chapter:has([data-cue="1"]:checked) .source-answer>div:first-child { visibility:hidden; }
+  .source-answer small { color:#725824; }
+  .source-answer p {margin-top:.5rem;font-size:clamp(1rem,1.25vw,1.15rem);line-height:1.63; }
+  @media(max-width:54rem) {
+    .source-chapter { grid-template-columns:1fr;gap:1.6rem; }
+    .source-chapter .chapter-heading { display:contents; }
+    .source-chapter .process-kicker {margin-bottom:-1rem;}
+    .source-chapter .chapter-heading p { margin-top:-.6rem;max-width:100%; }
+    .source-lines { margin:0; }
+    .material-count {margin-top:0;}
+    .source-links { order:2;justify-self:start; }
+    .source-lines label { font-size:.96rem;padding:.7rem .64rem;gap:.6rem; }
+    .source-lines svg { transform:rotate(90deg); }
+    .source-chapter {scroll-margin-top:2rem;}
+    .source-paper h3 {margin:1rem 0;}
+    .source-passage ul {gap:.3rem .86rem;}
+    .source-answer {margin-top:1.24rem;padding-top:1rem;}
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+import type { RenderResult } from "astro:content";
+import Callout from "./Callout";
+import Clip from "./Clip.astro";
+import Compare from "./Compare.astro";
+import EvidenceCard from "./EvidenceCardAutoThumb.astro";
+import EvidenceRail from "./EvidenceRail.astro";
+import EvidenceRef from "./EvidenceRef";
+import MdxLink from "./MdxLink";
+import MdxParagraph from "./MdxParagraph.astro";
+import MdxTable from "./MdxTable.astro";
+import MediaRow from "./MediaRow.astro";
+import ProjectSection from "./ProjectSection.astro";
+import PullQuote from "./PullQuote.astro";
+import WorkTimeline from "./WorkTimeline";
+import XPost from "./XPost.astro";
+import YouTubePlayer from "./YouTubePlayer";
+
+interface Props {
+  Content: RenderResult["Content"];
+}
+const { Content } = Astro.props;
+---
+
+<Content
+  components={{
+    Callout,
+    Clip,
+    Compare,
+    EvidenceCard,
+    EvidenceRail,
+    EvidenceRef,
+    MediaRow,
+    ProjectSection,
+    PullQuote,
+    WorkTimeline,
+    XPost,
+    YouTubePlayer,
+    a: MdxLink,
+    p: MdxParagraph,
+    table: MdxTable,
+  }}
+/>

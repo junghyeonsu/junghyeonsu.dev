@@ -1,0 +1,173 @@
+---
+import { Image } from "astro:assets";
+import { render } from "astro:content";
+import MdxContent from "@/components/mdx/MdxContent.astro";
+import Giscus from "@/components/react/Giscus";
+import PostLayout from "@/layouts/PostLayout.astro";
+import { includeDrafts, isDraft } from "@/lib/drafts";
+import {
+  dateKey,
+  formatDate,
+  getPosts,
+  lead,
+  type Post,
+  postUrl,
+  readingTime,
+  topic,
+} from "@/lib/posts";
+import "@/styles/archive.css";
+import PostList from "./PostList.astro";
+import PostTransition from "./PostTransition.astro";
+import Profile from "./Profile.astro";
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const {
+  title,
+  createdAt,
+  updatedAt,
+  thumbnail,
+  thumbnailSource,
+  tags,
+  locale = "ko",
+  showCover,
+} = post.data;
+const en = locale === "en";
+const related = (await getPosts(locale))
+  .filter((p) => p.data.slug !== post.data.slug && p.data.tags.some((tag) => tags.includes(tag)))
+  .slice(0, 4);
+const counterpart = (await getPosts(en ? "ko" : "en")).find((p) => p.data.slug === post.data.slug);
+const pieces = headings.filter((h) => h.depth <= 3);
+const date = updatedAt || createdAt;
+const dateLine = formatDate(date, locale);
+const sizeLabel = en ? "Text size" : "글자 크기";
+const tocLabel = en ? "Contents" : "목차";
+const draft = isDraft(post);
+---
+
+<PostLayout
+  title={title}
+  description={lead(post) || undefined}
+  image={thumbnail?.src}
+  lang={locale}
+>
+  <PostTransition slot="head" target="article-heading" />
+  {
+    counterpart && (
+      <Fragment slot="head">
+        {[counterpart, post].map((p) => (
+          <link
+            rel="alternate"
+            hreflang={p.data.locale ?? "ko"}
+            href={new URL(postUrl(p), Astro.site)}
+          />
+        ))}
+      </Fragment>
+    )
+  }
+  <article class="essay">
+    <div class="article-heading measure" id="article-heading">
+      <div class="headline">
+        <div class="topics">
+          {draft && <span>{en ? "Draft" : "초안"}</span>}
+          {tags.map((tag) => <a href={"/tags/" + tag}>{topic(tag, locale)}</a>)}
+          {
+            counterpart && (
+              <a class="translation" lang={en ? "ko" : "en"} href={postUrl(counterpart)}>
+                {en ? "한국어" : "English"}
+              </a>
+            )
+          }
+        </div>
+        <h1>{title}</h1>
+      </div>
+      {
+        thumbnail && showCover !== false && (
+          <button
+            class="article-thumb"
+            data-zoom-src={thumbnail.src}
+            data-zoom-alt={title}
+            type="button"
+            aria-label={en ? "View cover" : "표지 크게 보기"}
+          >
+            <Image src={thumbnail} width={420} alt="" loading="eager" fetchpriority="high" />
+          </button>
+        )
+      }
+    </div>
+    <div class="reader-bar">
+      <div class="measure reading-controls">
+        <div class="article-meta">
+          <time datetime={dateKey(date)}
+            >{updatedAt && en ? "Updated " : ""}{dateLine}{updatedAt && !en ? " 수정" : ""}</time
+          >
+          <span>{readingTime(post)}</span>
+        </div>
+        <a class="jump-top" href="#top" aria-label={en ? "Back to top" : "맨 위로"}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7M12 4v16" /></svg>
+          <span>{title}</span>
+        </a>
+        {
+          pieces.length > 0 && (
+            <details class="article-contents" data-menu>
+              <summary aria-label={tocLabel}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 6h13M8 12h13M8 18h13M3 6h.2M3 12h.2M3 18h.2" />
+                </svg>
+                <span>{tocLabel}</span>
+              </summary>
+              <nav aria-label={tocLabel}>
+                {pieces.map((h) => (
+                  <a href={"#" + h.slug} data-level={h.depth}>
+                    {h.text}
+                  </a>
+                ))}
+              </nav>
+            </details>
+          )
+        }
+        <details class="reading-prefs" data-menu inert>
+          <summary aria-label={sizeLabel}
+            ><span aria-hidden="true">{en ? "A" : "가"}</span><span aria-hidden="true"
+              >{en ? "A" : "가"}</span
+            ></summary
+          >
+          <div role="group" aria-label={sizeLabel}>
+            <button type="button" data-size="small">{en ? "Small" : "작게"}</button>
+            <button type="button" data-size="normal">{en ? "Default" : "기본"}</button>
+            <button type="button" data-size="large">{en ? "Large" : "크게"}</button>
+          </div>
+        </details>
+        <div class="read-distance" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="prose measure">
+      {
+        thumbnailSource && (
+          <small class="source">
+            {en ? "Cover image" : "표지 출처"} <a href={thumbnailSource}>{thumbnailSource}</a>
+          </small>
+        )
+      }
+      <MdxContent Content={Content} />
+    </div>
+  </article>
+  <div class="measure">
+    <Profile />
+    {
+      related.length > 0 && (
+        <aside class="more-reading">
+          <h2>{en ? "Related posts" : "이어 읽기"}</h2>
+          <PostList posts={related} />
+        </aside>
+      )
+    }
+    {!includeDrafts && <Giscus client:visible lang={locale} />}
+  </div>
+</PostLayout>
+<script>
+  import "@/scripts/reading";
+</script>

@@ -1,0 +1,128 @@
+---
+import type { ProjectLanguage } from "@/data/projects";
+import { spark } from "@/data/spark";
+import { thumbnailOptions } from "@/data/spark-comparison";
+import SparkScreen from "./SparkScreen.astro";
+
+interface Props {
+  lang: ProjectLanguage;
+}
+const { lang } = Astro.props;
+const en = lang === "en";
+const { board, publishing, upload, review } = spark[lang];
+const [chosen] = thumbnailOptions;
+const words = en
+  ? {
+      label: "Publishing",
+      title: "Publishing across platforms",
+      body: "Manage YouTube videos, Threads posts and X drafts by brand. Build a post from an edit note, describe a cover in English for X, or download the copy and attachments as a ZIP.",
+      draft: "Draft previews only. Nothing gets posted.",
+      notes: [
+        "At 0:15 in The Knowledge Divide, the translation lost a word. Putting the source beside the narration made it obvious which one was missing. Tokenizers.",
+        "At 0:19 in The Knowledge Divide, a microscope illustrated the word “research.” The sentence in the announcement explained what was actually restricted.",
+      ],
+      from: "Edit note",
+      cover: "Cover",
+      jump: "Back to the workspace",
+    }
+  : {
+      label: "발행 준비",
+      title: "플랫폼별 발행 준비",
+      body: "브랜드별로 유튜브 영상과 Threads·X 게시물을 관리합니다. 편집 메모로 한국어 원고를 쓰고, 선택한 썸네일로 영어 게시물을 준비할 수 있습니다. 원고와 첨부 파일은 ZIP으로 내려받습니다.",
+      draft: "발행 미리보기입니다. 실제 계정에는 게시되지 않습니다.",
+      notes: [
+        "〈지식 신분제〉 0:15. 사전학습 과정을 설명하는 장면. 원문과 번역을 대조해 학습 데이터와 모델 구조 사이에 누락된 ‘토크나이저’를 확인했다.",
+        "〈지식 신분제〉 0:19. 사전학습 연구의 제한 범위를 설명하는 장면. 현미경 이미지와 실제 공지 문구가 전달하는 정보의 차이를 비교했다.",
+      ],
+      from: "편집 메모",
+      cover: "표지 시안",
+      jump: "작업실로 돌아가기",
+    };
+const covers = thumbnailOptions.map((option) => option.caption);
+---
+<section class="publish-chapter story-block" id="upload" aria-labelledby="publish-title">
+  <div class="chapter-heading">
+    <span class="process-kicker">psps <span>/</span> {words.label}</span>
+    <h2 id="publish-title">{words.title}</h2>
+    <p>{words.body}</p>
+    <SparkScreen {lang} screen="social" />
+  </div>
+  <div class="destinations">
+    <article class="video-post">
+      <div class="place-line">
+        <h3>
+          <svg width="25" height="18" viewBox="0 0 25 18" aria-hidden="true"><rect width="25" height="18" rx="5" fill="#ef1937"/><path d="M10 5v8l7-4z" fill="white"/></svg>
+          YouTube
+        </h3>
+        <span>{board} · 4:45</span>
+      </div>
+      <a data-spark-selection href="#publishing" class="episode-package">
+        <img src={`/projects/spark/stills/${chosen.file}`} alt={chosen[lang].alt} width="960" height="540" loading="lazy" />
+        <small class="sr-only">{publishing.picked}</small>
+        <strong dir="auto">{chosen[lang].title}</strong>
+        <span class="revise">{upload.change} ↑</span>
+      </a>
+    </article>
+    <div class="post-drafts">
+      <article>
+        <div class="place-line">
+          <h3>Threads</h3>
+          <a href="#editor">{words.from} {review.notes.map(({time},i) => <span data-from={i}>{time}</span>)} ↑</a>
+        </div>
+        {words.notes.map((text,i) => <p data-from={i}>{text}</p>)}
+      </article>
+      <article data-x-post>
+        <div class="place-line">
+          <h3>X</h3>
+          <a href="#publishing">{words.cover} ↑</a>
+        </div>
+        {covers.map((line,i) => <p lang="en" data-caption={i} hidden={i !== 0}>{line}</p>)}
+      </article>
+    </div>
+  </div>
+  <div class="publish-detail">
+    <small>{words.draft}</small>
+    <a href="#workspace">{words.jump} ↑</a>
+  </div>
+</section>
+
+<style>
+  .publish-chapter {
+    margin-block:var(--space);
+    scroll-margin-top:5svh;
+  }
+  .publish-chapter .chapter-heading p { max-width:42em; }
+  .publish-chapter :global(.screen-link) {margin-top:.7rem;color:var(--blue);}
+  .destinations {
+    display:grid;
+    grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);
+    gap:clamp(2rem,5vw,5rem);
+    align-items:start;
+    margin-top:clamp(2rem,4vw,3.7rem);
+  }
+  .place-line,.place-line h3,.publish-detail {display:flex;align-items:center;gap:1rem;}
+  .place-line,.publish-detail {justify-content:space-between;}
+  .place-line { font-size:.9rem;color:var(--muted);min-height:44px;margin-bottom:1rem; }
+  .place-line h3 { color:var(--ink);font-weight:670;letter-spacing:-.044em;font-size:1.35rem;gap:.58rem; }
+  .place-line a,.publish-detail a,.revise { color:var(--blue);font-weight:565;display:inline-flex;align-items:center;gap:.25em;min-height:44px; }
+  .episode-package { display:block; }
+  .episode-package img { width:100%;aspect-ratio:16/9;object-fit:cover;height:auto;border-radius:.94rem; }
+  .episode-package strong { display:block;font-weight:625;line-height:1.5;letter-spacing:-.036em;font-size:clamp(1.12rem,1.6vw,1.42rem);margin-top:.94rem; }
+  .revise { font-size:.93rem; }
+  .episode-package:hover .revise, .place-line a:hover, .publish-detail a:hover {text-decoration:underline;text-underline-offset:.2em;}
+  .post-drafts p {font-size:clamp(1.05rem,1.42vw,1.3rem);letter-spacing:-.018em;line-height:1.66;text-wrap:pretty;}
+  .post-drafts article+article { border-top:1px solid var(--rule);padding-top:clamp(1.1rem,2vw,1.85rem);margin-top:clamp(1.65rem,3vw,2.6rem); }
+  .place-line a [data-from] {display:inline;font-variant-numeric:tabular-nums;}
+  :global(.spark:not(:has(#shot-1:checked))) .publish-chapter [data-from="1"],
+  :global(.spark:has(#shot-1:checked)) .publish-chapter [data-from="0"] { display:none; }
+  .publish-detail { border-top:1px solid var(--rule);padding-top:1rem;margin-top:1.45rem;color:var(--muted);font-size:.92rem; }
+  .publish-detail small { font-size:inherit; }
+  .publish-detail a {flex:none;}
+  @media (max-width:48rem) {
+    .destinations { grid-template-columns:1fr;gap:1.35rem; }
+    .post-drafts { border-top:1px solid var(--rule);padding-top:1.2rem; }
+    .place-line { margin-bottom:.62rem;font-size:.84rem; }
+    .place-line h3 {font-size:1.17rem;}
+    .publish-detail {flex-wrap:wrap;gap:.38rem;font-size:.88rem;}
+  }
+</style>

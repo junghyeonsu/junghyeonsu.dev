@@ -1,0 +1,130 @@
+---
+interface Props {
+  lang: "ko" | "en";
+}
+const en = Astro.props.lang === "en";
+const prints = [
+  { image: "/profile.webp", label: en ? "Hyeonsu Jung" : "정현수" },
+  { image: "/projects/seed/keyboard.webp", label: en ? "SEED keyboard" : "SEED 키보드" },
+  { image: "/projects/seed/stationery.webp", label: en ? "SEED stationery" : "SEED 문구류" },
+];
+---
+
+<button class="photo-stack" type="button" aria-label={en ? "Next photo" : "다음 사진 보기"} disabled>
+  {prints.map(({ image, label }, i) => (
+    <span class="print" data-level={i} data-label={label} aria-hidden="true">
+      <span class="photo">
+        <img src={image} alt="" width="160" height="160" fetchpriority={i === 0 ? "high" : "auto"} />
+      </span>
+    </span>
+  ))}
+  <span class="sr-only" aria-live="polite">{prints[0].label}</span>
+</button>
+
+<style>
+  .photo-stack {
+    --photo-size: clamp(7.2rem, 16vw, 8.4rem);
+    position: absolute;
+    isolation: isolate;
+    top: -.65rem;
+    right: 2rem;
+    width: var(--photo-size);
+    aspect-ratio: 1;
+    border-radius: 1rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .print {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: calc(var(--photo-size) * .043);
+    background: #fff;
+    border-radius: calc(var(--photo-size) * .109);
+    box-shadow: 0 0 0 1px #20160e0c, 0 1px 2px #2417001c, 0 4px 9px -3px #2d1f0d29, 0 14px 26px -11px #22150235;
+    pointer-events: none;
+    transform-origin: 50% 85%;
+  }
+  .photo {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    border-radius: calc(var(--photo-size) * .073);
+    overflow: hidden;
+    place-items: center;
+    background: #eeeae5;
+  }
+  .photo > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .print:first-child img {
+    scale: 1.45;
+    transform-origin: 50% 38%;
+  }
+  .print[data-level="0"] { z-index: 4; transform: translateY(3%) rotate(4deg); }
+  .print[data-level="1"] { z-index: 3; transform: translate(-10%, -2%) rotate(-12deg); }
+  .print[data-level="2"] { z-index: 2; transform: translate(8%, -3%) rotate(13deg); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .print {
+      transition: transform 420ms var(--ease-june);
+    }
+    .print[data-level="0"] { animation: settle-print 410ms var(--ease-june); }
+    @keyframes settle-print {
+      0% { translate: 2% -6%; rotate: -5deg; opacity: .35; }
+      100% { translate: none; rotate: 0deg; opacity: 1; }
+    }
+    @media (hover: hover) {
+      .photo-stack:hover [data-level="0"] { transform: translateY(-2%) rotate(-1deg); }
+      .photo-stack:hover [data-level="1"] { transform: translate(-16%, -2%) rotate(-15deg); }
+      .photo-stack:hover [data-level="2"] { transform: translate(12%, -5%) rotate(15deg); }
+    }
+    .photo-stack:active [data-level="0"] { transform: scale(.965); }
+  }
+
+  @media screen and (max-width: 42rem) {
+    .photo-stack { --photo-size: clamp(4rem, 19vw, 6.25rem); top: .1rem; right: 5.5%; }
+  }
+  @media print {
+    .photo-stack { --photo-size: 6.4rem; top: 0; right: 0; }
+    .print:not(:first-child) { display: none; }
+    .print:first-child { transform: none; box-shadow: none; }
+  }
+</style>
+
+<script>
+  const stack = document.querySelector<HTMLButtonElement>(".photo-stack");
+  if (stack) {
+    const photos = [...stack.querySelectorAll<HTMLElement>(".print")];
+    const caption = stack.querySelector<HTMLElement>("[aria-live]")!;
+    let current = 0;
+    function show(index: number) {
+      photos.forEach((photo, i) => {
+        photo.dataset.level = String((i - index + photos.length) % photos.length);
+      });
+    }
+    function advance(step: number) {
+      current = (current + step + photos.length) % photos.length;
+      show(current);
+      caption.textContent = photos[current].dataset.label ?? "";
+    }
+    stack.disabled = false;
+    stack.addEventListener("click", () => advance(1));
+    stack.addEventListener("keydown", (event) => {
+      if (!["ArrowRight", "ArrowLeft"].includes(event.key)) return;
+      event.preventDefault();
+      advance(event.key === "ArrowRight" ? 1 : -1);
+    });
+
+    const seed = document.querySelector(".portfolio-content .seed-link");
+    if (seed instanceof HTMLAnchorElement) {
+      seed.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(1); });
+      seed.addEventListener("pointerleave", () => show(current));
+      seed.addEventListener("focus", () => show(1));
+      seed.addEventListener("blur", () => show(current));
+    }
+  }
+</script>

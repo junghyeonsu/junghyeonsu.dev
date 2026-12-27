@@ -1,0 +1,136 @@
+---
+import type { ProjectLanguage } from "@/data/projects";
+import type { spark } from "@/data/spark";
+import { cut } from "@/data/spark-cut";
+
+interface Props {
+  lang: ProjectLanguage;
+  copy: (typeof spark)[keyof typeof spark];
+}
+const { copy: page, lang } = Astro.props;
+const en = lang === "en";
+const alt = en
+  ? "Revised shot. The original passage and all five terms translated into Korean."
+  : "인용한 원문과 토크나이저를 포함한 다섯 용어의 번역을 함께 표시한 수정본";
+const revision = "/projects/spark/studio/citation.webp";
+const draft = en ? ["Incomplete translation", "Microscope"] : ["용어가 빠진 번역", "현미경 장면"];
+const hold = (cut[6].at - cut[5].at).toFixed(1);
+const copy = page.review;
+---
+
+<div class="note-workspace">
+  <div class="timeline">
+    <div class="draft-pair">
+      <span>{en ? "Draft" : "초안"}</span>
+      {copy.notes.map(({shot},i) => (
+        <label for={`shot-${i}`} aria-hidden="true">
+          <img src={`/projects/spark/studio/draft-${shot}.webp`} width="104" height="57" alt="" loading="lazy" />
+          <span>{draft[i]}</span>
+        </label>
+      ))}
+    </div>
+    <div class="board-stats">
+      <b>{en ? "Revised shot" : "수정본"}</b><span>06</span>
+      <span>{hold}{en ? "s" : "초"}</span>
+    </div>
+    <div class="revised-frame">
+      <a href={revision} target="_blank" rel="noopener" data-zoom-single data-zoom-alt={alt}>
+        <img src={revision} width="1008" height="568" alt={alt} loading="lazy" />
+      </a>
+      {copy.notes.map(({line},i) => <span data-line={i} aria-hidden="true">{line}</span>)}
+    </div>
+  </div>
+  <div class="spark-notes">
+    <h4>{page.workspace.notes}</h4>
+    <fieldset>
+      <legend class="sr-only">{copy.switcher}</legend>
+      {copy.notes.map(({ shot, time, name, line, text }, index) => (
+        <>
+          <label>
+            <input class="sr-only" type="radio" name="review" id={`shot-${index}`} checked={index === 0} aria-controls={`note-${index}`} />
+            <img class="spark-frame" src={`/projects/spark/studio/draft-${shot}.webp`} alt="" width="104" height="57" loading="lazy" />
+            <span>{name}<small>{time}</small></span>
+          </label>
+          <article class="spark-note" id={`note-${index}`} aria-label={`${name} ${time}`}>
+            <p class="note-line">{line}</p>
+            <div class="note-read">
+              <div class="note-copy">
+                <p class="note-status" hidden>{copy.own}</p>
+                <p class="note-body" aria-live="polite">{text}</p>
+              </div>
+              <div class="note-actions" inert>
+                <button type="button" data-edit>{copy.rewrite}</button>
+                <button type="button" data-keep>{copy.keep}</button>
+                <button type="button" data-restore hidden>{copy.restore}</button>
+              </div>
+            </div>
+            <div class="note-edit" hidden>
+              <textarea autocomplete="off" aria-label={copy.input} rows="5" maxlength="1000" required></textarea>
+              <div class="note-actions">
+                <button type="button" data-save>{copy.save}</button>
+                <button type="button" data-cancel>{copy.cancel}</button>
+              </div>
+            </div>
+          </article>
+        </>
+      ))}
+    </fieldset>
+  </div>
+</div>
+
+<script>
+  for (const panel of document.querySelectorAll<HTMLElement>(".spark-notes")) {
+    for (const note of panel.querySelectorAll<HTMLElement>(".spark-note")) {
+      const read = note.querySelector<HTMLElement>(".note-read");
+      const body = note.querySelector<HTMLElement>(".note-body");
+      const status = note.querySelector<HTMLElement>(".note-status");
+      const actions = note.querySelector<HTMLElement>(".note-actions");
+      const edit = note.querySelector<HTMLButtonElement>("[data-edit]");
+      const keep = note.querySelector<HTMLButtonElement>("[data-keep]");
+      const restore = note.querySelector<HTMLButtonElement>("[data-restore]");
+      // Keep both radios in one group. A form between them breaks arrow navigation in WebKit.
+      const editor = note.querySelector<HTMLElement>(".note-edit");
+      const input = note.querySelector("textarea");
+      const save = note.querySelector<HTMLButtonElement>("[data-save]");
+      if (!read || !body || !status || !actions || !edit || !keep || !restore || !editor || !input || !save) continue;
+      const original = body.textContent ?? "";
+      actions.inert = false;
+
+      const setEditing = (active: boolean) => {
+        editor.hidden = !active;
+        read.hidden = active;
+        if (active) {
+          input.value = body.textContent ?? "";
+          save.disabled = false;
+          input.focus();
+          input.select();
+        } else edit.focus({ preventScroll: true });
+      };
+      const display = (draft?: string) => {
+        body.textContent = draft ?? original;
+        const hasDraft = draft !== undefined;
+        status.hidden = !hasDraft;
+        restore.hidden = !hasDraft;
+        keep.hidden = hasDraft;
+        setEditing(false);
+      };
+      edit.addEventListener("click", () => setEditing(true));
+      keep.addEventListener("click", () => display(original));
+      restore.addEventListener("click", () => display());
+      editor.querySelector("[data-cancel]")?.addEventListener("click", () => setEditing(false));
+      input.addEventListener("input", () => { save.disabled = !input.value.trim(); });
+      input.addEventListener("keydown", (event) => {
+        if (event.isComposing) return;
+        if (event.key === "Escape") setEditing(false);
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          save.click();
+        }
+      });
+      save.addEventListener("click", () => {
+        const draft = input.value.trim();
+        if (draft) display(draft);
+      });
+    }
+  }
+</script>

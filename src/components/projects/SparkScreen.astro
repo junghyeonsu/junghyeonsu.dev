@@ -1,0 +1,41 @@
+---
+import type { ProjectLanguage } from "@/data/projects";
+import { screens } from "@/data/spark-screens";
+
+interface Props {
+  lang: ProjectLanguage;
+  screen: keyof typeof screens;
+  compact?: boolean;
+}
+
+const { lang, screen, compact } = Astro.props;
+const {
+  file,
+  [lang]: [label, alt],
+} = screens[screen];
+const src = `/projects/spark/${file}`;
+---
+
+<a class="screen-link" data-zoom-src={src} data-zoom-alt={alt} href={src} target="_blank" rel="noopener">
+  {compact ? (lang === "ko" ? "실제 화면 보기" : "View screenshot") : label}
+  <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4" />
+  </svg>
+</a>
+
+<style>
+  .screen-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    gap: .48rem;
+    font-size: .92rem;
+    font-weight: 575;
+    line-height: 1.32;
+    letter-spacing: -.018em;
+    cursor: zoom-in;
+  }
+  .screen-link:hover { text-decoration: underline; text-underline-offset: .23em; }
+  @media (max-width: 37.5rem) { .screen-link { font-size: .84rem; } }
+</style>

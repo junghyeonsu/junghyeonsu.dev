@@ -1,0 +1,109 @@
+---
+import type { ProjectLanguage } from "@/data/projects";
+import { spark } from "@/data/spark";
+import { cut, cutSeconds, shorts } from "@/data/spark-cut";
+import SparkScreen from "./SparkScreen.astro";
+import "@/styles/spark-board.css";
+
+interface Props {
+  lang: ProjectLanguage;
+}
+const { lang } = Astro.props;
+const en = lang === "en";
+const { board } = spark[lang];
+const first = cut.findIndex((scene) => "detail" in scene && scene.detail === "ridge-38.webp");
+const frameStyle = (i: number) => ({
+  "--frame-x": `${((i % 8) * 100) / 7}%`,
+  "--frame-y": `${(Math.floor(i / 8) * 100) / 7}%`,
+});
+const time = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+const indicators = cut.filter((s) => "review" in s).length;
+const chip = {
+  clip: en ? "Clip" : "영상",
+  words: en ? "Type" : "텍스트",
+  image: en ? "Image" : "이미지",
+  source: en ? "Document" : "원문",
+};
+const attention = {
+  repeat: en ? "Source used 4 times" : "같은 자료를 4회 사용",
+  type: en ? "Text-only shot" : "텍스트만 있는 장면",
+};
+---
+<section id="workspace" class="scene-desk" aria-label={en ? "The Knowledge Divide · Storyboard" : "지식 신분제 · 펼쳐 보기"}>
+  <div class="scene-window" data-scenes data-duration={cutSeconds}>
+    <div class="scene-windowbar">
+      <div class="window-brand">
+        <span class="lamps" aria-hidden="true"><i></i><i></i><i></i></span>
+        <img src="/projects/spark/wordmark.svg" width="98" height="31" alt="Spark" />
+      </div>
+      <h2><span>psps</span><i aria-hidden="true">/</i>{board}</h2>
+      <SparkScreen screen="edit" {lang} compact />
+    </div>
+    <div class="scene-tape" lang={lang}>
+      <div class="board-count">
+        <strong>{cut.length}{en ? " shots" : "장면"}</strong>
+        <span>{time(cutSeconds)}</span>
+        <button type="button" aria-pressed="false" data-concerns hidden>
+          <i aria-hidden="true"></i>{en ? `${indicators} review points` : `살펴볼 곳 ${indicators}`}
+        </button>
+      </div>
+      <div class="scene-grid" role="group" aria-label={en ? "Browse shots" : "장면 선택"} inert>
+        {cut.map((scene,i)=>{
+          const when = time(scene.at);
+          const review = "review" in scene ? attention[scene.review] : undefined;
+          const label = `${when} · ${scene[lang]}`;
+          const clip = "shortPost" in scene ? shorts.findIndex(short => short.post === scene.shortPost) : -1;
+          return <button type="button" aria-label={review ? label+" · "+review : label}
+            aria-pressed={i === first ? "true" : "false"}
+            title={label} tabindex={i === first ? 0 : -1}
+            data-frame={i} data-at={scene.at} data-name={scene[lang]} data-kind={chip[scene.type]}
+            data-review={review} data-time={when} data-short={clip < 0 ? undefined : clip}
+            style={frameStyle(i)}>
+            <span class="scene-tile"></span>
+          </button>
+        })}
+      </div>
+    </div>
+    <div class="scene-view">
+      <div class="screen-preview">
+        <div class="scene-tile projection" data-preview-frame role="img" aria-label={cut[first][lang]} style={frameStyle(first)}></div>
+        {cut.map((scene, i) => "detail" in scene && (
+          <img src={`/projects/spark/studio/${scene.detail}`} data-detail={i}
+            width="864" height="486" alt="" hidden={i !== first}
+            fetchpriority={i === first ? "high" : "auto"} loading={i === first ? "eager" : "lazy"}/>
+        ))}
+        <span role="status" class="frame-flag" data-scene-review hidden></span>
+        <span class="screen-number" aria-hidden="true"><b>{first+1}</b> / {cut.length}</span>
+      </div>
+      <div class="scene-control" inert>
+        <button type="button" data-delta="-1" aria-label={en ? "Previous shot" : "이전 장면"}>
+          <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3v12M15 3 6 9l9 6z"/></svg>
+        </button>
+        <span data-scene-time>{time(cut[first].at)}</span>
+        <input type="range" min="0" max={cut.length-1} step="1" value={first} aria-label={en ? "Scrub through shots" : "편집본 장면 탐색"} />
+        <button type="button" data-delta="1" aria-label={en ? "Next shot" : "다음 장면"}>
+          <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 3v12M3 3l9 6-9 6z"/></svg>
+        </button>
+      </div>
+      <div class="scene-info">
+        <div role="status" aria-atomic="true">
+          <div class="scene-kind">
+            <span data-scene-type>{chip[cut[first].type]}</span>
+            <span data-scene-length>{(cut[first+1].at-cut[first].at).toFixed(1)}{en ? "s" : "초"}</span>
+          </div>
+          <h3 data-scene-label>{cut[first][lang]}</h3>
+        </div>
+        <a href="#weekly" class="scene-jump" data-scene-next>
+          <span>{en ? "Open weekly Shorts" : "주간 쇼츠에서 보기"}</span>
+          <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 2v14m-6-6 6 6 6-6"/></svg>
+        </a>
+      </div>
+    </div>
+    <noscript><a href="/projects/spark/screens/overview.webp"><img src="/projects/spark/screens/overview.webp" width="2140" height="1316" alt={en ? "Full storyboard in Spark" : "Spark의 전체 편집판"}/></a></noscript>
+  </div>
+  <p class="scene-hint">{en ? "Select a shot to inspect its timing. The orange dots mark shots to review." : "장면을 선택하면 화면과 길이를 확인할 수 있습니다. 주황색 점은 검토할 장면입니다."}</p>
+</section>
+
+<script>
+  import "@/scripts/spark-board";
+</script>

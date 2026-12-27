@@ -1,0 +1,12 @@
+---
+import type { Movie } from "@/lib/media";
+import MediaRow from "./MediaRow.astro";
+
+interface Props extends Omit<Movie, "video"> {
+  src: string;
+  wide?: boolean;
+}
+const { src, wide, caption, ...item } = Astro.props;
+---
+
+<MediaRow items={[{ ...item, video: src }]} wide={wide} caption={caption} />

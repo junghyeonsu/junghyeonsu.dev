@@ -1,24 +1,27 @@
 ---
-interface Props {
-  pageCount: number;
-  currentPage: number;
-}
+import { pages, pageUrl } from "@/lib/posts";
 
-const { pageCount, currentPage } = Astro.props;
+interface Props {
+  count: number;
+  current: number;
+  tag?: string;
+}
+const { count, current, tag } = Astro.props;
+const numbers = pages(count);
 ---
 
-<div class="flex gap-2.5">
-  {
-    Array.from({ length: pageCount }).map((_, i) => (
-      <a href={i === 0 ? "/" : `/${i + 1}`}>
-        <div
-          class={`w-[30px] h-[30px] rounded-full font-bold flex items-center justify-center hover:bg-gray-50 hover:text-gray-900 dark:hover:bg-gray-700 dark:hover:text-gray-100 ${
-            i + 1 === currentPage ? "border-2 border-current" : ""
-          }`}
+{
+  numbers.length > 1 && (
+    <nav class="page-numbers" aria-label="글 목록 페이지">
+      {numbers.map((n) => (
+        <a
+          href={pageUrl(n, tag)}
+          aria-label={n + "페이지"}
+          aria-current={n === current ? "page" : undefined}
         >
-          {i + 1}
-        </div>
-      </a>
-    ))
-  }
-</div>
+          {n}
+        </a>
+      ))}
+    </nav>
+  )
+}

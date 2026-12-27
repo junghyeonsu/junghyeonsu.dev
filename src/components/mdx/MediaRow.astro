@@ -1,0 +1,132 @@
+---
+import { Image } from "astro:assets";
+import { dimensionsOf, type MediaItem, urlOf } from "@/lib/media";
+
+interface Props {
+  items: MediaItem[];
+  caption?: string;
+  ratio?: "1:1" | "4:3" | "3:4" | "16:9" | "9:16" | "auto";
+  fit?: "contain" | "cover";
+  mobile?: "swipe" | "stack";
+  wide?: boolean;
+}
+const {
+  items,
+  caption,
+  ratio = items.length > 1 ? "4:3" : "auto",
+  fit = "contain",
+  mobile = "swipe",
+  wide = true,
+} = Astro.props;
+const en = Astro.url.pathname.startsWith("/en/");
+if (!items.length || items.length > 3) throw new Error("MediaRow expects 1 to 3 items.");
+for (const item of items) {
+  if (!item.alt?.trim() || !("video" in item ? item.video && item.poster : item.src)) {
+    throw new Error("Give each MediaRow item an alt and a source. Videos also need a poster.");
+  }
+}
+
+const dimensions = await Promise.all(
+  items.map((item) => dimensionsOf("video" in item ? item.poster : item.src)),
+);
+---
+
+<figure
+  class:list={["not-prose", "media-row", { wide }]}
+  data-mobile={mobile}
+  style={`--count:${items.length};--aspect:${ratio.replace(":", " / ")};--fit:${fit}`}
+>
+  <div class="media-items">
+    {
+      items.map((item, index) => (
+        <div
+          class="media-cell"
+          style={ratio === "auto" && dimensions[index].width
+            ? `--aspect:${dimensions[index].width} / ${dimensions[index].height}`
+            : undefined}
+        >
+          {"video" in item ? (
+            <div class="movie">
+              <video
+                aria-label={item.alt}
+                poster={urlOf(item.poster)}
+                preload="none"
+                controls
+                playsinline
+                {...dimensions[index]}
+                muted={item.loop}
+                loop={item.loop}
+                data-loop={item.loop || undefined}
+                src={item.video}
+              >
+                {item.captions && (
+                  <track
+                    kind="captions"
+                    srclang={item.lang ?? (en ? "en" : "ko")}
+                    label={item.lang === "en" || (!item.lang && en) ? "English" : "한국어"}
+                    src={item.captions}
+                  />
+                )}
+                <a href={item.video}>{en ? "Open video" : "영상 열기"}</a>
+              </video>
+              {item.loop && !item.captions && (
+                <button
+                  class="motion-toggle"
+                  type="button"
+                  hidden
+                  data-play={(en ? "Play video, " : "영상 재생, ") + item.alt}
+                  data-pause={(en ? "Pause video, " : "영상 일시 정지, ") + item.alt}
+                >
+                  <svg aria-hidden="true" viewBox="0 0 20 20">
+                    <path
+                      class="start"
+                      d="M5 3.9a1 1 0 0 1 1.52-.85l10 6.1a1 1 0 0 1 0 1.7l-10 6.1A1 1 0 0 1 5 16.1Z"
+                    />
+                    <path class="pause" d="M4 4h4v12H4zm8 0h4v12h-4z" />
+                  </svg>
+                </button>
+              )}
+            </div>
+          ) : (
+            <a
+              href={urlOf(item.src)}
+              data-zoom-src={urlOf(item.src)}
+              data-zoom-alt={item.alt}
+              aria-label={(en ? "Enlarge " : "크게 보기 ") + item.alt}
+            >
+              {typeof item.src === "string" ? (
+                <img {...dimensions[index]} alt={item.alt} src={item.src} loading="lazy" decoding="async" />
+              ) : (
+                <Image
+                  src={item.src}
+                  width={Math.min(item.src.width, items.length > 1 ? 1050 : 1920)}
+                  alt={item.alt}
+                  loading="lazy"
+                />
+              )}
+            </a>
+          )}
+          {item.caption && <span class="cell-caption">{item.caption}</span>}
+        </div>
+      ))
+    }
+  </div>
+  {
+    items.length > 1 && mobile === "swipe" && (
+      <div class="rail-controls" inert>
+        <button type="button" data-direction="-1" aria-label={en ? "Previous item" : "이전 자료"}>
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="m15 5-7 7 7 7" />
+          </svg>
+        </button>
+        <span aria-live="polite">1 / {items.length}</span>
+        <button type="button" data-direction="1" aria-label={en ? "Next item" : "다음 자료"}>
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="m9 5 7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    )
+  }
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

@@ -1,0 +1,132 @@
+---
+import type { ProjectLanguage } from "@/data/projects";
+import "@seed-design/css/base.css";
+import { actionButton } from "@seed-design/css/recipes/action-button";
+
+interface Props {
+  lang: ProjectLanguage;
+}
+const { lang } = Astro.props;
+const sizes = ["small", "medium", "large"] as const;
+const examples = [
+  { variant: "neutralSolid", ko: "저장하기", en: "Save" },
+  { variant: "neutralWeak", ko: "취소", en: "Cancel" },
+  { variant: "brandSolid", ko: "채팅하기", en: "Chat" },
+  { variant: "criticalSolid", ko: "삭제하기", en: "Delete" },
+] as const;
+---
+
+<div class="seed-example" data-seed-color-mode="light-only">
+  <fieldset>
+    <legend class="sr-only">{lang === "en" ? "Button size" : "버튼 크기"}</legend>
+    {sizes.map(size => (
+      <label>
+        <input type="radio" class="sr-only" name="button-size" value={size} checked={size === "large"} />
+        {size}
+      </label>
+    ))}
+  </fieldset>
+  <div class="seed-sheet">
+    <div class="seed-sheet-head">
+      <span>Action Button</span>
+      <span>SEED</span>
+    </div>
+    {sizes.map((size) => (
+      <div class="seed-samples" data-size={size}>
+        {examples.map(({ variant, [lang]: label }) => (
+          <figure>
+            <span class={actionButton({ variant, size })}>{label}</span>
+            <figcaption>{variant.replace("Solid", " Solid").replace("Weak", " Weak")}</figcaption>
+          </figure>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .seed-example {
+    color: var(--seed-color-fg-neutral);
+    width: min(100% - 2rem, 29rem);
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    font-family: var(--seed-font-family);
+  }
+  .seed-sheet {
+    /* Use the deeper SEED palette steps so even the small labels stay legible. */
+    --seed-color-bg-brand-solid: var(--seed-color-palette-carrot-800);
+    --seed-color-bg-critical-solid: var(--seed-color-palette-red-800);
+    background: #fff;
+    border: 1px solid #0000000c;
+    box-shadow: inset 0 1px 1px white, 0 1px 2px #14100d14, 0 5px 12px -6px #14100d12, 0 1.6rem 3.4rem -1.6rem #35170438;
+    display: grid;
+    border-radius: clamp(1.1rem, 2.4vw, 1.45rem);
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+    padding: clamp(1.25rem, 3vw, 2.2rem);
+    width: 100%;
+  }
+  .seed-sheet-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    color: #22252a;
+    font-size: 1.13rem;
+    letter-spacing: -.035em;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+  .seed-sheet-head span:last-child { font-size: .8rem; letter-spacing: .01em; }
+  .seed-samples {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 1.5rem) clamp(.86rem, 2vw, 1.6rem);
+  }
+  figure {
+    display: grid;
+    grid-template-rows: 52px auto;
+    gap: .55rem;
+    align-items: center;
+    margin: 0;
+  }
+  .seed-action-button { width: 100%; pointer-events: none; }
+  figcaption { text-align: center; text-transform: capitalize; color: #5a5f67; font-size: .8rem; letter-spacing: -.01em; line-height: 1.4; }
+  fieldset {
+    display: flex;
+    background: #00000012;
+    padding: .25rem;
+    border-radius: 999px;
+    margin-bottom: 1.6rem;
+    color: #282827;
+  }
+  label {
+    text-transform: capitalize;
+    padding-inline: clamp(.9rem, 2vw, 1.42rem);
+    font-size: .92rem;
+    line-height: 2.5rem;
+    font-weight: 550;
+    border-radius: inherit;
+    cursor: pointer;
+  }
+  label:has(:checked) { background: white; box-shadow: 0 1px 4px #0001; }
+  label:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; }
+  .seed-example:has([value="large"]:checked) [data-size]:not([data-size="large"]),
+  .seed-example:has([value="medium"]:checked) [data-size]:not([data-size="medium"]),
+  .seed-example:has([value="small"]:checked) [data-size]:not([data-size="small"]) { display: none; }
+  @media (prefers-contrast: more) {
+    .seed-sheet {
+      --seed-color-bg-brand-solid: var(--seed-color-palette-carrot-900);
+      --seed-color-bg-critical-solid: var(--seed-color-palette-red-900);
+    }
+  }
+  @media (forced-colors: active) {
+    label:has(:checked), .seed-action-button { outline: 2px solid Highlight; }
+  }
+  @media (max-width: 25rem) {
+    .seed-sheet { padding: 1rem; }
+    .seed-example { width: calc(100% - 1.4rem); }
+    .seed-samples { column-gap: .55rem; }
+    .seed-sheet-head { font-size: 1rem; }
+    figcaption { font-size: .72rem; }
+  }
+</style>

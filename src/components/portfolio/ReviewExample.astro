@@ -1,0 +1,110 @@
+---
+const en = Astro.url.pathname.startsWith("/en/");
+---
+
+<figure class="review-example comparison" style="--reveal: 50%">
+  <div class="comparison-images">
+    <div class="frames">
+      {["before", "after"].map((state) => (
+        <div class:list={["sample", state]} aria-hidden="true">
+          <span class="action">{en ? "Continue" : "계속하기"}</span>
+          <span class="action large">{en ? "Continue" : "계속하기"}</span>
+        </div>
+      ))}
+      <span class="split" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"></path></svg>
+      </span>
+    </div>
+    <input type="range" min="0" max="100" value="50" disabled aria-describedby="review-caption"
+      aria-label={en ? "Percentage of the original design visible" : "변경 전 버튼이 보이는 비율"} />
+  </div>
+  <figcaption id="review-caption">
+    <span>{en ? "Before" : "변경 전"}</span>
+    <span>
+      {en ? "Button color example" : "버튼 색상 변경 예시"}
+      <span class="cue">{en ? " · Drag to compare" : " · 선을 끌어 비교해 보세요"}</span>
+      <span class="sr-only">{en ? "The button changes from gray to orange at both text sizes." : "두 가지 글자 크기에서 버튼 배경이 회색에서 주황색으로 바뀌어요."}</span>
+    </span>
+    <span>{en ? "After" : "변경 후"}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .review-example { margin-top: 1.4rem; scroll-margin-block: 1rem; user-select: none; }
+  .comparison-images {
+    --grip: 48px;
+    border-radius: .92rem;
+    background: #1c1d20;
+  }
+  /* Align the native range with the visible grip, including at 0% and 100%. */
+  .frames {
+    position: relative;
+    display: grid;
+    margin-inline: calc(var(--grip) / 2);
+  }
+  .comparison-images .split { transform: translateX(-50%); }
+  input { appearance: none; }
+  input::-webkit-slider-thumb { appearance: none; width: var(--grip); height: var(--grip); }
+  input::-moz-range-thumb { width: var(--grip); height: var(--grip); border: 0; }
+  .sample {
+    display: grid;
+    place-items: center;
+    gap: 3.5rem;
+    padding-block: 2.25rem 1.85rem;
+    color: white;
+    background: #1c1d20;
+  }
+  .after {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 0 0 var(--reveal));
+    color: #1c1d20;
+  }
+  .action {
+    display: grid;
+    place-items: center;
+    width: min(75%, 13rem);
+    height: 2.75rem;
+    font-size: .97rem;
+    font-weight: 650;
+    background: #46474c;
+    border-radius: .72rem;
+  }
+  .action.large { height: 3.25rem; width: min(100%, 18rem); font-size: 1.23rem; }
+  .after .action { background: #ff742e; }
+  .comparison-images:has(:disabled) .frames { grid-template-columns: repeat(2, 1fr); margin: 0; gap: 1px; }
+  .comparison-images:has(:disabled) .after { position: static; clip-path: none; }
+  .comparison-images:has(:disabled) :is(.split, input) { display: none; }
+  .comparison-images:has(:disabled) .sample { padding-inline: .35rem; gap: 1rem; }
+  figcaption {
+    margin-top: .65rem;
+    display: flex;
+    gap: .65rem;
+    justify-content: space-between;
+    font-size: .82rem;
+    text-align: center;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+  .review-example:has(:disabled) .cue { display: none; }
+  figcaption > span:not(:nth-child(2)) { flex: none; font-weight: 600; color: var(--ink); }
+  @media print { .review-example { display: none; } }
+</style>
+
+<script>
+  const sample = document.querySelector<HTMLElement>(".review-example");
+  const slider = sample?.querySelector("input");
+  if (sample && slider) {
+    slider.disabled = false;
+    const compare = () => sample.style.setProperty("--reveal", `${slider.value}%`);
+    const reveal = () => sample.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    slider.addEventListener("focus", () => {
+      if (slider.matches(":focus-visible")) reveal();
+    });
+    slider.addEventListener("keydown", ({ key }) => {
+      if (key.startsWith("Arrow") || ["Home", "End", "PageUp", "PageDown"].includes(key)) reveal();
+    });
+    slider.addEventListener("input", compare);
+    compare();
+  }
+</script>

@@ -1,0 +1,55 @@
+---
+import Footer from "@/components/astro/Footer.astro";
+import Lightbox from "@/components/astro/Lightbox.astro";
+import ProjectBrand from "@/components/projects/ProjectBrand.astro";
+import ProjectHeader from "@/components/projects/ProjectHeader.astro";
+import ProjectIntro from "@/components/projects/ProjectIntro.astro";
+import {
+  type Project,
+  type ProjectLanguage,
+  projectHref,
+  projectNavigation,
+} from "@/data/projects";
+import BaseLayout from "./BaseLayout.astro";
+import "@/styles/showcase.css";
+
+interface Props {
+  project: Project;
+  lang: ProjectLanguage;
+  title: string;
+  subtitle?: string;
+  description: string;
+  image: string;
+  sections: [string, string][];
+  analytics?: boolean;
+}
+
+const { project, lang, title, subtitle, description, image, sections, analytics } = Astro.props;
+const { name, back, next } = projectNavigation(project, lang);
+---
+
+<BaseLayout journal {analytics} title={name} {description} {image} {lang}>
+  <Fragment slot="head">
+    {(["ko", "en"] as const).map((locale) => (
+      <link rel="alternate" hreflang={locale} href={new URL(projectHref(project, locale), Astro.site)} />
+    ))}
+  </Fragment>
+  <div class:list={["showcase", project]}>
+    <ProjectHeader {project} {lang} {sections} {back} />
+    <main id="content">
+      <ProjectIntro {name} {title} {subtitle}>
+        {Astro.slots.has("action") && <div class="project-actions"><slot name="action" /></div>}
+      </ProjectIntro>
+      <slot />
+      <a class="project-next" href={next ? projectHref(next.piece, lang) : back.href}>
+        <span>{next ? (lang === "ko" ? "다음 프로젝트" : "Next project") : back.label}</span>
+        {next ? <ProjectBrand project={next.piece} /> : (
+          <strong>{lang === "ko" ? "당근에서 맡은 일" : "My work at Karrot"}</strong>
+        )}
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7" /></svg>
+      </a>
+    </main>
+    <Footer />
+  </div>
+  <Lightbox />
+</BaseLayout>

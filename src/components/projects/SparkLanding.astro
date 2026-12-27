@@ -1,0 +1,103 @@
+---
+import type { ProjectLanguage } from "@/data/projects";
+import { spark } from "@/data/spark";
+import ProjectLayout from "@/layouts/ProjectLayout.astro";
+import SparkCompare from "./SparkCompare.astro";
+import SparkDesk from "./SparkDesk.astro";
+import SparkPublish from "./SparkPublish.astro";
+import SparkReader from "./SparkReader.astro";
+import SparkShelf from "./SparkShelf.astro";
+import SparkSources from "./SparkSources.astro";
+import SparkWeek from "./SparkWeek.astro";
+import SparkWorkspace from "./SparkWorkspace.astro";
+import "@/styles/spark.css";
+
+interface Props {
+  lang: ProjectLanguage;
+}
+
+const { lang } = Astro.props;
+const copy = spark[lang];
+const { week, reading, editor, upload, performance, review } = copy;
+---
+
+<ProjectLayout
+  project="spark"
+  {lang}
+  title={copy.title}
+  subtitle={copy.intro}
+  description={copy.description}
+  image={`/projects/spark/cover-${lang}.jpg`}
+  analytics={false}
+  sections={[
+    ["materials", lang === "ko" ? "자료 수집" : "Sources"],
+    ["recording", reading.label],
+    ["editor", editor.label],
+    ["upload", lang === "ko" ? "발행" : "Publishing"],
+    ["weekly", week.label],
+  ]}
+>
+  <a slot="action" class="project-cta" href="#workspace">
+    {copy.open}
+    <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14m-6-6 6 6 6-6" /></svg>
+  </a>
+  <SparkDesk {lang} />
+  <SparkSources {lang} />
+  <SparkReader {lang} />
+  <SparkWorkspace {lang} />
+  <SparkShelf {lang} />
+  <SparkCompare {lang} />
+  <SparkPublish {lang} />
+  <div class="release-steps story-block">
+    <details>
+      <summary>{upload.title}</summary>
+      <p>{upload.text}</p>
+    </details>
+    <details>
+      <summary>{lang === "ko" ? "Threads·X 게시 기록과 통계" : "Threads and X post history"}</summary>
+      <p>{lang === "ko" ? "플랫폼마다 실제로 올린 문구와 링크를 저장합니다. 조회수와 반응을 날짜별로 기록하고 이전 게시물과 비교할 수 있습니다." : "Save the final copy and link for each platform. Record daily views and engagement and compare them with earlier posts."}</p>
+    </details>
+    <details id="performance">
+      <summary>{performance.title}</summary>
+      <p>{performance.text}</p>
+      <p>{performance.compare}</p>
+    </details>
+    <details>
+      <summary>{lang === "ko" ? "작업 세션에서 찾는 콘텐츠 아이디어" : "Content ideas from coding sessions"}</summary>
+      <p>{lang === "ko" ? "연결한 프로젝트에서 Codex와 Claude Code로 작업한 내용을 주제별로 살펴봅니다. 후보를 골라 가제와 첫 장면을 다듬고 기획으로 보관할 수 있습니다." : "Review ideas from Codex and Claude Code sessions in linked projects. Pick a topic, refine its working title and opening shot, then save the outline."}</p>
+    </details>
+  </div>
+  <SparkWeek {lang} />
+  <section class="lesson-band" id="direction" aria-labelledby="lesson-title">
+    <div class="story-block lesson-inner">
+      <div class="chapter-heading">
+        <h2 id="lesson-title">{review.title}</h2>
+        <p>{review.next}</p>
+        <a class="project-link" href="/projects/spark/learned.webp" target="_blank" rel="noopener" data-zoom-src="/projects/spark/learned.webp" data-zoom-alt={review.lessonAlt}>{review.lessons}</a>
+      </div>
+      <figure class="lesson">
+        <div class="lesson-bar">
+          <span>{review.preview}</span>
+          <a href="#materials">{review.source} ↑</a>
+        </div>
+        <div class="lesson-page">
+          <small>{review.context}</small>
+          <p aria-hidden="true">{review.passage[0]}</p>
+          <p><mark>{review.passage[1]}</mark></p>
+          <p aria-hidden="true">{review.passage[2]}</p>
+        </div>
+        <label>
+          <span>{copy.rule}</span>
+          <span class="decision">
+            <input type="checkbox" role="switch" checked aria-label={copy.keepRule} />
+            <span>{copy.keepRule}</span><span>{copy.skipRule}</span>
+          </span>
+        </label>
+        <figcaption>{review.privacy}</figcaption>
+      </figure>
+    </div>
+  </section>
+  <p class="desk-hint demo-disclosure">
+    {lang === "ko" ? "실제 Spark 작업을 바탕으로 만든 체험 페이지입니다. 공개용 화면에서는 대본 일부와 작업명을 요약했습니다." : "This interactive demo is based on real Spark projects. Script excerpts and project names have been shortened for the public screenshots."}
+  </p>
+</ProjectLayout>

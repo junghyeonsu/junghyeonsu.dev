@@ -1,0 +1,34 @@
+---
+import { Image } from "astro:assets";
+import { dateKey, type Post, postUrl } from "@/lib/posts";
+
+interface Props {
+  posts: Post[];
+  aboveFold?: boolean;
+}
+const { posts, aboveFold = false } = Astro.props;
+---
+
+<ol class="post-list">
+  {
+    posts.map((post, index) => {
+      const { title, thumbnail, createdAt } = post.data;
+      const date = dateKey(createdAt);
+      return (
+        <li>
+          <a href={postUrl(post)}>
+            <span class="row-picture" aria-hidden="true">
+              {thumbnail && (
+                <Image src={thumbnail} width={144} height={108} fit="cover" alt=""
+                  loading={aboveFold && index < 4 ? "eager" : "lazy"}
+                />
+              )}
+            </span>
+            <span class="row-title">{title}</span>
+            <time datetime={date}>{date.replaceAll("-", ".")}</time>
+          </a>
+        </li>
+      );
+    })
+  }
+</ol>

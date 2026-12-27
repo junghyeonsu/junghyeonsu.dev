@@ -1675,6 +1675,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@seed-design/css@npm:3.7.1":
+  version: 3.7.1
+  resolution: "@seed-design/css@npm:3.7.1"
+  checksum: 10/c3b299e76834242134ea444e45166f0859ec3a0bcaa5d90b1db7d791b01ef4c0b6df0e0f855c241cc379ddd7830aa7f64605f6419f88e10c96673295bb0d8ef6
+  languageName: node
+  linkType: hard
+
 "@shikijs/core@npm:3.20.0":
   version: 3.20.0
   resolution: "@shikijs/core@npm:3.20.0"
@@ -3891,6 +3898,7 @@ __metadata:
     "@astrojs/rss": "npm:^4.0.14"
     "@astrojs/sitemap": "npm:^3.6.0"
     "@biomejs/biome": "npm:^2.3.10"
+    "@seed-design/css": "npm:3.7.1"
     "@shikijs/transformers": "npm:^3.20.0"
     "@tailwindcss/typography": "npm:^0.5.19"
     "@tailwindcss/vite": "npm:^4.1.18"

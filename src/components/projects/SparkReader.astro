@@ -1,0 +1,310 @@
+---
+import type { ProjectLanguage } from "@/data/projects";
+import { spark } from "@/data/spark";
+import { cut } from "@/data/spark-cut";
+import SparkScreen from "./SparkScreen.astro";
+
+interface Props {
+  lang: ProjectLanguage;
+}
+const { lang } = Astro.props;
+const { reading, board, review } = spark[lang];
+const en = lang === "en";
+// Selected lines in the published demo, in hundredths of a second.
+const takes = [
+  [1138, 1467, 5],
+  [1484, 1610, 6],
+  [1667, 1887, 6],
+  [1938, 2275, 6],
+  [2397, 2719, 7],
+];
+// A stylized waveform for the line selector. The page never requests microphone access.
+const levels = Array.from({ length: 109 }, (_, n) => {
+  const group = Math.sin(n * 0.16 + Math.sin(n * 0.4) * 0.4) ** 2;
+  return Math.round(10 + (18 + group * 71) * (0.6 + 0.4 * Math.sin(n * 7.9) ** 3));
+});
+---
+
+<section class="reading" id="recording" aria-labelledby="reading-title">
+  <div class="story-block reading-flow">
+    <div class="chapter-heading">
+      <span class="process-kicker">{board} <span>/</span> {reading.label}</span>
+      <h2 id="reading-title">{reading.title}</h2>
+      <p>{reading.text}</p>
+      <figure class="take-screen">
+        {[5,6,7].map((shot) => (
+          <img src={shot===6 ? "/projects/spark/studio/citation.webp" : `/projects/spark/studio/cue-${shot}.webp`} width="864" height="486" loading="lazy" data-take-shot={shot} hidden={shot!==6} alt={cut[shot-1][lang]} />
+        ))}
+        <figcaption><span>{en ? "Record to picture" : "영상 보며 더빙"}</span><time>0:14.84</time></figcaption>
+      </figure>
+      <div class="reading-links">
+        <a class="project-link" href="#editor">{lang === "ko" ? "이 대목의 주석 보기" : "Review these shots"} ↓</a>
+        <SparkScreen {lang} screen="voice" />
+      </div>
+    </div>
+    <div class="prompter">
+      <div class="prompt-bar">
+        <span>{reading.excerpt}<small>{en ? "85 lines recorded" : "85줄 녹음 완료"}</small></span>
+        <div class="prompt-controls" hidden>
+          <button type="button" aria-label={reading.previous} data-delta="-1">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg>
+          </button>
+          <span aria-hidden="true"><b>1</b> / {reading.lines.length}</span>
+          <button type="button" aria-label={reading.next} data-delta="1">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="prompt-window">
+        <ol>{reading.lines.map((line,i) => {
+          const cue = review.notes.findIndex(note => note.line === line);
+          return <li data-start={takes[i][0]} data-end={takes[i][1]} data-scene={takes[i][2]} data-line-cue={cue >= 0 ? cue : undefined}>{line}</li>;
+        })}</ol>
+      </div>
+      <div class="prompt-wave" role="group" aria-label={reading.excerpt} hidden>
+        {takes.map(([start,end],i) => {
+          const slice=levels.slice(Math.floor(i*levels.length/takes.length),Math.floor((i+1)*levels.length/takes.length));
+          return (
+            <button type="button" aria-pressed={i===1?"true":"false"} aria-label={reading.lines[i]} style={{flexGrow:end-start}}>
+              <svg viewBox={`0 0 ${slice.length*5} 100`} preserveAspectRatio="none" aria-hidden="true">
+                {slice.map((level,j)=><rect x={j * 5} y={(100 - level) / 2} width="3.25" height={level} rx="1.62"/>)}
+              </svg>
+            </button>
+          )
+        })}
+      </div>
+      <div class="retake" hidden>
+        <label>
+          <span>{en ? "Retake length" : "다시 녹음한 길이"}</span>
+          <input type="range" min="50" max="600" step="1" value="126" data-unit={en ? "s" : "초"} />
+          <span data-length></span>
+        </label>
+        <button type="button" data-undo disabled>{en ? "Reset takes" : "녹음 초기화"}</button>
+      </div>
+      <span class="sr-only" role="status"></span>
+      <p class="read-along">{reading.example}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const prompter = document.querySelector<HTMLElement>(".prompter");
+  if (prompter) {
+    const controls = prompter.querySelector<HTMLElement>(".prompt-controls")!;
+    const viewport = prompter.querySelector<HTMLElement>(".prompt-window")!;
+    const text = viewport.querySelector("ol")!;
+    const lines = [...text.querySelectorAll("li")];
+    const counter = controls.querySelector("b")!;
+    const buttons = controls.querySelectorAll("button");
+    const wave = prompter.querySelector<HTMLElement>(".prompt-wave")!;
+    const segments = [...wave.querySelectorAll("button")];
+    const retake = prompter.querySelector<HTMLElement>(".retake")!;
+    const length = retake.querySelector("input")!;
+    const undo = retake.querySelector("button")!;
+    const duration = retake.querySelector<HTMLElement>("[data-length]")!;
+    const stills = document.querySelectorAll<HTMLImageElement>("[data-take-shot]");
+    const position = document.querySelector<HTMLElement>(".take-screen time")!;
+    const original = lines.map(line => Number(line.dataset.end) - Number(line.dataset.start));
+    const takes = [...original];
+
+    function retime(){
+      // The gaps between lines stay intact. A retake shifts only the lines after it.
+      const shift = takes.slice(0, active).reduce((sum,value,i)=>sum+value-original[i],0);
+      const t = Number(lines[active].dataset.start) + shift;
+      position.textContent = `${Math.floor(t / 6000)}:${((t % 6000) / 100).toFixed(2).padStart(5,"0")}`;
+      duration.textContent = (takes[active]/100).toFixed(2) + length.dataset.unit;
+      length.ariaValueText = duration.textContent;
+      segments[active].style.flexGrow = String(takes[active]);
+      undo.disabled = takes.every((value,i) => value === original[i]);
+    }
+    const status = prompter.querySelector<HTMLElement>('[role="status"]')!;
+    const sources = [...document.querySelectorAll<HTMLInputElement>('input[name="source-line"]')];
+    const notes = [...document.querySelectorAll<HTMLInputElement>('input[name="review"]')];
+    let active = 1;
+
+    function center() {
+      const line = lines[active];
+      const offset = (viewport.clientHeight - line.offsetHeight) / 2 - line.offsetTop;
+      text.style.transform = `translateY(${offset}px)`;
+    }
+
+    function read(i: number, announce = false) {
+      active = Math.min(lines.length - 1, Math.max(0, i));
+      const value = String(active + 1);
+      counter.textContent = value;
+      length.valueAsNumber = takes[active];
+      for(const still of stills) still.hidden = still.dataset.takeShot !== lines[active].dataset.scene;
+      retime();
+      const words = lines[active].textContent ?? "";
+      // The two cited passages lead to the same spot in the original editor.
+      const cue = lines[active].dataset.lineCue;
+      if (cue !== undefined) {
+        const n = Number(cue);
+        if (sources[n]) sources[n].checked = true;
+        if (notes[n]) notes[n].checked = true;
+      }
+      segments.forEach((button, j) => {
+        button.setAttribute("aria-pressed", String(active === j));
+        button.tabIndex = active === j ? 0 : -1;
+      });
+      if (announce) status.textContent = words;
+      lines.forEach((line, index) => {
+        if (index === active) line.setAttribute("aria-current", "true");
+        else line.removeAttribute("aria-current");
+      });
+      buttons[0].disabled = active === 0;
+      buttons[1].disabled = active === lines.length - 1;
+      center();
+    }
+
+    controls.hidden = wave.hidden = retake.hidden = false;
+    prompter.dataset.ready = "";
+    function follow(n: number) {
+      const position = lines.findIndex(line => line.dataset.lineCue === String(n));
+      if (position !== -1) read(position);
+    }
+    for (const controls of [sources, notes]) {
+      controls.forEach((control, n) => {
+        control.addEventListener("change", () => follow(n));
+        control.addEventListener("click", () => follow(n));
+      });
+    }
+    read(active);
+    follow(sources.findIndex(source => source.checked));
+    new ResizeObserver(center).observe(text);
+    segments.forEach((segment,i)=>{
+      segment.addEventListener("click", () => {
+        read(i, true);
+        // WebKit leaves the prior control focused after a pointer click.
+        segment.focus({ preventScroll: true });
+      });
+      segment.addEventListener("keydown",e=>{
+        const target:Record<string,number>={Home:0,End:segments.length-1,ArrowLeft:i-1,ArrowRight:i+1};
+        if (!Object.hasOwn(target, e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+        e.preventDefault();
+        read(target[e.key],true);
+        segments[active].focus({preventScroll:true});
+      });
+    });
+    length.addEventListener("input",()=>{
+      takes[active]=length.valueAsNumber;
+      retime();
+    });
+    undo.addEventListener("click",()=>{
+      original.forEach((value,i)=>{
+        takes[i]=value;
+        segments[i].style.flexGrow=String(value);
+      });
+      read(active);
+      length.focus({preventScroll:true});
+    });
+    buttons.forEach(button => {
+      button.addEventListener("click", () => {
+        read(active + Number(button.dataset.delta), true);
+        if (button.disabled) segments[active].focus({ preventScroll: true });
+      });
+    });
+  }
+</script>
+
+<style>
+  .reading {
+    --ink: #182047;
+    --soft: #394776;
+    --blue: #2b4cc7;
+    background: #e1e8ff;
+    color: var(--ink);
+    scroll-margin-top: 0;
+    margin-top: var(--space);
+  }
+  :global(.dark) .reading {
+    --ink: #f2f3ff;
+    --soft: #bdc8f3;
+    --blue: #a6b5ff;
+    background: #202949;
+  }
+  .reading-flow {
+    display: grid;
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+    gap: clamp(3rem, 7vw, 7rem);
+    align-items: center;
+    padding-block: var(--space);
+  }
+  .reading-links { display: flex; flex-wrap: wrap; gap: .5rem 1.7rem; margin-top: 1rem; }
+  .prompter { min-width: 0; }
+  .prompt-bar, .prompt-controls:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: .45rem; }
+  .prompt-bar { font-weight: 610; font-size: 1rem; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); padding-bottom: .6rem; }
+  .prompt-bar small {display:block;color:var(--soft);font-size:.82rem;font-weight:505;margin-top:.22rem;}
+  .prompt-controls { font-size: .89rem; font-variant-numeric: tabular-nums; color: var(--soft); }
+  .prompt-controls b { color: var(--ink); font-weight: 660; }
+  .prompt-controls button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--ink); }
+  .prompt-controls button:enabled:hover { background: #7084cc26; }
+  .prompt-controls svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .prompt-window ol {
+    position: relative;
+    font-size: clamp(1.3rem, 2.16vw, 2.07rem);
+    line-height: 1.42;
+    font-weight: 610;
+    letter-spacing: -.04em;
+    text-wrap: pretty;
+  }
+  .prompt-window li + li { margin-top: 1em; }
+  [data-ready] .prompt-window {
+    height: clamp(16rem, 26vw, 23rem);
+    overflow: clip;
+    mask-image: linear-gradient(transparent, black 27%, black 73%, transparent);
+  }
+  [data-ready] li:not([aria-current]) { opacity: .37; }
+  .take-screen {
+    background:#17181c;
+    color:#f6f6fa;
+    margin-top:clamp(1.4rem,2vw,2.2rem);
+    overflow:clip;
+    border-radius:1rem;
+    padding:.6rem;
+    box-shadow:0 2px 8px #09123818,0 20px 45px -22px #1b285c80;
+  }
+  .take-screen img { width:100%; aspect-ratio:16/9; height:auto; border-radius:.55rem; object-fit:cover; }
+  .take-screen figcaption { display:flex; align-items:center; justify-content:space-between; padding:.72rem .4rem .22rem; font-size:.86rem; font-weight:550; }
+  .take-screen span {display:flex;align-items:center;gap:.5rem;}
+  .take-screen span::before {content:"";width:.56rem;height:.56rem;border-radius:50%;background:#ff645e;}
+  .take-screen time {color:#c0c9ed;font-variant-numeric:tabular-nums;}
+  .prompt-wave:not([hidden]) { display:flex; gap:4px; height:clamp(3.8rem,6vw,5.2rem); }
+  .prompt-wave button { flex:1 1 0; min-width:25px; background:color-mix(in srgb,var(--blue) 7%,transparent); color:var(--blue); border-radius:6px; padding:4px; }
+  .prompt-wave button:hover {background:color-mix(in srgb,var(--blue) 13%,transparent);}
+  .prompt-wave button[aria-pressed="true"] {background:var(--blue);color:#fff;}
+  :global(.dark) .prompt-wave button[aria-pressed="true"] { color:#1a2450; }
+  .prompt-wave svg {width:100%;height:100%;fill:currentColor;}
+  .retake:not([hidden]), .retake label { display:flex; align-items:center; gap:1rem; }
+  .retake { margin-top:1rem; font-size:.9rem; font-weight:575; }
+  .retake label { flex:1; }
+  .retake input { flex:1; width:0;min-width:48px; height:44px; cursor:ew-resize; accent-color:var(--blue); }
+  .retake [data-length] { min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums; }
+  .retake button { min-height:44px; color:var(--blue); }
+  .retake button:enabled:hover {text-decoration:underline;text-underline-offset:.24em;}
+  .read-along { margin-top: 1.5rem; color: var(--soft); font-size: .91rem; text-wrap: balance; }
+  .prompter:not([data-ready]) .read-along { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .prompt-window ol { transition: transform .38s var(--ease-out); }
+    .prompt-window li { transition: opacity .3s; }
+    .prompt-wave button { transition:color .2s,background-color .2s; }
+  }
+  @media (max-width: 52rem) {
+    .reading-flow { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+    .prompt-bar { font-size: .94rem; }
+    .prompt-controls { gap: .2rem; }
+    .prompt-bar > span {font-size:.86rem;line-height:1.35;}
+    .prompt-controls {flex:none;}
+  }
+  @media (max-width: 33rem) {
+    .retake:not([hidden]) { flex-wrap:wrap; gap:.15rem 1rem; }
+    .retake label {flex-basis:100%;}
+    .retake button {margin-left:auto;}
+    .read-along {margin-top:.33rem;}
+    [data-ready] .prompt-window {height:13.7rem;}
+    .reading-flow {gap:1.3rem;}
+  }
+  @media (max-width: 23rem) {
+    .prompt-controls span { display: none; }
+  }
+</style>

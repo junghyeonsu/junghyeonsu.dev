@@ -1,0 +1,115 @@
+---
+import { POSTS_PER_PAGE } from "@/constants";
+import { personal, projectHref } from "@/data/projects";
+import MainLayout from "@/layouts/MainLayout.astro";
+import { getArchive, listed, topic, topics } from "@/lib/posts";
+import "@/styles/archive.css";
+import "@/styles/tones.css";
+import Folder from "../projects/Folder.astro";
+import Pagination from "./Pagination.astro";
+import PostList from "./PostList.astro";
+import PostTransition from "./PostTransition.astro";
+import Profile from "./Profile.astro";
+
+interface Props {
+  page?: number;
+  tag?: string;
+  featured?: boolean;
+}
+
+const { page = 1, tag, featured = false } = Astro.props;
+const archive = await getArchive();
+const essays = listed(archive);
+const posts = tag
+  ? archive.filter((p) => p.data.tags.includes(tag))
+  : featured
+    ? essays.filter((p) => p.data.featured)
+    : essays;
+const start = (page - 1) * POSTS_PER_PAGE;
+const current = featured ? posts : posts.slice(start, start + POSTS_PER_PAGE);
+const intro = !tag && page === 1;
+const title = tag ? topic(tag) : featured ? "추천 글" : page > 1 ? `글 ${page}페이지` : undefined;
+---
+
+<MainLayout title={title}>
+  <PostTransition slot="head" target="archive" />
+  {
+    intro && (
+      <div class="introduction">
+        <h1>
+          <a href="/portfolio">
+            <span class="portrait">
+              <img width="52" height="52" src="/profile.webp" alt="" />
+            </span>
+            정현수
+          </a>
+          <span class="sr-only">의 {featured ? "추천 글" : "블로그"}</span>
+        </h1>
+        <p>당근에서 디자인 엔지니어로 일해요.</p>
+        <nav class="project-byline" aria-label="개인 프로젝트">
+          <a href="/projects">개인 프로젝트</a>
+          {personal.map(({ piece, name }) => (
+            <a href={projectHref(piece)} class="project-name" data-project={piece}>
+              <img width="20" height="20" src={`/projects/${piece}/mark.svg`} alt="" />
+              {name}
+              <span class="project-print" aria-hidden="true">
+                {piece === "spark" ? (
+                  <img src="/projects/spark/film/studio-ko.webp" width="1458" height="900" alt="" />
+                ) : (
+                  <Folder name="Design tools" count={12} tone="purple" covers={["mainframe", "wonder"]} />
+                )}
+              </span>
+            </a>
+          ))}
+        </nav>
+      </div>
+    )
+  }
+  <section id="archive" aria-label="글 목록">
+    <div class="archive-head">
+      {
+        intro ? (
+          <nav class="editions" aria-label="글 고르기">
+            <a href="/" aria-current={!featured ? "page" : undefined}>
+              최근 글
+            </a>
+            <a href="/featured" aria-current={featured ? "page" : undefined}>
+              추천 글
+            </a>
+          </nav>
+        ) : (
+          <h1>
+            {tag ? topic(tag) : "지난 글"}{" "}
+            <span>{tag ? posts.length + "편" : page + "페이지"}</span>
+          </h1>
+        )
+      }
+      <details class="topic-menu" data-menu>
+        <summary
+          >주제별 보기 <svg viewBox="0 0 18 18" aria-hidden="true"
+            ><path d="m4 6 5 5 5-5"></path></svg
+          ></summary
+        >
+        <nav aria-label="글 주제">
+          <a href="/" aria-current={!tag && !featured ? "page" : undefined}
+            >글 목록 <small>{essays.length}</small></a
+          >
+          {
+            topics(archive).map((t) => (
+              <a href={"/tags/" + t.tag} aria-current={tag === t.tag ? "page" : undefined}>
+                {topic(t.tag)} <small>{t.count}</small>
+              </a>
+            ))
+          }
+        </nav>
+      </details>
+    </div>
+    <PostList posts={current} aboveFold />
+    {!featured && <Pagination count={posts.length} current={page} tag={tag} />}
+  </section>
+  <Profile linksOnly={intro} />
+</MainLayout>
+
+<script>
+  import "@/scripts/menus";
+</script>

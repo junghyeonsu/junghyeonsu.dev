@@ -1,0 +1,82 @@
+---
+import { type Copy, posts } from "@/data/xref-landing";
+import type { previewCollections } from "@/data/xref-preview";
+import Folder from "./Folder.astro";
+import Wordmark from "./Wordmark.astro";
+import "@/styles/library.css";
+
+interface Props {
+  copy: Copy["door"];
+  collections: ReturnType<typeof previewCollections>;
+}
+
+const { copy, collections } = Astro.props;
+const total = collections.reduce((sum, { refs }) => sum + refs.length, 0);
+---
+
+<section id="library" class="library-preview" aria-label={copy.preview}>
+  <div class="door">
+    <div class="door-bar">
+      <Wordmark />
+      <span class="door-owner" lang="en">June Jung</span>
+      <label class="door-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/></svg>
+        <input type="search" aria-label={copy.search} aria-keyshortcuts="Meta+k Control+k" placeholder={copy.search} autocomplete="off" spellcheck="false" />
+        <kbd aria-hidden="true">⌘K</kbd>
+      </label>
+    </div>
+    <div class="door-title" role="group" aria-label={copy.preview}>
+      <button type="button" aria-controls="folders" aria-pressed="true" data-collections>
+        {copy.collections}<sup>{collections.length}</sup>
+      </button>
+      <button type="button" aria-controls="references" aria-pressed="false" data-references>
+        {copy.references}<sup>{total}</sup>
+      </button>
+    </div>
+    <div class="library-pages">
+      <div class="door-shelf" id="folders">
+        {collections.map(({ name, tone, about, covers, count }) => (
+          <button type="button" class="door-folder" data-folder={name} aria-label={name} aria-controls="references">
+            <Folder name={name} tone={tone} about={about} covers={covers} count={count}>
+              {name === "Posts" && posts.map((title) => (
+                <span class="sheet door-post" lang="en">{title}</span>
+              ))}
+            </Folder>
+          </button>
+        ))}
+      </div>
+      <div class="door-results" id="references">
+        <div class="results-head">
+          <button type="button" data-back aria-label={copy.all}>
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6" /></svg>
+          </button>
+          <h2>{copy.references}</h2>
+        </div>
+        <div class="results-grid" tabindex="0" role="region" aria-label={copy.references}>
+          {collections.map(({ name, about, refs, tone }) => refs.map(({ cover, title, why }) => (
+            <figure class="library-ref" data-in={name} data-about={about} data-tone={tone}>
+              {cover ? (
+                <a class="pic" href={`/projects/xref/${cover}.webp`} aria-label={title} data-zoom-src={`/projects/xref/${cover}.webp`} data-zoom-alt={title}>
+                  <img src={`/projects/xref/${cover}.webp`} width="960" height="504" alt={title} loading="lazy" />
+                </a>
+              ) : (
+                <div class="post-preview" lang="en" aria-hidden="true">{title}</div>
+              )}
+              <figcaption><strong>{title}</strong>{why}</figcaption>
+            </figure>
+          )))}
+          <div class="door-empty" hidden>
+            <p>{copy.empty}</p>
+            <button type="button">{copy.reset}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p role="status" class="sr-only"></p>
+  </div>
+  <p class="library-hint">{copy.preview}</p>
+</section>
+
+<script>
+  import "@/scripts/library";
+</script>

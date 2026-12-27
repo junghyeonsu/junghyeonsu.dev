@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 interface TimelineItem {
   id: string;
   company: string;
@@ -16,15 +18,16 @@ interface WorkTimelineProps {
 }
 
 const TIMELINE_START = 2022;
-const TIMELINE_END = 2026;
-const TOTAL_MONTHS = (TIMELINE_END - TIMELINE_START + 1) * 12;
 
 function getMonthOffset(year: number, month: number): number {
   return (year - TIMELINE_START) * 12 + (month - 1);
 }
 
-function calculateBarPosition(item: TimelineItem): { left: number; width: number } {
-  const now = new Date();
+function calculateBarPosition(
+  item: TimelineItem,
+  totalMonths: number,
+  now: Date,
+): { left: number; width: number } {
   const currentYear = now.getFullYear();
   const currentMonth = now.getMonth() + 1;
 
@@ -34,18 +37,21 @@ function calculateBarPosition(item: TimelineItem): { left: number; width: number
       ? getMonthOffset(item.endYear, item.endMonth)
       : getMonthOffset(currentYear, currentMonth);
 
-  const left = (startOffset / TOTAL_MONTHS) * 100;
-  const width = Math.max(((endOffset - startOffset + 1) / TOTAL_MONTHS) * 100, 3);
+  const left = (startOffset / totalMonths) * 100;
+  const width = (Math.max(1, endOffset - startOffset + 1) / totalMonths) * 100;
 
   return { left, width };
 }
 
-function formatDuration(item: TimelineItem): string {
-  const now = new Date();
+function formatDuration(item: TimelineItem, now: Date): string {
   const endYear = item.endYear ?? now.getFullYear();
   const endMonth = item.endMonth ?? now.getMonth() + 1;
 
   const totalMonths = (endYear - item.startYear) * 12 + (endMonth - item.startMonth);
+
+  if (!item.endYear && totalMonths === 0) {
+    return "<1 mo";
+  }
 
   const years = Math.floor(totalMonths / 12);
   const months = totalMonths % 12;
@@ -80,99 +86,67 @@ function sortItems(items: TimelineItem[]): TimelineItem[] {
 }
 
 export default function WorkTimeline({ items }: WorkTimelineProps) {
+  const now = new Date();
   const sortedItems = sortItems(items);
+  const latestItemYear = items.reduce(
+    (latestYear, item) => Math.max(latestYear, item.startYear, item.endYear ?? item.startYear),
+    TIMELINE_START,
+  );
+  const timelineEnd = Math.max(now.getFullYear(), latestItemYear);
+  const totalMonths = (timelineEnd - TIMELINE_START + 1) * 12;
 
   const years = Array.from(
-    { length: TIMELINE_END - TIMELINE_START + 1 },
+    { length: timelineEnd - TIMELINE_START + 1 },
     (_, i) => TIMELINE_START + i,
   );
 
-  const containerHeight = 16 + sortedItems.length * 8;
+  const company = sortedItems[0];
+  if (!company) return null;
+  const singleCompany = sortedItems.every((item) => item.company === company.company);
 
   return (
-    <div className="my-6">
-      <div className="relative overflow-x-clip">
-        <div className="flex justify-between text-[10px] text-gray-400 dark:text-gray-500 mb-1">
-          {years.map((year) => (
-            <span key={year}>{year}</span>
-          ))}
+    <div className="career" style={{ "--years": years.length } as CSSProperties}>
+      {singleCompany && (
+        <div className="career-company">
+          {company.companyLogo && <img src={company.companyLogo} alt="" />}
+          {company.company}
         </div>
+      )}
 
-        <div
-          className="relative bg-gray-50 dark:bg-gray-900 rounded-lg overflow-visible"
-          style={{ height: containerHeight }}
-        >
-          <div className="absolute inset-0 flex">
-            {years.map((year, i) => (
-              <div
-                key={year}
-                className={`flex-1 ${i < years.length - 1 ? "border-r border-gray-100 dark:border-gray-800" : ""}`}
-              />
-            ))}
-          </div>
-
-          {sortedItems.map((item, index) => {
-            const { left, width } = calculateBarPosition(item);
-            const duration = formatDuration(item);
-            return (
-              <div
-                key={item.id}
-                className="group absolute rounded-full cursor-default"
-                style={{
-                  left: `${left}%`,
-                  width: `${width}%`,
-                  height: 6,
-                  top: 4 + index * 12,
-                  backgroundColor: item.color,
-                  zIndex: 1,
-                }}
-              >
-                <span className="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-[11px] px-2 py-1 rounded-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none z-10 shadow-lg">
-                  <span className="font-medium">{item.company}</span>
-                  <span className="text-gray-300 dark:text-gray-600 mx-1">·</span>
-                  <span>{item.team}</span>
-                  <span className="text-gray-300 dark:text-gray-600 mx-1">·</span>
-                  <span className="text-gray-300 dark:text-gray-500">{item.role}</span>
-                  <span className="text-gray-400 dark:text-gray-500 ml-1.5">({duration})</span>
-                </span>
-              </div>
-            );
-          })}
-        </div>
+      <div className="career-years" aria-hidden="true">
+        {years.map((year) => (
+          <span key={year}>{year}</span>
+        ))}
       </div>
+      {sortedItems.map((item, index) => {
+        const { left, width } = calculateBarPosition(item, totalMonths, now);
 
-      <div className="mt-4 space-y-2">
-        {sortedItems.map((item) => (
-          <div key={item.id} className="flex items-center gap-2">
-            <span
-              className="rounded-full flex-shrink-0"
-              style={{ backgroundColor: item.color, width: 8, height: 8 }}
-            />
-            {item.companyLogo && (
-              <img
-                src={item.companyLogo}
-                alt={item.company}
-                className="w-4 h-4 object-contain flex-shrink-0"
-                draggable={false}
-              />
-            )}
-            <div className="flex items-baseline gap-1.5 flex-wrap flex-1 min-w-0">
-              <span className="text-sm font-medium">{item.company}</span>
-              <span className="text-sm text-gray-400 dark:text-gray-500">·</span>
-              <span className="text-sm">{item.team}</span>
-              <span className="text-sm text-gray-400 dark:text-gray-500">·</span>
-              <span className="text-sm text-gray-500 dark:text-gray-400">{item.role}</span>
-              <span className="text-xs text-gray-400 dark:text-gray-500 ml-1">
+        return (
+          <div
+            key={item.id}
+            className="career-entry"
+            style={{ "--lane": index + 2, "--color": item.color } as CSSProperties}
+          >
+            <div className="career-info">
+              <strong>
+                {!singleCompany && `${item.company} · `}
+                {item.team}
+              </strong>
+              <span className="career-role">{item.role}</span>
+              <span className="career-dates">
                 {item.startYear}.{String(item.startMonth).padStart(2, "0")} –{" "}
                 {item.endYear
                   ? `${item.endYear}.${String(item.endMonth).padStart(2, "0")}`
                   : "Present"}{" "}
-                ({formatDuration(item)})
+                ({formatDuration(item, now)})
               </span>
             </div>
+            <div className="career-track" aria-hidden="true">
+              <span style={{ left: `${left}%`, width: `${width}%` }} />
+            </div>
           </div>
-        ))}
-      </div>
+        );
+      })}
     </div>
   );
 }
