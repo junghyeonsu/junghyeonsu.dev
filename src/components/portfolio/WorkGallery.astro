@@ -28,7 +28,7 @@ const pictures = await Promise.all(
   {pictures.map(({ id, src, preview, width, height, caption, alt }) => (
     <a {id} class="no-underline" href={src} target="_blank" rel="noopener"
       data-zoom-src={src} data-zoom-alt={alt}
-      aria-label={(en ? "Enlarge image — " : "사진 크게 보기 · ") + caption}>
+      aria-label={(en ? "Enlarge image — " : "사진 크게 보기 · ") + (group === "bread" || group === "numbers" ? alt : caption)}>
       <span class="work-image">
         <img src={preview} {width} {height} {alt} loading="lazy" decoding="async" />
       </span>
@@ -54,6 +54,11 @@ const pictures = await Promise.all(
   [data-group="assets"] { grid-template-columns: minmax(0, 1.43fr) minmax(0, 1fr); }
   [data-group="surveys"] { max-width: 13.25rem; margin-inline: auto; }
   [data-group="buttons"] { max-width: 23rem; margin-inline: auto; }
+  :is([data-group="bread"], [data-group="numbers"]) {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    column-gap: var(--season-gap, .65rem);
+  }
   a { min-width: 0; display: grid; align-content: start; gap: .65rem; cursor: zoom-in; }
   .work-image {
     display: grid;
@@ -93,6 +98,13 @@ const pictures = await Promise.all(
   svg { flex: none; }
   a:is(:hover, :focus-visible) .caption { color: var(--ink); }
   a:is(:hover, :focus-visible) .work-image { outline-color: var(--quiet); }
+  @media screen and (max-width: 39rem) {
+    [data-group="numbers"] { max-width: 22rem; margin-inline: auto; }
+  }
+  @media screen and (max-width: 27rem) {
+    :is([data-group="bread"], [data-group="numbers"]) { column-gap: .5rem; }
+    :is([data-group="bread"], [data-group="numbers"]) .work-image { border-radius: .6rem; }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .work-image { transition: outline-color .2s; }
   }
@@ -112,6 +124,9 @@ const pictures = await Promise.all(
     [data-group="follow"] img { max-height: 16rem; }
     [data-group="surveys"] img { max-height: 16rem; }
     [data-group="buttons"] img { max-height: 12rem; }
+    [data-group="charts"] img { max-height: 24rem; }
+    :is([data-group="bread"], [data-group="numbers"]) { display: grid; }
+    :is([data-group="bread"], [data-group="numbers"]) img { max-height: 15rem; }
     .caption { font-size: 8pt; }
     .caption svg { display: none; }
   }
