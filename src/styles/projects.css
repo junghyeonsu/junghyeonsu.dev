@@ -76,7 +76,8 @@
 .work-piece {
   --t: 1;
   margin-inline: auto;
-  width: min(100% - var(--edge) * 1.25, clamp(42rem, 162svh - 38rem, 57rem));
+  /* Keep the media and its controls together on shorter laptop screens. */
+  width: min(100% - var(--edge) * 1.25, clamp(37rem, 132svh - 22.5rem, 57rem));
 }
 .work-scene {
   width: 100%;

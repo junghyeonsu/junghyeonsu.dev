@@ -2,11 +2,8 @@
 export const screens = {
   workflow: {
     file: "weekly.webp",
-    ko: ["쇼츠 편집 화면", "매주 금요일 오후 6시로 예약한 쇼츠와 이번 주에 고른 영상 세 편"],
-    en: [
-      "Shorts editor",
-      "A Short scheduled for Fridays at 6 p.m. and the three clips for this week",
-    ],
+    ko: ["쇼츠 편집 화면", "매주 금요일 오후 6시로 예약한 쇼츠와 예시 영상 세 편"],
+    en: ["Shorts editor", "A Short scheduled for Fridays at 6 p.m. with three sample clips"],
   },
   script: {
     file: "stills/script.png",
@@ -22,11 +19,11 @@ export const screens = {
     file: "board.webp",
     ko: [
       "편집 화면",
-      "4분 45초짜리 〈지식 신분제〉를 75개 장면으로 펼친 편집 화면과 에이전트의 주석 21개",
+      "〈지식 신분제〉의 4분 45초짜리 초안에 담긴 75개 장면과 에이전트의 주석 21개",
     ],
     en: [
       "Editing view",
-      "The Knowledge Divide runs 4:45. All 75 shots are visible in Spark, with 21 notes on the right.",
+      "The 4:45 draft of The Knowledge Divide, with 75 shots and 21 editing notes on the right.",
     ],
   },
   reference: {

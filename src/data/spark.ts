@@ -23,7 +23,7 @@ export const spark = {
     reading: {
       label: "대본과 녹음",
       title: "문장 단위 녹음과 재녹음",
-      text: "대본에서 현재 읽을 문장을 강조합니다. 필요한 문장만 다시 녹음하면 앞뒤 음성은 유지하고 새 녹음 길이에 맞춰 장면을 조정합니다.",
+      text: "영상을 보며 강조된 문장을 읽고 더빙합니다. 한 문장만 다시 녹음하면 앞뒤 음성은 그대로 두고 새 녹음 길이에 맞춰 장면을 조정합니다.",
       excerpt: "지식 신분제 · 녹음 가이드",
       example: "파형을 움직여 문장을 선택할 수 있습니다. 데모에서는 마이크를 사용하지 않습니다.",
       previous: "이전 문장",
@@ -38,13 +38,14 @@ export const spark = {
     },
     references: {
       title: "썸네일 레퍼런스 보관함",
-      text: "채널별로 썸네일과 디자인 메모를 저장합니다. 〈지식 신분제〉의 두 시안을 레퍼런스 여섯 장과 나란히 비교할 수 있습니다.",
+      text: "채널별로 썸네일과 디자인 메모를 저장합니다. 〈지식 신분제〉의 후보 48개 중 두 시안을 골라 레퍼런스 여섯 장과 나란히 놓았습니다.",
       open: "시안 비교하기",
     },
     rule: "출처 한 줄 표시 및 인용 구간 확대",
     keepRule: "다음 편에도 적용",
     skipRule: "이번 편에만 적용",
-    overview: "75장면",
+    overview: "64장면",
+    draftOverview: "초안 75장면",
     notes: "주석 21개",
     publishing: {
       label: "썸네일",
@@ -66,7 +67,7 @@ export const spark = {
     editor: {
       label: "장면 편집",
       title: "장면 편집과 AI 검토",
-      text: "에이전트가 대사와 화면, 자막을 비교해 수정할 지점에 주석을 남깁니다. 〈지식 신분제〉의 75개 장면과 주석 21개를 한 화면에서 확인할 수 있습니다.",
+      text: "영상 전체를 펼치면 대사와 화면, 자막을 대조한 에이전트의 주석이 보입니다. 〈지식 신분제〉는 초안의 75장면을 검토해 64장면으로 다듬었습니다.",
     },
     upload: {
       title: "유튜브 업로드와 예약 공개",
@@ -117,10 +118,10 @@ export const spark = {
     week: {
       title: "AI 주간 쇼츠",
       label: "주간 쇼츠",
-      body: "클립 3개 · 9:16 세로 영상",
+      body: "체험용 클립 3개 · 9:16",
       edit: "코드로 만든 3D 모션",
       example:
-        "스틸 이미지로 구성한 데모입니다. 각 클립의 순서와 길이를 변경하고 9:16 화면에서 결과를 확인할 수 있습니다.",
+        "스틸 이미지 세 장으로 구성한 데모입니다. 클립의 순서와 길이를 바꾸고 9:16 화면에서 결과를 확인할 수 있습니다.",
       shots: ["파란 유리", "종이의 결", "구리선"],
       earlier: "앞으로 옮기기",
       later: "뒤로 옮기기",
@@ -159,7 +160,7 @@ export const spark = {
     reading: {
       label: "Recording",
       title: "Line-by-line recording",
-      text: "Spark highlights the current line as you read. Retake a sentence and the scene adjusts to the new recording while the surrounding audio stays intact.",
+      text: "Watch the video as you record the highlighted line. Retake one sentence and Spark adjusts the scene to match, keeping the surrounding audio intact.",
       excerpt: "The Knowledge Divide · Recording guide",
       example: "Scrub the waveform to choose a line. This page doesn’t record audio.",
       previous: "Previous line",
@@ -174,13 +175,14 @@ export const spark = {
     },
     references: {
       title: "Thumbnail reference library",
-      text: "Save thumbnails and design notes by channel. Compare two drafts for The Knowledge Divide alongside six saved references.",
+      text: "Save thumbnails and design notes by channel. Compare two of the 48 designs for The Knowledge Divide with six saved references.",
       open: "Compare thumbnails",
     },
     rule: "Show the source and enlarge the quoted passage.",
     keepRule: "Use on the next video",
     skipRule: "Just this video",
-    overview: "75 shots",
+    overview: "64 shots",
+    draftOverview: "Draft · 75 shots",
     notes: "21 notes",
     publishing: {
       label: "Thumbnails",
@@ -202,7 +204,7 @@ export const spark = {
     editor: {
       label: "Edit notes",
       title: "Shot-by-shot AI review",
-      text: "Spark flags mismatches between narration, captions and visuals. The 75 shots in The Knowledge Divide appear alongside 21 editing notes.",
+      text: "See the whole video at once, with notes where narration, captions and visuals don’t match. The Knowledge Divide went from 75 shots in the draft shown here to 64 in the revised cut.",
     },
     upload: {
       title: "YouTube upload and scheduling",
@@ -257,10 +259,10 @@ export const spark = {
     week: {
       title: "Weekly AI Shorts",
       label: "Shorts editor",
-      body: "3 clips · 9:16 vertical video",
+      body: "3 sample clips · 9:16",
       edit: "3D motion in code",
       example:
-        "This demo uses still frames. Reorder clips, adjust their duration and preview the sequence in 9:16.",
+        "This demo uses three still frames. Reorder the clips, adjust their duration and preview the sequence in 9:16.",
       shots: ["Blue glass", "Paper folds", "Copper wire"],
       earlier: "Move earlier",
       later: "Move later",

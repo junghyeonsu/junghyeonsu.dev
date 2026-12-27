@@ -16,7 +16,7 @@ export const projects = [
     scope: "personal",
     description: {
       ko: "레퍼런스 수집, 녹음, 영상 편집과 주간 쇼츠 제작을 지원하는 Mac 앱입니다. 브랜드별로 게시물과 성과를 관리할 수 있습니다.",
-      en: "A Mac app for video production and channel management. Collect references, record narration, edit weekly Shorts and manage publishing by brand.",
+      en: "Edit video to match your narration, create weekly Shorts and manage each brand’s channels on Mac.",
     },
   },
   {
