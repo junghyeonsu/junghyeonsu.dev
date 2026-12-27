@@ -1,0 +1,33 @@
+---
+interface Props {
+  target: "article-heading" | "archive";
+}
+const { target } = Astro.props;
+---
+
+<!-- A streaming page can reveal before its cover exists. Wait only for the part
+     that contains the cover, then let the rest of the article keep loading. -->
+<link rel="expect" blocking="render" href={`#${target}`} />
+<script is:inline>
+  (() => {
+    if (!window.navigation) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    function connect(transition, other) {
+      if (!transition || !other || still.matches) return;
+      const path = new URL(other).pathname.replace(/\/$/, "");
+      // Only the chosen cover travels. Ignore the related posts below the article.
+      const cover = /^\/(en\/)?posts\//.test(path)
+        ? document.querySelector(`#archive a[href="${CSS.escape(path)}"] .row-picture`)
+        : /^(\/\d+|\/featured|\/tags\/.+)?$/.test(path)
+          ? document.querySelector(".article-thumb")
+          : null;
+      if (!cover?.querySelector("img")) return;
+      const rect = cover.getBoundingClientRect();
+      if (rect.top >= innerHeight || rect.bottom <= 0) return;
+      cover.style.viewTransitionName = "post-cover";
+      transition.finished.finally(() => cover.style.removeProperty("view-transition-name"));
+    }
+    addEventListener("pageswap", (e) => connect(e.viewTransition, e.activation?.entry.url));
+    addEventListener("pagereveal", (e) => connect(e.viewTransition, navigation.activation?.from?.url));
+  })();
+</script>

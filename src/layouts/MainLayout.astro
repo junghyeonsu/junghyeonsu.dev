@@ -12,6 +12,7 @@ interface Props {
 ---
 
 <BaseLayout {...Astro.props} journal>
+  <slot name="head" slot="head" />
   <Header />
   <main id="content" class="journal shell"><slot /></main>
   <Footer />

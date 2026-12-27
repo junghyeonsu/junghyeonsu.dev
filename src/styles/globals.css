@@ -132,23 +132,29 @@
   counter-reset: line;
 }
 
-/* Shiki line numbers */
+/* A shared track keeps the highlight as wide as the longest line, even when scrolled. */
+.prose pre code {
+  display: grid;
+  min-width: max-content;
+}
+
 .prose pre code .line::before {
   counter-increment: line;
   content: counter(line);
   display: inline-block;
-  width: 1.5rem;
-  margin-right: 1rem;
+  width: 2ch;
+  margin-right: 1.7ch;
   text-align: right;
-  color: rgba(115, 138, 148, 0.4);
+  color: #8c98a8;
+  user-select: none;
 }
 
 /* Shiki highlighted lines */
 .prose pre .highlighted {
-  background-color: #afa62d30;
-  display: block;
-  margin: 0 -1rem;
-  padding: 0 1rem;
+  background: #fac26419;
+  box-shadow: inset 3px 0 #fac264;
+  margin-inline: calc(-1 * var(--code-inset, 1rem));
+  padding-inline: var(--code-inset, 1rem);
 }
 
 /* Shiki diff lines */
@@ -169,12 +175,9 @@
   padding: 0;
 }
 
-.prose :not(pre) > code::before {
-  content: "`";
-}
-
+.prose :not(pre) > code::before,
 .prose :not(pre) > code::after {
-  content: "`";
+  content: none;
 }
 
 /* Utility for hiding scrollbar */

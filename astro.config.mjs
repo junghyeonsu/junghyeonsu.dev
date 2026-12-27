@@ -4,6 +4,7 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import {
+  transformerMetaHighlight,
   transformerNotationHighlight,
   transformerNotationDiff,
 } from "@shikijs/transformers";
@@ -34,7 +35,10 @@ export default defineConfig({
     remarkPlugins: [sectionHeadings],
     shikiConfig: {
       theme: "github-dark-high-contrast",
+      // Preserve the original language label for GROQ snippets without a bundled grammar.
+      langAlias: { groq: "plaintext" },
       transformers: [
+        transformerMetaHighlight(),
         transformerNotationHighlight(),
         transformerNotationDiff(),
       ],

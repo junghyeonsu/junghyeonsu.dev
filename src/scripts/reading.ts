@@ -1,3 +1,5 @@
+import "./menus";
+
 const prefs = document.querySelector<HTMLDetailsElement>(".reading-prefs");
 const prefsKey = "june.reading-size";
 const sizes = ["small", "normal", "large"];
@@ -55,30 +57,15 @@ if (prefs) {
   });
 }
 
-const panels = document.querySelectorAll<HTMLDetailsElement>(".reader-bar details");
-document.addEventListener("click", (e) => {
-  if (!(e.target instanceof Element)) return;
-  for (const panel of panels) {
-    if (!panel.contains(e.target) || e.target.closest("a")) panel.open = false;
-  }
-});
-for (const panel of panels) {
-  panel.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      panel.open = false;
-      panel.querySelector("summary")?.focus({ preventScroll: true });
-    }
-  });
-}
-
 function trackReading() {
   const bar = document.querySelector<HTMLElement>(".reader-bar");
   const heading = document.querySelector(".article-heading");
   const body = document.querySelector(".essay .prose");
   if (!bar || !heading || !body) return;
-  const links = [...bar.querySelectorAll<HTMLAnchorElement>(".contents a")].map((link) => ({
+  const links = [...bar.querySelectorAll<HTMLAnchorElement>(".article-contents a")].map((link) => ({
     link,
     heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+    offset: Infinity,
   }));
   const meter = bar.querySelector<HTMLElement>(".read-distance");
   let frame = 0;
@@ -87,15 +74,12 @@ function trackReading() {
     frame = 0;
     const rect = body.getBoundingClientRect();
     const sticky = heading.getBoundingClientRect().bottom <= 1;
+    const height = bar.offsetHeight;
+    const available = Math.max(1, rect.height - window.innerHeight + height);
+    const percent = Math.min(1, Math.max(0, (height - rect.top) / available));
+    const active = links.findLast((item) => item.offset + rect.top <= height + 76)?.link;
     bar.classList.toggle("stuck", sticky);
-    const available = Math.max(1, rect.height - window.innerHeight + bar.offsetHeight);
-    const percent = Math.min(1, Math.max(0, (bar.offsetHeight - rect.top) / available));
     if (meter) meter.style.transform = `scaleX(${percent})`;
-    let active: HTMLAnchorElement | undefined;
-    for (const item of links) {
-      if (item.heading && item.heading.getBoundingClientRect().top <= bar.offsetHeight + 76)
-        active = item.link;
-    }
     if (current !== active) {
       current?.removeAttribute("aria-current");
       active?.setAttribute("aria-current", "location");
@@ -105,10 +89,18 @@ function trackReading() {
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(update);
   };
-  update();
-  window.addEventListener("resize", schedule);
+  // Measure all headings on reflow, then only read the article bounds on scroll.
+  const measure = () => {
+    const top = body.getBoundingClientRect().top;
+    for (const item of links) {
+      if (item.heading) item.offset = item.heading.getBoundingClientRect().top - top;
+    }
+    schedule();
+  };
+  measure();
+  window.addEventListener("resize", measure);
   window.addEventListener("scroll", schedule, { passive: true });
-  new ResizeObserver(schedule).observe(body);
+  new ResizeObserver(measure).observe(body);
 }
 trackReading();
 

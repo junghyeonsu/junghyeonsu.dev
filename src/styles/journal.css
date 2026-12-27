@@ -11,6 +11,9 @@
   --measure: 42rem;
   --bleed: 62rem;
   --edge: clamp(1.25rem, 5vw, 4rem);
+  --ease-june: cubic-bezier(.2, .75, .2, 1);
+  --panel-shadow: 0 2px 5px #24150108, 0 10px 26px -6px #24150114, 0 26px 60px -18px #2415011a;
+  color-scheme: light;
 }
 .dark {
   --paper: #191918;
@@ -21,6 +24,8 @@
   --inset: #262624;
   --accent: #ff9479;
   --signal: #aaa9a5;
+  --panel-shadow: 0 3px 10px #0002, 0 18px 46px -8px #0005;
+  color-scheme: dark;
 }
 .journal-page {
   --shell: var(--measure);
@@ -36,6 +41,30 @@
 .shell {
   width: min(100% - 2 * var(--edge), var(--shell, 67.5rem));
   margin-inline: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(post-cover) {
+    animation-duration: .36s;
+    animation-timing-function: var(--ease-june);
+    overflow: clip;
+    border-radius: .48rem;
+  }
+  ::view-transition-old(post-cover),
+  ::view-transition-new(post-cover) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* Keep the outgoing cover behind its higher-resolution replacement as it loads. */
+  ::view-transition-old(post-cover):not(:only-child) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(post-cover):not(:only-child) {
+    animation: cover-in .2s .1s ease both;
+    mix-blend-mode: normal;
+  }
+  @keyframes cover-in { from { opacity: 0; } }
 }
 :focus-visible {
   outline: 2px solid currentColor;
@@ -55,9 +84,6 @@
   transform: none;
 }
 .journal-header {
-  position: relative;
-  top: 0;
-  z-index: 20;
   background: var(--paper);
   color: var(--ink);
 }
@@ -76,6 +102,8 @@
 }
 .journal-page:has(.projects-index) .journal-header {
   position: sticky;
+  top: 0;
+  z-index: 20;
 }
 .signature {
   display: flex;
@@ -102,7 +130,7 @@
   color: var(--soft);
 }
 .journal-header nav [aria-current] {
-  color: currentColor;
+  color: var(--ink);
   font-weight: 680;
 }
 .header-tools {
@@ -144,72 +172,173 @@
 html:has(dialog[open]) {
   overflow: hidden;
 }
-#post-search {
+[data-menu] > :last-child {
+  position: absolute;
+  right: 0;
+  top: calc(100% + .5rem);
+  z-index: 4;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--paper);
-  color: var(--ink);
-  width: min(36rem, 100% - 24px);
+  border: 1px solid var(--rule);
+  box-shadow: var(--panel-shadow);
+  border-radius: .95rem;
+}
+[data-menu][data-above] > :last-child {
+  top: auto;
+  bottom: calc(100% + .5rem);
+}
+[data-menu] [aria-current] {
+  font-weight: 660;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, var(--paper));
+}
+[data-menu] :is(button, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+#post-search {
+  --pad: 1.35rem;
+  width: min(37rem, 100% - 2 * var(--edge));
   max-width: none;
-  max-height: min(80dvh, 40rem);
+  max-height: min(76dvh, 40rem);
   margin: min(12dvh, 7rem) auto auto;
   padding: 0;
-  border-radius: 16px;
-  box-shadow: 0 20px 80px #0002;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 1.25rem;
+  box-shadow: 0 0 0 1px #8882, 0 5px 18px #0001, 0 22px 80px #0003;
+  overflow: hidden;
+  letter-spacing: -.018em;
 }
-#post-search[open] {
-  display: flex;
-  flex-direction: column;
-}
-#post-search::backdrop {
-  background: rgb(16 16 16 / 42%);
-}
+#post-search[open] { display: flex; flex-direction: column; }
+#post-search::backdrop { background: #1615124f; backdrop-filter: blur(6px); }
 #post-search form {
   display: flex;
   align-items: center;
-  padding: 0.5rem 0.875rem 0.5rem 1.4rem;
-  border-block-end: 1px solid var(--rule);
+  padding: .78rem .75rem .78rem var(--pad);
+  gap: .85rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--soft);
+}
+#post-search svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  flex-shrink: 0;
 }
 #post-search input {
   flex: 1;
+  width: 0;
   min-width: 0;
+  min-height: 42px;
+  color: var(--ink);
+  caret-color: var(--accent);
   font-size: 1.12rem;
-  line-height: 1.6;
+  line-height: 1.5;
+  letter-spacing: -.025em;
+  appearance: none;
 }
-#post-search input:focus-visible {
-  outline-offset: 2px;
-  outline-color: var(--accent);
-}
+#post-search input::placeholder { color: var(--quiet); }
+#post-search input:focus-visible { outline: none; }
+#post-search input::-webkit-search-cancel-button { display: none; }
+#post-search input:placeholder-shown + button { display: none; }
+#post-search form:focus-within > svg { color: var(--accent); }
 #post-search button {
-  color: var(--soft);
-  min-height: 44px;
-  min-width: 44px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 44px;
+  width: 44px;
+  border-radius: .52rem;
+  font-size: .9rem;
+  font-weight: 560;
 }
-#post-search p {
-  color: var(--soft);
-  padding: 1rem 1.4rem 0.6rem;
-  font-size: 0.875rem;
-}
-.search-matches {
-  padding: 0 1rem 1rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.search-matches a {
+#post-search [data-reset-query] { margin-inline: -.5rem -.25rem; color: var(--quiet); }
+#post-search [data-reset-query] svg { stroke-width: 1.4; }
+.search-info {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  padding: 0.75rem 0.5rem;
-  border-radius: 6px;
-  gap: 1.5rem;
-  line-height: 1.55;
+  align-items: center;
+  padding: 1rem var(--pad) .6rem;
+  gap: .5rem;
+  color: var(--quiet);
+  font-size: .86rem;
+  font-weight: 520;
+  word-break: keep-all;
+}
+.search-info span {
+  display: inline-flex;
+  gap: .22rem;
+  align-items: center;
+  font-size: .78rem;
+  white-space: nowrap;
+}
+.search-info kbd {
+  display: inline-grid;
+  place-items: center;
+  padding: .12rem .26rem;
+  line-height: 1.1;
+  border: 1px solid var(--rule);
+  border-radius: .3rem;
+  font-family: inherit;
+}
+.search-info kbd:nth-child(n + 3) { margin-left: .65rem; }
+.search-matches {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: .5rem;
+  padding: 0 .65rem .65rem;
+}
+.search-matches a {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) max-content;
+  align-items: center;
+  min-height: 3.4rem;
+  padding: .65rem calc(var(--pad) - .65rem);
+  gap: .95rem;
+  border-radius: .68rem;
+  font-weight: 515;
+  line-height: 1.45;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-.search-matches time {
-  color: var(--soft);
-  font-size: 0.875rem;
+.search-matches img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: .35rem;
+  background: var(--inset);
 }
-.search-matches a:focus-visible {
-  outline-offset: -2px;
+.search-matches span { grid-column: 2; }
+.search-matches mark { background: none; color: var(--accent); font-weight: 690; }
+.search-matches small { display: block; margin-top: .18rem; color: var(--accent); font-size: .8rem; }
+.search-matches time {
+  color: var(--quiet);
+  font-size: .84rem;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.search-matches a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--inset); }
+@media (max-width: 40rem), (pointer: coarse) {
+  .search-info span { display: none; }
+  #post-search {
+    --pad: 1rem;
+    width: calc(100% - 1.5rem);
+    margin-top: max(1rem, env(safe-area-inset-top));
+    max-height: calc(min(100dvh, var(--available, 100dvh)) - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    border-radius: 1rem;
+  }
+  #post-search input { font-size: 1rem; }
+  #post-search form { padding: .5rem .4rem .5rem var(--pad); gap: .62rem; }
+  .search-info { padding-block: .8rem .45rem; }
+  .search-matches a { gap: .7rem; font-size: .94rem; grid-template-columns: 2.25rem minmax(0,1fr) max-content; }
+  .search-matches time { font-size: .8rem; }
+}
+@media (forced-colors: active) {
+  #post-search input:focus-visible { outline: 2px solid Highlight; }
 }
 .journal-footer .shell {
   gap: 1.5rem;
@@ -286,6 +415,7 @@ html:has(dialog[open]) {
 }
 @media (hover: hover) and (pointer: fine) {
   .header-tools button:hover,
+  #post-search button:hover,
   .search-matches a:hover {
     background: var(--inset);
   }
@@ -346,15 +476,15 @@ html:has(dialog[open]) {
     transform: scale(0.96);
   }
   .header-tools button {
-    transition: transform 130ms ease-out;
+    transition: background-color .18s, transform .18s var(--ease-june);
   }
-  #post-search[open] {
-    animation: search-open 0.17s ease-out both;
+  #post-search[open], [data-menu][open] > :last-child {
+    animation: panel-open .21s var(--ease-june);
   }
-  @keyframes search-open {
+  @keyframes panel-open {
     from {
       opacity: 0;
-      transform: translateY(-5px);
+      transform: translateY(-4px);
     }
   }
 }

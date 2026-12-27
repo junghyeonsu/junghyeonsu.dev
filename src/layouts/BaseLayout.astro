@@ -31,7 +31,7 @@ const siteTitle = title ? `${title} | ${author}` : author;
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html id="top" lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <!-- Both pages must opt in before the first paint, even with cold CSS caches. -->
@@ -106,7 +106,6 @@ const siteTitle = title ? `${title} | ${author}` : author;
     {includeDrafts || noindex ? <meta name="robots" content="noindex,nofollow" /> : analytics && <Analytics />}
   </head>
   <body
-    id="top"
     class:list={[
       "min-h-screen bg-background text-foreground antialiased",
       { "journal-page": journal },

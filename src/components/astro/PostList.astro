@@ -4,13 +4,14 @@ import { dateKey, type Post, postUrl } from "@/lib/posts";
 
 interface Props {
   posts: Post[];
+  aboveFold?: boolean;
 }
-const { posts } = Astro.props;
+const { posts, aboveFold = false } = Astro.props;
 ---
 
 <ol class="post-list">
   {
-    posts.map((post) => {
+    posts.map((post, index) => {
       const { title, thumbnail, createdAt } = post.data;
       const date = dateKey(createdAt);
       return (
@@ -18,7 +19,9 @@ const { posts } = Astro.props;
           <a href={postUrl(post)}>
             <span class="row-picture" aria-hidden="true">
               {thumbnail && (
-                <Image src={thumbnail} width={144} height={108} fit="cover" alt="" loading="lazy" />
+                <Image src={thumbnail} width={144} height={108} fit="cover" alt=""
+                  loading={aboveFold && index < 4 ? "eager" : "lazy"}
+                />
               )}
             </span>
             <span class="row-title">{title}</span>

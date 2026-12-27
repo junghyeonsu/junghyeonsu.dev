@@ -17,6 +17,7 @@ import {
 } from "@/lib/posts";
 import "@/styles/archive.css";
 import PostList from "./PostList.astro";
+import PostTransition from "./PostTransition.astro";
 import Profile from "./Profile.astro";
 
 interface Props {
@@ -53,6 +54,7 @@ const draft = isDraft(post);
   image={thumbnail?.src}
   lang={locale}
 >
+  <PostTransition slot="head" target="article-heading" />
   {
     counterpart && (
       <Fragment slot="head">
@@ -67,7 +69,7 @@ const draft = isDraft(post);
     )
   }
   <article class="essay">
-    <div class="article-heading measure">
+    <div class="article-heading measure" id="article-heading">
       <div class="headline">
         <div class="topics">
           {draft && <span>{en ? "Draft" : "초안"}</span>}
@@ -91,7 +93,7 @@ const draft = isDraft(post);
             type="button"
             aria-label={en ? "View cover" : "표지 크게 보기"}
           >
-            <Image src={thumbnail} width={420} alt="" loading="eager" />
+            <Image src={thumbnail} width={420} alt="" loading="eager" fetchpriority="high" />
           </button>
         )
       }
@@ -104,15 +106,18 @@ const draft = isDraft(post);
           >
           <span>{readingTime(post)}</span>
         </div>
-        <a class="jump-top" href="#top" aria-label={en ? "Back to top" : "맨 위로"}>{title}</a>
+        <a class="jump-top" href="#top" aria-label={en ? "Back to top" : "맨 위로"}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7M12 4v16" /></svg>
+          <span>{title}</span>
+        </a>
         {
           pieces.length > 0 && (
-            <details class="contents">
-              <summary>
+            <details class="article-contents" data-menu>
+              <summary aria-label={tocLabel}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M8 6h13M8 12h13M8 18h13M3 6h.2M3 12h.2M3 18h.2" />
                 </svg>
-                {tocLabel}
+                <span>{tocLabel}</span>
               </summary>
               <nav aria-label={tocLabel}>
                 {pieces.map((h) => (
@@ -124,7 +129,7 @@ const draft = isDraft(post);
             </details>
           )
         }
-        <details class="reading-prefs" inert>
+        <details class="reading-prefs" data-menu inert>
           <summary aria-label={sizeLabel}
             ><span aria-hidden="true">{en ? "A" : "가"}</span><span aria-hidden="true"
               >{en ? "A" : "가"}</span
