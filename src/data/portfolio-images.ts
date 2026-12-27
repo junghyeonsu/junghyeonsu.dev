@@ -1,5 +1,4 @@
 import ai from "@/assets/portfolio/ai-direction.webp";
-import chat from "@/assets/portfolio/ai-tools.webp";
 import home from "@/assets/portfolio/asset-town-home.webp";
 import charts from "@/assets/portfolio/charts.webp";
 import color from "@/assets/portfolio/color.png";
@@ -12,7 +11,6 @@ import dark from "@/assets/portfolio/screen-dark.webp";
 import buttons from "@/assets/portfolio/seed-button-states.webp";
 import components from "@/assets/portfolio/seed-component-overview.webp";
 import seed from "@/assets/portfolio/seed-screen.webp";
-import hiring from "@/assets/portfolio/why-we-hired-a-design-engineer.webp";
 import type { Picture } from "@/lib/media";
 import sprouting from "../../content/design-system/sprouting/cover.webp";
 import type { work } from "./portfolio";
@@ -22,9 +20,6 @@ const photos = {
   assets: "/portfolio/asset-town-figma-plugin.webp",
   storage: "/portfolio/asset-storage-figma-plugin.webp",
   form: "/portfolio/karrot-form.webp",
-  season1: "/portfolio/number-game-season-1.webp",
-  season2: "/portfolio/number-game-season-2.webp",
-  brand: "/portfolio/daangn-rebranding-landing-page.webp",
 } as const;
 
 export const covers = {
@@ -39,10 +34,6 @@ export const covers = {
   "seed-react": sprouting,
   migration,
   charts,
-  answers: chat,
-  campaigns: photos.season1,
-  rebrand: photos.brand,
-  hiring,
 } satisfies Record<keyof typeof work, Picture>;
 
 export const workGalleries = (en: boolean) => ({
@@ -184,48 +175,6 @@ export const workGalleries = (en: boolean) => ({
       alt: en
         ? "Directional road signs and an orange SEED sign against a blue sky."
         : "파란 하늘 아래 방향이 다른 표지판과 주황색 SEED 팻말이 하나의 기둥에 붙어 있는 사진",
-    },
-  ],
-  hiring: [
-    {
-      id: "e-design-engineer",
-      image: hiring,
-      caption: en
-        ? "Cover of the SEED team’s hiring story"
-        : "디자인 엔지니어를 채용한 이유 · SEED 팀의 글 표지",
-      alt: en
-        ? "A red brick wall painted with the question “What is a design engineer?”"
-        : "붉은 벽돌 담에 흰 글씨로 디자인 엔지니어란 무엇인지 묻는 사진",
-    },
-  ],
-  games: [
-    {
-      id: "e-number-game-season1",
-      alt: en
-        ? "In season one, confetti and a pixel puppy celebrate a correct guess of five."
-        : "숫자게임 시즌 1에서 정답 5를 맞히자 색종이와 픽셀 강아지가 등장한 화면",
-      image: photos.season1,
-      caption: en ? "Number Game · Season one" : "숫자게임 · 시즌 1",
-    },
-    {
-      id: "e-number-game-season2",
-      alt: en
-        ? "In season two, a hint above the number nine suggests a lower guess."
-        : "숫자게임 시즌 2에서 숫자 9 위에 조금 낮춰 보라는 힌트가 나타난 화면",
-      image: photos.season2,
-      caption: en ? "Number Game · Season two" : "숫자게임 · 시즌 2",
-    },
-  ],
-  brand: [
-    {
-      id: "e-landing-page",
-      alt: en
-        ? "The new orange Karrot wordmark in Korean, framed by colorful shapes."
-        : "다채로운 도형이 가장자리를 감싸고 가운데 주황색 당근 로고가 놓인 첫 화면",
-      image: photos.brand,
-      caption: en
-        ? "Karrot’s new name · Campaign homepage"
-        : "당근의 새 이름을 소개하는 캠페인 첫 화면",
     },
   ],
 });

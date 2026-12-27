@@ -52,9 +52,7 @@ const pictures = await Promise.all(
   }
   /* Give the two plugin windows equal height without trimming the UI. */
   [data-group="assets"] { grid-template-columns: minmax(0, 1.43fr) minmax(0, 1fr); }
-  [data-group="games"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-group="surveys"] { max-width: 13.25rem; margin-inline: auto; }
-  [data-group="games"] { max-width: 29rem; margin-inline: auto; }
   [data-group="buttons"] { max-width: 23rem; margin-inline: auto; }
   a { min-width: 0; display: grid; align-content: start; gap: .65rem; cursor: zoom-in; }
   .work-image {
@@ -114,9 +112,6 @@ const pictures = await Promise.all(
     [data-group="follow"] img { max-height: 16rem; }
     [data-group="surveys"] img { max-height: 16rem; }
     [data-group="buttons"] img { max-height: 12rem; }
-    [data-group="charts"] img { max-height: 19rem; }
-    [data-group="games"] img { max-height: 6rem; }
-    [data-group="brand"] img { max-height: 5.25rem; }
     .caption { font-size: 8pt; }
     .caption svg { display: none; }
   }

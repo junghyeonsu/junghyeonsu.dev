@@ -58,9 +58,4 @@ export const work = {
   charts: { period: "2026 – Present" },
   "seed-react": { period: "2024 – Present" },
   migration: { period: "2024 – 2025" },
-
-  answers: { period: "2026" },
-  hiring: { period: "2026" },
-  campaigns: { period: "2025.06 – 2026.01" },
-  rebrand: { period: "2023.08 – 2023.09" },
 } as const;

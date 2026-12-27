@@ -488,9 +488,6 @@
 #work-atlas .work-cover img { width: 215%; translate: -74.6% -21.5%; }
 #work-seed-site .work-cover img { scale: 1.25; }
 #work-charts .work-cover img { width: 438%; translate: -37.8% -19.2%; }
-#work-campaigns .work-cover img { object-position: 50% 65%; scale: 1.2; }
-#work-rebrand .work-cover img { object-fit: contain; }
-#work-rebrand .work-cover { background: white; }
 
 /* Talks and contact links */
 .portfolio-content > ul { list-style: none; padding: 0; margin: 0; }
@@ -564,14 +561,14 @@
   .portfolio-content > h3 { margin: 1rem 0 .15rem; break-after: avoid; }
   .work-brief { display: none; }
   .portfolio-content > p { max-width: calc(100% - 9rem); line-height: 1.5; }
-  .portfolio-content > ul li { padding-block: .15rem; line-height: 1.38; break-inside: avoid; }
-  .portfolio-content #contact, .portfolio-content #contact + ul { margin-top: .75rem; }
+  .portfolio-content > ul li { padding-block: .22rem; line-height: 1.4; break-inside: avoid; }
+  .portfolio-content #contact, .portfolio-content #contact + ul { margin-top: 1rem; }
   .portfolio-project, .career, .portfolio-content > ul { break-inside: avoid; }
   .portfolio-page h2, .portfolio-page summary, .work-heading { break-after: avoid; }
   .portfolio-project::details-content { content-visibility: visible; }
   .portfolio-content > h2, .work-heading { margin-top: 1rem; }
   .work-heading + h3 { margin-top: .55rem; }
-  .portfolio-content #speaking { margin-top: .85rem; }
+  .portfolio-content #speaking { margin-top: 1.35rem; }
   .portfolio-content > h3:not(:first-of-type), #work-follow, #work-surveys, #work-charts { break-before: page; }
   .portfolio-project .work-detail { padding-block: .12rem .72rem; line-height: 1.46; }
 
@@ -598,29 +595,17 @@
   #work-surveys .work-detail { grid-template-columns: minmax(0, 1fr) 9rem; column-gap: 1.5rem; }
 
   /* Print single screenshots next to their descriptions. */
-  :is(#work-follow, #work-seed-react, #work-migration, #work-hiring) .work-detail {
+  :is(#work-follow, #work-charts, #work-seed-react, #work-migration) .work-detail {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 32%;
     grid-template-rows: auto auto auto;
     column-gap: 1rem;
   }
-  :is(#work-follow, #work-seed-react, #work-migration, #work-hiring) .work-gallery {
+  :is(#work-follow, #work-charts, #work-seed-react, #work-migration) .work-gallery {
     grid-area: 1 / 2 / -1;
     align-self: center;
     margin: 0;
   }
-  #work-seed-react .evidence-gallery { grid-column: 1 / -1; }
-  :is(#work-answers, #work-campaigns, #work-rebrand, #work-hiring) .work-detail {
-    padding-bottom: .55rem;
-    line-height: 1.4;
-  }
-  :is(#work-campaigns, #work-rebrand) .work-detail {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 14rem;
-    align-items: center;
-    gap: 1.25rem;
-  }
-  :is(#work-campaigns, #work-rebrand) .work-gallery { margin: 0; }
   .portfolio-project summary { grid-template-columns: 2.5rem 1fr auto; grid-template-rows: auto; min-height: 0; padding-block: .52rem; gap: .75rem; }
   .portfolio-project h4 { font-size: 11pt; }
   .work-detail :is(p, ul) + :is(p, ul) { margin-top: .45rem; }
@@ -637,5 +622,11 @@
     margin: 0;
     padding: 0;
   }
+  /* Keep the developer links in one row so talks and contact details fit on the final page. */
+  #work-seed-react .evidence-gallery { grid-column: 1 / -1; }
+  #work-seed-react .evidence-card { flex-direction: row; align-items: center; gap: .6rem; }
+  #work-seed-react .evidence-preview { flex: none; width: 2.25rem; aspect-ratio: 1; border-radius: .4rem; }
+  #work-seed-react .evidence-preview svg { width: 65%; height: 65%; }
+  #work-seed-react .evidence-caption { font-size: 9pt; }
   .career-track, .work-cover, .evidence-preview { print-color-adjust: exact; }
 }
