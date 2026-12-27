@@ -20,6 +20,8 @@ const photos = {
   assets: "/portfolio/asset-town-figma-plugin.webp",
   storage: "/portfolio/asset-storage-figma-plugin.webp",
   form: "/portfolio/karrot-form.webp",
+  bread: "/portfolio/bread-game-season-2.webp",
+  brand: "/portfolio/daangn-rebranding-landing-page.webp",
 } as const;
 
 export const covers = {
@@ -34,6 +36,8 @@ export const covers = {
   "seed-react": sprouting,
   migration,
   charts,
+  growth: photos.bread,
+  rebrand: photos.brand,
 } satisfies Record<keyof typeof work, Picture>;
 
 export const workGalleries = (en: boolean) => ({
@@ -175,6 +179,60 @@ export const workGalleries = (en: boolean) => ({
       alt: en
         ? "Directional road signs and an orange SEED sign against a blue sky."
         : "파란 하늘 아래 방향이 다른 표지판과 주황색 SEED 팻말이 하나의 기둥에 붙어 있는 사진",
+    },
+  ],
+  bread: [
+    {
+      id: "e-bread-game-season1",
+      image: "/portfolio/bread-game-season-1.webp",
+      caption: en ? "Season 1" : "시즌 1",
+      alt: en
+        ? "Bread Game, season 1. Tiny loaves and +1 markers pop out of a large loaf."
+        : "식빵게임 시즌 1. 식빵을 누른 자리에 작은 빵과 +1 표시가 떠오르는 화면",
+    },
+    {
+      id: "e-bread-game-season2",
+      image: photos.bread,
+      caption: en ? "Season 2" : "시즌 2",
+      alt: en
+        ? "Bread Game, season 2. A fried egg sits on a loaf floating above the clouds."
+        : "식빵게임 시즌 2. 구름 위에 떠 있는 식빵에 달걀 프라이를 얹은 모습",
+    },
+    {
+      id: "e-bread-game-season3",
+      image: "/portfolio/bread-game-season-3.webp",
+      caption: en ? "Season 3" : "시즌 3",
+      alt: en
+        ? "Bread Game, season 3. Small golden pastries surround a large fish-shaped pastry in the snow."
+        : "식빵게임 시즌 3. 눈 내리는 밤에 황금빛 붕어빵이 작은 붕어빵에 둘러싸인 모습",
+    },
+  ],
+  numbers: [
+    {
+      id: "e-number-game-season1",
+      image: "/portfolio/number-game-season-1.webp",
+      caption: en ? "Season 1" : "시즌 1",
+      alt: en
+        ? "Number Game, season 1. Confetti and a pixel puppy celebrate a correct guess of five."
+        : "숫자게임 시즌 1. 정답 5를 맞히자 색종이와 픽셀 강아지가 나타난 화면",
+    },
+    {
+      id: "e-number-game-season2",
+      image: "/portfolio/number-game-season-2.webp",
+      caption: en ? "Season 2" : "시즌 2",
+      alt: en
+        ? "Number Game, season 2. A hint above the number nine suggests a lower guess."
+        : "숫자게임 시즌 2. 숫자 9 위에 조금 낮춰 보라는 힌트가 나타난 화면",
+    },
+  ],
+  brand: [
+    {
+      id: "e-landing-page",
+      image: photos.brand,
+      caption: en ? "The new Korean wordmark" : "새 이름을 소개한 캠페인 첫 화면",
+      alt: en
+        ? "Colorful shapes frame the new orange Korean wordmark, 당근."
+        : "주황색 당근 로고를 노랑, 초록, 분홍, 파랑 도형이 둘러싼 모습",
     },
   ],
 });

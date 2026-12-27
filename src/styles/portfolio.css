@@ -379,6 +379,23 @@
   #work-kapture .work-gallery { grid-area: 1 / 2 / 3; margin: 0; }
   #work-kapture .review-example { grid-column: 1 / -1; }
 }
+/* Line up the five seasons while keeping each game and its description together. */
+@media print, screen and (min-width: 39.01rem) {
+  .growth-games {
+    display: grid;
+    --season-gap: .65rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) .35rem repeat(2, minmax(0, 1fr));
+    column-gap: var(--season-gap);
+  }
+  .growth-games section {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+  .growth-games section:first-child { grid-column: 1 / 4; }
+  .growth-games section:last-child { grid-column: 5 / -1; }
+  .growth-games p { align-self: start; }
+}
 .work-detail ul { list-style: disc; padding-left: 1.18rem; }
 .work-detail li::marker { color: var(--quiet); font-size: .85em; }
 .work-detail li + li { margin-top: .4rem; }
@@ -488,6 +505,9 @@
 #work-atlas .work-cover img { width: 215%; translate: -74.6% -21.5%; }
 #work-seed-site .work-cover img { scale: 1.25; }
 #work-charts .work-cover img { width: 438%; translate: -37.8% -19.2%; }
+#work-growth .work-cover img { object-position: 50% 70%; }
+#work-rebrand .work-cover { background: white; }
+#work-rebrand .work-cover img { object-fit: contain; }
 
 /* Talks and contact links */
 .portfolio-content > ul { list-style: none; padding: 0; margin: 0; }
@@ -595,13 +615,13 @@
   #work-surveys .work-detail { grid-template-columns: minmax(0, 1fr) 9rem; column-gap: 1.5rem; }
 
   /* Print single screenshots next to their descriptions. */
-  :is(#work-follow, #work-charts, #work-seed-react, #work-migration) .work-detail {
+  :is(#work-follow, #work-seed-react, #work-migration, #work-rebrand) .work-detail {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 32%;
     grid-template-rows: auto auto auto;
     column-gap: 1rem;
   }
-  :is(#work-follow, #work-charts, #work-seed-react, #work-migration) .work-gallery {
+  :is(#work-follow, #work-seed-react, #work-migration, #work-rebrand) .work-gallery {
     grid-area: 1 / 2 / -1;
     align-self: center;
     margin: 0;
@@ -622,7 +642,7 @@
     margin: 0;
     padding: 0;
   }
-  /* Keep the developer links in one row so talks and contact details fit on the final page. */
+  /* Leave space for the full chart sheet above the developer links. */
   #work-seed-react .evidence-gallery { grid-column: 1 / -1; }
   #work-seed-react .evidence-card { flex-direction: row; align-items: center; gap: .6rem; }
   #work-seed-react .evidence-preview { flex: none; width: 2.25rem; aspect-ratio: 1; border-radius: .4rem; }
