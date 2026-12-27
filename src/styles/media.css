@@ -288,6 +288,9 @@
   object-fit: contain;
   cursor: zoom-in;
 }
+/* Full-page captures open at reading width and scroll from the top. */
+.viewer-photo.full-page { align-items: flex-start; }
+.viewer-photo.full-page img { max-height: none; height: auto; }
 .viewer-photo.actual-size img {
   max-width: none;
   max-height: none;

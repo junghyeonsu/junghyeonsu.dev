@@ -1,0 +1,260 @@
+---
+import { getImage } from "astro:assets";
+import { projectTours } from "@/data/portfolio-tours";
+import { dimensionsOf, urlOf } from "@/lib/media";
+
+const en = Astro.url.pathname.startsWith("/en/");
+const tours = projectTours(en);
+interface Props {
+  group: keyof typeof tours;
+}
+const { group } = Astro.props;
+const { name, screens } = tours[group];
+const slides = await Promise.all(
+  screens.map(async ({ image, ...info }) => {
+    const src = urlOf(image);
+    const preview = async (width: number) =>
+      typeof image === "string" || image.width <= width
+        ? src
+        : (await getImage({ src: image, width, format: "webp", quality: width < 200 ? 80 : 90 }))
+            .src;
+    const [large, small] = await Promise.all([preview(1344), preview(144)]);
+    return { ...info, src, large, small, ...(await dimensionsOf(image)) };
+  }),
+);
+---
+
+<div class="work-gallery work-tour" data-zoom-group data-group={group} role="group" aria-label={name}
+  aria-roledescription={en ? "carousel" : "사진 모음"}>
+  <div class="tour-slides">
+    {slides.map((slide, i) => (
+      <figure>
+        <a id={slide.id} class="no-underline work-image" draggable="false" href={slide.src} target="_blank" rel="noopener"
+          data-zoom-src={slide.src} data-zoom-alt={slide.alt}
+          aria-label={(en ? "Enlarge image — " : "사진 크게 보기 · ") + slide.title}>
+          <img src={slide.large} width={slide.width} height={slide.height} alt={slide.alt} loading="lazy" decoding="async" draggable="false" />
+          <span class="magnifier" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <circle cx="8.5" cy="8.5" r="6" /><path d="m13 13 4.4 4.4M6 8.5h5M8.5 6v5" />
+            </svg>
+          </span>
+        </a>
+        <figcaption class="caption">
+          <div class="tour-heading">
+            <strong>{slide.title}</strong>
+            {"sample" in slide && slide.sample && <span class="tour-sample">{en ? "Sample data" : "예시 데이터"}</span>}
+            <span class="tour-count">{i + 1} / {slides.length}</span>
+          </div>
+          <span class="tour-description">{slide.caption}</span>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+  <div class="tour-controls" hidden>
+    <button class="tour-arrow" type="button" data-direction="-1" aria-label={en ? "Previous screen" : "이전 화면"}>
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12 4 6 10l6 6" /></svg>
+    </button>
+    <div class="tour-thumbs">
+      {slides.map((slide, i) => (
+        <button type="button" aria-pressed={i === 0 ? "true" : "false"} aria-label={`${i + 1} / ${slides.length} · ${slide.title}`} title={slide.title}>
+          <img src={slide.small} width="72" height="48" alt="" loading="lazy" decoding="async" />
+        </button>
+      ))}
+    </div>
+    <button class="tour-arrow" type="button" data-direction="1" aria-label={en ? "Next screen" : "다음 화면"}>
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="m8 4 6 6-6 6" /></svg>
+    </button>
+    <span class="sr-only" role="status" aria-atomic="true"></span>
+  </div>
+</div>
+
+<style>
+  .work-tour {
+    min-width: 0;
+    margin: 1.4rem 0 .25rem;
+    line-height: 1.55;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .tour-slides { display: grid; gap: 1.35rem; }
+  figure { margin: 0; min-width: 0; }
+  .work-image {
+    position: relative;
+    display: grid;
+    cursor: zoom-in;
+    border-radius: .92rem;
+    overflow: hidden;
+    background: white;
+    isolation: isolate;
+  }
+  .work-image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 1px #2415011a;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .work-image img { display: block; width: 100%; height: auto; }
+  .magnifier {
+    position: absolute;
+    right: .7rem;
+    bottom: .7rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: 0 2px 10px #22150814, 0 0 0 1px #17171712;
+    color: #21201e;
+    background: #ffffffef;
+  }
+  .caption { margin-top: .9rem; font-size: .91rem; line-height: 1.6; text-wrap: pretty; }
+  .tour-heading { display: flex; align-items: baseline; gap: .45rem; margin-bottom: .2rem; }
+  strong { font-size: 1rem; color: var(--ink); font-weight: 670; line-height: 1.4; letter-spacing: -.026em; }
+  .tour-sample {
+    padding: .08rem .4rem;
+    background: var(--inset);
+    color: var(--soft);
+    border-radius: .38rem;
+    font-size: .74rem;
+    font-weight: 570;
+    white-space: nowrap;
+  }
+  .tour-count {
+    margin-left: auto;
+    color: var(--quiet);
+    font-size: .82rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  @media screen {
+    /* Reserve a single slide on the first paint, including deep links. */
+    .work-tour .tour-slides {
+      display: flex;
+      position: relative;
+      gap: 1rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+    }
+    [data-ready] .tour-slides { scrollbar-width: none; }
+    .work-tour figure { flex: 0 0 100%; scroll-snap-align: start; }
+    .work-tour .work-image { aspect-ratio: 1.5; }
+    .work-tour .work-image img { position: absolute; inset: 0; height: 100%; object-fit: contain; }
+    :is(#e-atlas-apps, #e-atlas-sites, #e-atlas-regions) { background: #f5f5f5; }
+    /* The full app frame remains available through the zoom link. */
+    .work-tour #e-asset-town-home img { scale: 1.5; transform-origin: 50% 34%; }
+    .work-tour #e-atlas-path { background: #f6f6f6; }
+    .work-tour #e-atlas-path img { scale: 1.26; transform-origin: 50% 116%; clip-path: inset(36.5% 4.5% 9.3%); }
+    #e-asset-town-library { background: #e2eeea; }
+    #e-asset-town-library img { width: 100%; height: 91%; top: 4.5%; }
+    [data-group="admin"] .work-image { background: #faf8f6; }
+    /* Paint focus above both the photo and the zoom affordance, inside the scrollport. */
+    .work-tour .work-image:focus-visible { outline: none; }
+    .work-tour .work-image:focus-visible::after {
+      outline: 3px solid var(--accent);
+      outline-offset: -3px;
+      box-shadow: inset 0 0 0 5px var(--paper);
+    }
+    .tour-slides[data-dragging] { scroll-snap-type: none; }
+    .tour-slides[data-dragging] a { cursor: grabbing; }
+    .tour-slides a { user-select: none; -webkit-user-drag: none; }
+    .tour-controls:not([hidden]) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(.25rem, 1vw, .75rem);
+      margin-top: .68rem;
+    }
+    .tour-thumbs {
+      display: flex;
+      position: relative;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      gap: .16rem;
+      padding: .2rem 0;
+    }
+    button {
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      border-radius: .65rem;
+      flex: none;
+    }
+    .tour-arrow {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 50%;
+      color: var(--ink);
+      background: var(--inset);
+    }
+    .tour-arrow svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .tour-thumbs button {
+      position: relative;
+      width: 4.08rem;
+      height: 2.92rem;
+      padding: .24rem;
+      box-shadow: inset 0 0 0 2px transparent;
+    }
+    .tour-thumbs img {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border-radius: .42rem;
+      object-fit: cover;
+      outline: 1px solid #100c0821;
+      outline-offset: -1px;
+    }
+    .tour-thumbs button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
+    @media (forced-colors: active) {
+      .tour-thumbs button[aria-pressed="true"] { border: 2px solid ButtonText; }
+    }
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+    @media (hover: hover) {
+      .tour-thumbs button:hover:not([aria-pressed="true"]) { box-shadow: inset 0 0 0 2px var(--rule); }
+      .tour-arrow:hover { background: var(--ink); color: var(--paper); }
+      .work-image:hover .magnifier { background: #21201e; color: #fff; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      button, .magnifier { transition: color .16s, background-color .16s, box-shadow .16s, transform .16s; }
+      button:active { transform: scale(.95); }
+    }
+    @media (max-width: 43rem) {
+      .tour-thumbs { --slots: 6; scroll-snap-type: x mandatory; }
+      .tour-thumbs button {
+        width: min(4.08rem, calc((100% + .16rem) / var(--slots) - .16rem));
+        scroll-snap-align: start;
+      }
+    }
+    @media (max-width: 32rem) { .tour-thumbs { --slots: 5; } }
+    @media (max-width: 27rem) { .tour-thumbs { --slots: 4; } }
+    @media (max-width: 22rem) { .tour-thumbs { --slots: 3; } }
+    @media (max-width: 31rem) {
+      .caption { font-size: .88rem; margin-top: .76rem; }
+      strong { font-size: .96rem; }
+      .magnifier { width: 1.75rem; right: .45rem; bottom: .45rem; }
+      .magnifier svg { width: 15px; }
+      .tour-heading { gap: .35rem; }
+    }
+  }
+  @media screen and (scripting: none) {
+    .work-tour .tour-slides { display: grid; overflow: visible; }
+  }
+  @media print {
+    .work-tour { margin: .7rem 0; }
+    .tour-controls, .magnifier, .tour-description, .tour-count { display: none; }
+    .tour-slides { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+    .work-image { border-radius: .35rem; aspect-ratio: 1.48; }
+    .work-image img { position: absolute; inset: 0; height: 100%; object-fit: contain; }
+    .caption { margin-top: .2rem; }
+    .tour-heading { justify-content: center; text-align: center; flex-wrap: wrap; gap: .12rem; }
+    strong { font-size: 8pt; font-weight: 590; }
+    .tour-sample { font-size: 7pt; padding: 0; }
+    [data-group="library"] .tour-slides { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; }
+  }
+</style>

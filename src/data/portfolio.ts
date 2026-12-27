@@ -55,7 +55,7 @@ export const work = {
   "seed-site": { period: "2026" },
   "seed-lynx": { period: "2026 – Present" },
   "seed-doctor": { period: "2026 – Present" },
-  charts: { period: "2026" },
+  charts: { period: "2026 – Present" },
   "seed-react": { period: "2024 – Present" },
   migration: { period: "2024 – 2025" },
 

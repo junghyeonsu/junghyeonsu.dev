@@ -26,16 +26,19 @@ function initViewer() {
   let returnTo: HTMLElement | undefined;
   let index = 0;
   const zoom = (on: boolean) => {
+    const fullPage = viewer.classList.contains("full-page");
+    const position = viewer.scrollTop / Math.max(1, viewer.scrollHeight - viewer.clientHeight);
     toggle.setAttribute("aria-pressed", String(on));
     viewer.classList.toggle("actual-size", on);
     viewer.scrollLeft = (viewer.scrollWidth - viewer.clientWidth) / 2;
-    viewer.scrollTop = (viewer.scrollHeight - viewer.clientHeight) / 2;
+    viewer.scrollTop = (viewer.scrollHeight - viewer.clientHeight) * (fullPage ? position : 0.5);
   };
   const show = (n: number) => {
     index = (n + items.length) % items.length;
     const source = items[index];
     anchor.href = image.src = source.dataset.zoomSrc ?? source.getAttribute("href") ?? "";
     image.alt = source.dataset.zoomAlt ?? "";
+    viewer.classList.toggle("full-page", source.dataset.zoomSingle === "page");
     title.textContent = (items.length > 1 ? `${index + 1} / ${items.length}　` : "") + image.alt;
     for (const b of buttons) b.hidden = items.length < 2;
     zoom(false);
@@ -58,10 +61,13 @@ function initViewer() {
           );
       show(items.indexOf(item));
       dialog.showModal();
+      if (item.dataset.zoomSingle === "page") viewer.scrollTop = 0;
     });
   }
   dialog.addEventListener("close", () => {
-    const target = returnTo ?? items[index];
+    // A carousel can bring the last screen viewed into the same spot as its opener.
+    const sameGroup = returnTo?.closest("[data-zoom-group]")?.contains(items[index]);
+    const target = sameGroup ? items[index] : (returnTo ?? items[index]);
     if (target?.closest("[data-zoom-track]")) target.focus({ preventScroll: true });
     returnTo = undefined;
   });

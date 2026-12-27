@@ -7,10 +7,12 @@ updatedAt: "2026/12/27"
 featured: false
 ---
 
+import AtlasCaptures from "@/components/portfolio/AtlasCaptures.astro";
 import AnswerExample from "@/components/portfolio/AnswerExample.astro";
 import PressExample from "@/components/portfolio/PressExample.astro";
 import ReviewExample from "@/components/portfolio/ReviewExample.astro";
 import WorkGallery from "@/components/portfolio/WorkGallery.astro";
+import WorkTour from "@/components/portfolio/WorkTour.astro";
 
 ### 동료를 위한 도구
 
@@ -18,7 +20,7 @@ import WorkGallery from "@/components/portfolio/WorkGallery.astro";
 
 [Asset Town](/posts/asset-town-introduction/)은 당근의 모든 에셋을 한곳에서 만들고 관리하는 플랫폼이에요. 2023년에 일러스트와 모션을 모으려고 기획하고 개발했어요. 지금은 아이콘 작업대와 에셋 창고를 갖췄고, 최근에는 제가 만든 아이콘 배포 도구 [Icona](#work-icons)도 통합됐어요.
 
-<WorkGallery group="library" />
+<WorkTour group="library" />
 
 <section>
 <h5 id="work-icon-workbench">AI로 아이콘을 만들고 검수하기</h5>
@@ -31,9 +33,9 @@ Slack에서 AI에게 아이콘을 그려 달라고 하고 같은 대화에서 �
 <section>
 <h5 id="work-icons">아이콘 배포 자동화와 Icona</h5>
 
-Figma에서 아이콘을 고칠 때마다 플랫폼별로 파일을 내려받고 이름을 맞추는 일을 줄이려고 [Icona](https://github.com/daangn/icona)를 만들었어요. 단색과 다색 아이콘을 나눠 React와 Vue에서 쓸 수 있게 하고 iOS와 Android에도 같은 아이콘이 반영되도록 했어요.
+Figma에서 아이콘을 고칠 때마다 플랫폼별로 파일을 내려받고 이름을 맞추는 일을 줄이려고 [Icona](https://github.com/daangn/icona)를 만들었어요. 단색과 다색 아이콘 모두 Asset Town에서 관리해요. **React, Lynx, Vue** 등 프레임워크별 클라이언트 패키지와 **CDN**으로 제공하고, iOS와 Android에도 같은 아이콘을 반영해요.
 
-지금은 Asset Town에서 이름과 파일을 검사하고 담당자가 승인하면 배포돼요. 처음 시안을 요청한 대화에서 진행 상황도 볼 수 있어요. [첫 Figma 플러그인](/posts/quickly-apply-icons-that-exist-in-figma-to-your-dev-team/)과 [운영하며 남은 과제](/posts/about-icona-remaining-tasks/)를 글로 남겼어요.
+Asset Town이 이름과 파일을 검사한 뒤 담당자가 승인하면 배포해요. 요청한 Slack 대화에서 진행 상황도 볼 수 있어요. [첫 Figma 플러그인](/posts/quickly-apply-icons-that-exist-in-figma-to-your-dev-team/)과 [운영하며 남은 과제](/posts/about-icona-remaining-tasks/)를 글로 남겼어요.
 
 <WorkGallery group="icona" />
 </section>
@@ -45,7 +47,14 @@ Figma에서 아이콘을 고칠 때마다 플랫폼별로 파일을 내려받고
 
 <WorkGallery group="assets" />
 
-두 도구를 웹에서 통합해 Figma 권한이 없는 동료도 파일을 찾아 원하는 크기로 받을 수 있어요. 용량이 큰 모션은 가볍게 만들고 전송량이 많았던 파일부터 [Follow](#work-follow)로 교체를 제안했어요.
+두 도구를 웹에서 통합해 Figma 권한이 없는 동료도 파일을 찾아 원하는 크기로 받을 수 있어요.
+
+</section>
+
+<section>
+<h5>에셋 사용 통계</h5>
+
+[트래픽](#e-asset-town-traffic)을 보고 전송량이 큰 모션부터 가볍게 만들어 [Follow](#work-follow)로 교체를 제안했어요. [MCP 통계](#e-asset-town-mcp)에서는 에이전트가 자주 쓰는 도구와 검색 결과가 없는 비율을 확인해요.
 
 </section>
 
@@ -69,13 +78,19 @@ Atlas는 당근의 모든 제품 화면을 모아 두는 스크린 아카이브�
 
 <h5 id="work-screens">화면 지도와 갤러리</h5>
 
-같은 화면도 들어가는 길이 여러 개예요. 지도에서 경로를 따라가며 화면에 진입할 때의 전환 효과까지 볼 수 있어요. 스크롤이 긴 화면도 맨 아래까지 담아요.
+중고거래 글쓰기 화면을 찾으면 어디서 무엇을 눌러 들어왔는지, 다음에는 어떤 화면으로 갈 수 있는지 한눈에 보여요.
 
-갤러리에서는 운영체제, 다크 모드, 글자 크기에 따라 같은 화면이 어떻게 달라지는지 나란히 비교해요. 일본과 캐나다 앱을 추가했고, 웹에서는 데스크톱과 모바일 화면을 함께 볼 수 있어요.
+<WorkTour group="screens" />
 
-<WorkGallery group="screens" />
+일본과 캐나다 앱을 추가하고, 웹은 데스크톱과 모바일 화면을 함께 볼 수 있게 했어요. 같은 화면도 운영체제, 글자 크기, 다크 모드에 따라 나란히 비교해요. 공통 상단 바를 도입할 때는 동료가 Atlas에서 화면을 비교해 배경 옵션이 더 필요한 곳을 찾아냈어요.
 
-공통 상단 바를 도입할 때는 동료가 Atlas에서 앱 화면들을 비교했어요. 기본 상단 바를 그대로 쓸 수 있는 곳과 배경 옵션을 더 만들어야 하는 곳을 구분하는 데 썼어요.
+<h5 id="work-atlas-captures">진입 트랜지션과 긴 화면</h5>
+
+화면이 아래에서 올라왔는지, 옆으로 밀려 들어왔는지 알 수 있도록 진입하는 순간을 녹화해요. 한 번에 다 보이지 않는 긴 화면은 스크롤 끝까지 담아요.
+
+<AtlasCaptures />
+
+전환은 [FEConf 2026](https://junghyeonsu.github.io/feconf-2026-public/)에서 공개한 당근 앱 녹화예요. 긴 화면은 이 블로그의 [SEED 소개 페이지](/projects/seed/)를 모바일로 캡처한 예시예요.
 
 </ProjectSection>
 
@@ -93,7 +108,7 @@ Atlas는 당근의 모든 제품 화면을 모아 두는 스크린 아카이브�
 
 데이터팀과 함께 각 섹션과 문항까지 몇 명이 도달하고 어디서 이탈했는지 보여 주는 그래프를 만들었어요. 운영자는 조건에 맞는 답변만 Slack으로 받고 알림에 담을 내용도 직접 정할 수 있어요.
 
-<WorkGallery group="admin" />
+<WorkTour group="admin" />
 
 </ProjectSection>
 
@@ -149,9 +164,9 @@ SEED 2.0에서 SidePanel과 Accordion을 구현했어요. 기존 코드가 깨�
 
 </ProjectSection>
 
-<ProjectSection title="SEED Charts" project="charts" summary="SEED의 색상과 글꼴을 적용한 차트 라이브러리 시안">
+<ProjectSection title="SEED Charts" project="charts" summary="SEED의 색상과 글꼴을 적용한 공통 차트 라이브러리 개발">
 
-화면마다 그래프를 새로 그리지 않도록 공통 차트 라이브러리를 제안했어요. 다음 날 바로 팀원들이 만져 볼 수 있게 SEED의 색상과 글꼴로 여러 차트를 만들어 보여 줬어요.
+팀마다 같은 그래프를 처음부터 그리는 일을 줄이려고 공통 차트 라이브러리를 만들고 있어요. 처음 제안한 다음 날, 팀원들이 직접 만져 볼 수 있도록 SEED의 색상과 글꼴을 적용한 차트를 여러 개 만들어 갔어요.
 
 실제 차트를 같이 보니 구체적인 이야기가 나왔어요. 서울 지도에서 어색해 보이는 구 경계를 고쳤고, 여러 값 가운데 어떤 값에 당근의 주황색을 써서 시선을 모을지도 함께 논의했어요.
 

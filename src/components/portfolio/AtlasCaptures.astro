@@ -1,0 +1,212 @@
+---
+import video from "@/assets/portfolio/atlas-entry.mp4?url";
+import poster from "@/assets/portfolio/atlas-entry.webp";
+import longEn from "@/assets/portfolio/atlas-long-en.webp";
+import longKo from "@/assets/portfolio/atlas-long-ko.webp";
+
+const en = Astro.url.pathname.startsWith("/en/");
+const page = en ? longEn : longKo;
+const longAlt = en
+  ? "The complete mobile page for my SEED project"
+  : "이 블로그의 SEED 프로젝트 소개를 모바일 전체 길이로 캡처한 예시";
+const entry = en
+  ? "From All services to the tutoring screen in Karrot"
+  : "당근 앱의 전체 서비스에서 레슨·과외 첫 화면으로 전환하는 모습";
+---
+
+<div class="atlas-captures">
+  <figure>
+    <div class="device">
+      <video src={video} poster={poster.src} width={poster.width} height={poster.height} controls muted playsinline preload="none" aria-label={entry}></video>
+    </div>
+    <figcaption>
+      <button type="button" hidden data-play data-repeat={en ? "Replay" : "다시 재생"} data-pause={en ? "Pause" : "일시 정지"}>
+        <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="currentColor">
+          <path class="play" d="M4 2.87c0-.74.8-1.2 1.45-.83l8.22 5.13a.97.97 0 0 1 0 1.66l-8.22 5.13A.96.96 0 0 1 4 13.13Z" />
+          <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z" />
+        </svg>
+        <span>{en ? "Play transition" : "전환 재생"}</span>
+      </button>
+      <a class="no-underline" href={video} target="_blank" rel="noopener">{en ? "Play transition" : "전환 재생"}</a>
+    </figcaption>
+  </figure>
+  <figure class="long-page">
+    <div class="device scroll" tabindex="0" role="region" aria-label={en ? "Scroll through the full page" : "긴 화면 스크롤하기"}>
+      <img src={page.src} alt={longAlt} width={page.width} height={page.height} loading="lazy" decoding="async" />
+    </div>
+    <div class="overview" hidden style={`--ratio: ${page.width} / ${page.height}`}>
+      <img src={page.src} alt="" width={page.width} height={page.height} loading="lazy" decoding="async" />
+      <span></span>
+      <input type="range" min="0" max="100" value="0" aria-label={en ? "Scroll position in the page" : "긴 화면에서 볼 위치"} />
+    </div>
+    <figcaption>
+      <a class="no-underline" data-zoom-single="page" data-zoom-alt={longAlt} href={page.src} target="_blank" rel="noopener">
+        <svg aria-hidden="true" viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="7.5" cy="7.5" r="5.5"/><path d="m12 12 4 4M5 7.5h5M7.5 5v5" />
+        </svg>
+        {en ? "Full page" : "긴 화면 확대"}
+      </a>
+    </figcaption>
+  </figure>
+</div>
+
+<style>
+  .atlas-captures {
+    --space: clamp(.7rem, 3.5vw, 2.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr);
+    gap: var(--space);
+    padding: clamp(1.05rem, 4vw, 2rem) max(.65rem, calc(50% - 14.5rem)) .6rem;
+    margin-block: 1.35rem 1rem;
+    background: var(--inset);
+    border-radius: .95rem;
+  }
+  figure {
+    display: grid;
+    grid-template-rows: auto auto;
+    margin: 0;
+    min-width: 0;
+  }
+  .device, .overview { position: relative; overflow: hidden; }
+  .device {
+    width: 100%;
+    aspect-ratio: 400 / 884;
+    border-radius: 9% / 4.07%;
+    background: white;
+    box-shadow: 0 0 0 1px #17151212, 0 4px 13px #17151212;
+  }
+  img, video { display: block; width: 100%; height: auto; }
+  .long-page { grid-template-columns: minmax(0, 1fr) 22%; }
+  .scroll { overflow: auto; scrollbar-width: none; }
+  .scroll:focus-visible, .overview:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .scroll img { user-select: none; }
+  .overview {
+    grid-area: 1 / 2;
+    margin-left: 20%;
+    align-self: center;
+    height: auto;
+    aspect-ratio: var(--ratio);
+    max-height: 100%;
+    border-radius: .28rem;
+    background: white;
+    box-shadow: 0 0 0 1px #17151216;
+    cursor: ns-resize;
+  }
+  .overview img { position: absolute; inset: 0; height: 100%; }
+  .overview span {
+    position: absolute;
+    width: 100%;
+    height: var(--visible);
+    top: 0;
+    left: 0;
+    transform: translateY(var(--offset, 0%));
+    border-radius: .2rem;
+    border: 1.5px solid #c04623;
+    box-shadow: 0 0 0 100vh #21190b32;
+  }
+  input {
+    appearance: none;
+    writing-mode: vertical-lr;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: ns-resize;
+    touch-action: none;
+    margin: 0;
+  }
+  figcaption {
+    grid-area: 2 / 1;
+    display: grid;
+    justify-items: center;
+    margin-top: .35rem;
+    font-size: .88rem;
+    font-weight: 620;
+    color: var(--ink);
+  }
+  figcaption :is(a, button:not([hidden])) {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: .36rem;
+    line-height: 1.35;
+    cursor: pointer;
+    border-radius: .5rem;
+  }
+  :is(a, button):hover { color: var(--accent); }
+  .pause, [data-playing] .play { display: none; }
+  @media screen {
+    [data-play]:not([hidden]) + a { display: none; }
+  }
+  [data-playing] .pause { display: block; }
+  @media (max-width: 26rem) {
+    figcaption { font-size: .8rem; }
+    figcaption :is(a, button:not([hidden])) { gap: .16rem; }
+  }
+  @media print {
+    .atlas-captures {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 3.5rem;
+      padding: .5rem;
+      margin-block: .75rem;
+      border-radius: .55rem;
+    }
+    .atlas-captures figure { display: flex; align-items: center; gap: .9rem; }
+    .atlas-captures .device { width: 2.65rem; height: 5.85rem; overflow: hidden; }
+    .atlas-captures .overview, .atlas-captures figcaption :is(button, svg) { display: none; }
+    .atlas-captures figcaption { margin-top: 0; font-size: 9.5pt; }
+    .atlas-captures figcaption a { display: inline; min-height: 0; text-decoration: underline; text-underline-offset: .2em; }
+  }
+</style>
+
+<script>
+  const captures = document.querySelector<HTMLElement>(".atlas-captures");
+  if (captures) {
+    const player = captures.querySelector("video")!;
+    const button = captures.querySelector("button")!;
+    const label = button.querySelector("span")!;
+    const play = label.textContent;
+    const fallback = () => {
+      player.controls = true;
+      button.hidden = true;
+    };
+    player.controls = false;
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      if (player.paused) player.play().catch(fallback);
+      else player.pause();
+    });
+    const playback = () => {
+      button.toggleAttribute("data-playing", !player.paused);
+      label.textContent = player.ended ? button.dataset.repeat! : player.paused ? play : button.dataset.pause!;
+    };
+    for (const event of ["play", "pause", "ended"]) player.addEventListener(event, playback);
+    player.addEventListener("error", fallback);
+    captures.closest("details")?.addEventListener("toggle", (event) => {
+      if (!(event.target as HTMLDetailsElement).open) player.pause();
+    });
+
+    const viewport = captures.querySelector<HTMLElement>(".scroll")!;
+    const overview = captures.querySelector<HTMLElement>(".overview")!;
+    const range = overview.querySelector("input")!;
+    const sync = () => {
+      const { clientHeight, scrollHeight, scrollTop } = viewport;
+      if (!clientHeight || clientHeight >= scrollHeight) return;
+      overview.style.setProperty("--visible", `${100 * clientHeight / scrollHeight}%`);
+      overview.style.setProperty("--offset", `${100 * scrollTop / clientHeight}%`);
+      range.value = String(Math.round(100 * scrollTop / (scrollHeight - clientHeight)));
+      range.setAttribute("aria-valuetext", range.value + "%");
+    };
+    overview.hidden = false;
+    viewport.addEventListener("scroll", sync);
+    range.addEventListener("input", () => {
+      viewport.scrollTop = (viewport.scrollHeight - viewport.clientHeight) * range.valueAsNumber / 100;
+    });
+    new ResizeObserver(sync).observe(viewport);
+    sync();
+  }
+</script>

@@ -1,6 +1,6 @@
 import ai from "@/assets/portfolio/ai-direction.webp";
 import chat from "@/assets/portfolio/ai-tools.webp";
-import library from "@/assets/portfolio/asset-town-folder.webp";
+import home from "@/assets/portfolio/asset-town-home.webp";
 import charts from "@/assets/portfolio/charts.webp";
 import color from "@/assets/portfolio/color.png";
 import follow from "@/assets/portfolio/follow.png";
@@ -9,8 +9,6 @@ import preview from "@/assets/portfolio/icon-preview.png";
 import icona from "@/assets/portfolio/icona.webp";
 import lynx from "@/assets/portfolio/lynx.webp";
 import dark from "@/assets/portfolio/screen-dark.webp";
-import large from "@/assets/portfolio/screen-large.webp";
-import map from "@/assets/portfolio/screen-map.webp";
 import buttons from "@/assets/portfolio/seed-button-states.webp";
 import components from "@/assets/portfolio/seed-component-overview.webp";
 import seed from "@/assets/portfolio/seed-screen.webp";
@@ -24,15 +22,13 @@ const photos = {
   assets: "/portfolio/asset-town-figma-plugin.webp",
   storage: "/portfolio/asset-storage-figma-plugin.webp",
   form: "/portfolio/karrot-form.webp",
-  flow: "/portfolio/karrot-form-flow.png",
-  notifications: "/portfolio/karrot-form-notifications.png",
   season1: "/portfolio/number-game-season-1.webp",
   season2: "/portfolio/number-game-season-2.webp",
   brand: "/portfolio/daangn-rebranding-landing-page.webp",
 } as const;
 
 export const covers = {
-  assets: library,
+  assets: home,
   follow,
   atlas: dark,
   surveys: photos.form,
@@ -50,16 +46,6 @@ export const covers = {
 } satisfies Record<keyof typeof work, Picture>;
 
 export const workGalleries = (en: boolean) => ({
-  library: [
-    {
-      id: "e-asset-town-library",
-      image: library,
-      caption: en ? "Asset Town · A sample winter campaign" : "Asset Town · 겨울 캠페인 폴더 예시",
-      alt: en
-        ? "A winter campaign folder contains app notification and banner folders, a snowman, a red ribbon and a fish-shaped pastry."
-        : "겨울 캠페인 폴더에 앱 알림과 홈 배너용 폴더, 눈사람과 빨간 리본, 붕어빵 에셋이 보이는 화면",
-    },
-  ],
   workbench: [
     {
       id: "e-icon-color",
@@ -120,34 +106,6 @@ export const workGalleries = (en: boolean) => ({
         : "Follow에서 예제 저장소 두 곳의 검사 결과를 확인하고 한 곳만 수정 대상으로 선택한 모습",
     },
   ],
-  screens: [
-    {
-      id: "e-screen-map",
-      image: map,
-      caption: en
-        ? "Paths between screens · FEConf 2026"
-        : "화면 사이의 이동 경로를 그린 앱 지도 · FEConf 2026",
-      alt: en
-        ? "A map links sign-in, the home screen and neighborhood services in the Karrot app."
-        : "로그인 화면에서 홈과 동네 서비스로 이어지는 경로를 선으로 연결한 앱 지도",
-    },
-    {
-      id: "e-screen-large",
-      image: large,
-      caption: en ? "Larger text" : "큰 글자로 보기",
-      alt: en
-        ? "The gallery shows larger text in the services menu and a neighborhood post."
-        : "글자를 키운 상태로 당근 앱의 서비스 목록과 소식 화면을 살펴보는 갤러리",
-    },
-    {
-      id: "e-screen-dark",
-      image: dark,
-      caption: en ? "Dark mode" : "다크 모드로 보기",
-      alt: en
-        ? "The same services menu and neighborhood post in dark mode."
-        : "같은 서비스 목록과 동네 소식을 어두운 배경에서 나란히 비교하는 갤러리",
-    },
-  ],
   surveys: [
     {
       id: "e-survey-webview",
@@ -156,28 +114,6 @@ export const workGalleries = (en: boolean) => ({
         : "붕어빵 게임 설문에서 만족도를 1~5점으로 고르고 의견과 스크린샷을 보내는 화면",
       image: photos.form,
       caption: en ? "Karrot Form · Game feedback" : "Karrot Form · 게임 만족도 설문",
-    },
-  ],
-  admin: [
-    {
-      id: "e-form-flow",
-      alt: en
-        ? "A sample survey funnel shows where respondents left across three sections."
-        : "예시 데이터로 설문의 세 섹션을 지나는 응답자와 도중에 이탈한 응답자를 나타낸 그래프",
-      image: photos.flow,
-      caption: en
-        ? "Where people left the survey · Sample data"
-        : "섹션별로 도달과 이탈을 보여 주는 그래프 · 예시 데이터",
-    },
-    {
-      id: "e-form-notifications",
-      alt: en
-        ? "A sample notification puts a meetup rating and a suggestion into a Slack message."
-        : "모임 만족도와 건의 사항을 담은 Slack 알림의 예시를 편집하고 미리 보는 화면",
-      image: photos.notifications,
-      caption: en
-        ? "Building a Slack notification · Example survey"
-        : "문항과 답변을 조합해 만드는 Slack 알림 · 예시 설문",
     },
   ],
   buttons: [

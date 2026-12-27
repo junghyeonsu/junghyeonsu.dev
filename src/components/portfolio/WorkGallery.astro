@@ -12,10 +12,9 @@ const { group } = Astro.props;
 
 // Keep full-resolution originals for zoom, with a lighter preview for the reading column.
 const pictures = await Promise.all(
-  galleries[group].map(async ({ image, ...item }, index) => {
+  galleries[group].map(async ({ image, ...item }) => {
     const src = urlOf(image);
-    const halfWidth = group === "buttons" || (group === "screens" && index > 0);
-    const width = halfWidth ? 720 : 1344;
+    const width = group === "buttons" ? 720 : 1344;
     const preview =
       typeof image !== "string" && image.width > width
         ? (await getImage({ src: image, width, format: "webp", quality: 90 })).src
@@ -56,8 +55,6 @@ const pictures = await Promise.all(
   [data-group="games"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-group="surveys"] { max-width: 13.25rem; margin-inline: auto; }
   [data-group="games"] { max-width: 29rem; margin-inline: auto; }
-  [data-group="screens"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  [data-group="screens"] a:first-child { grid-column: 1 / -1; }
   [data-group="buttons"] { max-width: 23rem; margin-inline: auto; }
   a { min-width: 0; display: grid; align-content: start; gap: .65rem; cursor: zoom-in; }
   .work-image {
@@ -73,14 +70,11 @@ const pictures = await Promise.all(
   @media screen {
     /* The public Icona diagram has wide, empty margins around the two panels. */
     [data-group="icona"] img { scale: 1.55; }
-    :is([data-group="library"], [data-group="follow"]) .work-image {
-      padding: clamp(.65rem, 3vw, 1.7rem);
-      background: linear-gradient(130deg, #afcdc7, #d7e6e1 50%, #b9d4d0);
-    }
     [data-group="follow"] .work-image {
+      padding: clamp(.65rem, 3vw, 1.7rem);
       background: linear-gradient(130deg, #ffe7b6, #c3e4f0 50%, #fedf9c);
     }
-    :is([data-group="library"], [data-group="follow"]) img {
+    [data-group="follow"] img {
       border-radius: .44rem;
       box-shadow: 0 .6rem 1.3rem #4c3b2717, 0 .1rem .3rem #4c3b2721;
     }
@@ -114,12 +108,10 @@ const pictures = await Promise.all(
     a { min-width: 0; justify-items: center; gap: .25rem; }
     .work-image { border-radius: .38rem; }
     img { width: auto; height: auto; max-width: 100%; max-height: 9rem; }
-    [data-group="library"] img { max-height: 5.8rem; }
     [data-group="icona"] img { max-height: 6.5rem; }
-    [data-group="workbench"] img { max-height: 4rem; }
+    [data-group="workbench"] img { max-height: 3.25rem; }
     [data-group="assets"] img { max-height: 5.3rem; }
     [data-group="follow"] img { max-height: 16rem; }
-    [data-group="screens"] img { max-height: 10rem; }
     [data-group="surveys"] img { max-height: 16rem; }
     [data-group="buttons"] img { max-height: 12rem; }
     [data-group="charts"] img { max-height: 19rem; }
