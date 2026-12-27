@@ -1,24 +1,90 @@
-# AI로 만든 게임과 영상, 만든 사람이 남긴 이야기
+# 게임과 애니메이션을 보면서 같이 읽을 제작기
 
-어떤 장면을 만들고 싶었는지, 첫 결과를 보고 무얼 고쳤는지 알 수 있는 자료를 골랐어요. 작품을 먼저 보고 싶을 때는 시연이나 단편을, 직접 만드는 사람이 궁금할 때는 인터뷰나 제작기를 열어 보세요.
+[원고](../../content/_drafts/will-2028-come/content.mdx)　[글의 흐름](./story.md)　[12월의 작업](./work.md)　[이미지로 고르기](./index.html)
 
 ## 먼저 볼 아홉 편
 
-1. [Bite Size Town](https://openai.com/index/next-generation-game-development/#game-ideation)에서 스테이플러가 점점 커지는 모습을 보고, [Afterlight](https://afterlight-piscine-des-ormes.openai.chatgpt.site/)에서 물 빠진 수영장 바닥을 걸어 보세요. 하나는 한입씩 커지는 재미를, 다른 하나는 젖은 바닥에 비치는 빛을 시험했어요.
+1. [설산 능선에 오르는 영상](https://openai.com/index/animating-worlds/#closing-film)은 눈벽이 시야를 가릴 때부터 봐요. 그다음엔 [물 빠진 수영장](https://afterlight-piscine-des-ormes.openai.chatgpt.site/)을 직접 걸어 보세요. 보는 사람과 움직이는 사람의 시점이 어떻게 다른지 느낄 수 있어요.
 
-2. [설산 등반 장면](https://openai.com/index/animating-worlds/#closing-film)을 보고 [Last Light](https://lastlight.thareekanvar.com)에서 등불을 써 보세요. 보는 사람과 직접 조작하는 사람이 어느 순간에 다른 생각을 하는지 비교해 봐요.
+2. [xQc가 탁구를 치는 장면](https://x.com/yoxics/status/2133003592240161261)과 [Dr Disrespect가 게임을 만드는 방송](https://www.youtube.com/watch?v=c7oqodZOti0)을 열어 보세요. 내 몸짓으로 캐릭터를 움직이고, 나를 보러 온 시청자를 게임 상대방으로 초대하고 싶어 해요.
 
-3. [추격 장면](https://www.youtube.com/watch?v=vcQRGKdq1wE&t=714s)을 본 뒤 [화면을 고치는 과정](https://www.youtube.com/watch?v=vcQRGKdq1wE&t=1060s)과 [슬롯바운드 개발자가 재미없는 시제품을 계속 붙든 이유](https://www.youtube.com/watch?v=6_cqj13abyI&t=523s)를 살펴보세요.
+3. [모진 말을 돌로 그린 단편](https://x.com/XinWEN2001/status/2136444926254563384)을 보고 [추격전](https://www.youtube.com/watch?v=vcQRGKdq1wE&t=714s)에서 [형태가 변하는 문제를 고친 방법](https://www.youtube.com/watch?v=vcQRGKdq1wE&t=1060s)까지 봐요. 둘 다 Kling 4.5를 썼어요.
 
-4. [Negril ’98](https://x.com/andyravens/status/2134673008480669784)의 여행 사진, [퇴근 30분 전의 김햄찌](https://www.youtube.com/watch?v=BSVCPQ6bxgY), [A Small Gap in Time](https://www.youtube.com/watch?v=n1e7uCk7HO0)의 옛 필름에는 만든 사람이 살아온 시간이 묻어나요. 이 중에서 다음 편이 궁금한 건 어떤 이야기인가요?
+4. [한 시간 동안 만들었다는 서핑 게임](https://x.com/Leo_Elory/status/2135137966590984366)과 [1998년 여행 사진으로 만든 게임](https://x.com/andyravens/status/2134673008480669784)을 보고, [슬롯바운드 개발자가 재미없는 시제품을 계속 붙든 이유](https://www.youtube.com/watch?v=6_cqj13abyI&t=523s)를 들어요.
 
 ## 목록을 읽기 전에
 
-2026년 12월에 공개된 시연을 중심으로 골랐어요. 한 가지 소재로 여러 편을 만든 채널과 단편은 이전 작품도 포함했어요. 제작 시간과 도구는 제작자가 밝힌 내용을 따랐어요.
+2026년 12월에 공개된 시연을 중심으로 50개 항목을 모았어요. 같은 채널에서 여러 편을 보게 되는 이유가 궁금해서 예전 단편도 골랐어요. 제작 시간과 도구는 만든 사람이 밝힌 범위에서 적었어요. 방송 날짜는 각 플랫폼의 표시를 따랐어요.
 
-‘웹에서 열기’ 링크는 게임 페이지가 열리고 제목이 일치하는지 확인했어요. 모든 기기에서 끝까지 플레이해 본 것은 아니에요. X와 Threads는 로그인 화면이 먼저 보일 수 있어요. 마지막으로 확인한 날은 2026년 12월 28일이에요.
+게임은 브라우저와 기기에 따라 다르게 동작해요. X와 Threads는 로그인 화면이 먼저 보일 수 있어요. 마지막으로 자료를 확인한 날은 2026년 12월 28일이에요.
+
+## 게임을 만드는 방송
+
+### 탁구 게임을 만들다 자리에서 일어난 사람
+
+**Pong Master** · xQc · 2026
+
+방송 도중 xQc가 모션 캡처 수트를 입고 탁구채를 휘둘러요. 자기가 치는 동작을 게임 안에 넣으려고요. 시청자가 올린 두 클립에서 실제 동작과 게임 화면을 볼 수 있어요. 내가 좋아하는 선수가 공을 치는 모습과 내가 탁구를 칠 때의 버릇 중 어느 쪽을 게임에 가져오고 싶나요?
+
+[모션 캡처](https://x.com/yoxics/status/2133003592240161261) · [게임 화면](https://x.com/alexmichael/status/2133018383402598758) · [본인이 밝힌 계획](https://x.com/xQc/status/2131734152277905910) · [제작 배경](https://www.talkesport.com/streaming/xqc-mocap-suit-vibe-coding-ping-pong-game/)
+
+### 방송을 보러 온 사람과 한 판 하려고
+
+**Vibe Labs** · Dr Disrespect · 2026
+
+12월 16일과 18일에는 AI 직원에게 이름을 붙여요. 21일엔 GPT-6.3 Astra와 언리얼 엔진 5, 블렌더로 슈팅 게임을 만들기 시작해요. 23일엔 시청자를 자기 게임에 초대할 방법을 고민해요. 시작한 날과 이틀 뒤의 방송 설명을 비교해 봐요. 시청자가 직접 들어와서 나를 상대로 싸우려면 어떤 일들이 남을까요?
+
+[21일 시작](https://www.youtube.com/watch?v=c7oqodZOti0) · [23일 후속 방송](https://www.youtube.com/watch?v=CXOQwJiyBiI) · [16일 엔리케](https://www.youtube.com/watch?v=IxGn4EVIKSw) · [18일 리치](https://www.youtube.com/watch?v=Zh-GjxsMfHs)
+
+### 내일도 같은 게임을 고칠까
+
+**로블록스 제작기** · xQc Gaming · 2026
+
+xQc가 클로드로 로블록스 게임을 만드는 과정을 올렸어요. 12월 10일에 올라온 두 번째 영상과 바로 다음 날 세 번째 영상이에요. 전날 직접 해 보면서 고치고 싶었던 게 다음 날 어떻게 달라졌는지 찾아보세요. 이 영상들은 Opus 5.6이 나오기 전에 올라왔어요.
+
+[12월 10일](https://www.youtube.com/watch?v=atwowo-Nebg) · [12월 11일](https://www.youtube.com/watch?v=8xag9P9CjBQ)
+
+### 어제는 막았는데 오늘은 내가 바퀴벌레다
+
+**Roach Raid와 Roach Souls** · Asmongold TV · 2026
+
+12월 15일에는 방으로 몰려오는 바퀴벌레를 막았어요. 16일에는 바퀴벌레가 돼서 싸우는 3D 게임을 만들어요. 같은 소재에서도 내가 어느 쪽을 조작하는지에 따라 달라지는 게 있어요. 인형 당구에서 내가 겨냥하던 인형을 직접 움직이면 어떤 게임이 될까요?
+
+[첫날](https://www.youtube.com/watch?v=zWbahUuzMvU) · [둘째 날](https://www.youtube.com/watch?v=ttK-EJyBPoo) · [두 방송 비교](https://gamedevaitools.com/new/making-your-own-game-with-ai-live-streams/)
 
 ## 게임을 켜고 처음 하는 일
+
+### 계단을 내려가면서 물에 비친 창문 보기
+
+**Afterlight** · Thomas Ricouard · 2026
+
+토마 리쿠아르가 GPT-6.3 Astra와 함께 만든 수영장이에요. 물이 빠진 바닥을 직접 걸으면서, 웅덩이에 비친 창문이 어떻게 움직이는지 보세요. 첫 작업실이 나오기까지 28분이 걸렸어요. 그다음에 수영장을 부탁했어요. 문턱을 넘을 때 번쩍이던 빛을 어떻게 잡았는지 제작기에 나와요.
+
+[수영장 둘러보기](https://afterlight-piscine-des-ormes.openai.chatgpt.site/) · [30초 시연](https://x.com/Dimillian/status/2131676819099361417) · [제작기](https://developers.openai.com/blog/building-afterlight-with-astra) · [처음 한 시간](https://developers.openai.com/blog/building-afterlight-with-astra#how-long-did-it-take) · [문턱 테스트](https://developers.openai.com/blog/building-afterlight-with-astra#sending-a-screenshot-and-describing-how-i-moved) · [두 번째 수영장](https://developers.openai.com/blog/building-afterlight-with-astra#designing-a-second-pool-that-still-feels-open) · [공간을 만든 과정](https://developers.openai.com/showcase/afterlight)
+
+### 파도 안쪽에서 보는 바다
+
+**서핑 게임** · @Leo_Elory · 2026
+
+제작자는 게임 엔진 없이 코드와 수식으로 파도를 만들었다고 설명해요. Claude Opus 5.6을 썼어요. 만든 사람은 Opus 5.6으로 한 시간쯤 작업했다고 적었어요. 시연에서 파도가 머리 위로 넘어가는 순간을 찾아보세요.
+
+[제작자 시연](https://x.com/Leo_Elory/status/2135137966590984366) · [Opus 5.6 발표](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)
+
+### 1998년 여행 사진 속 친구들을 움직인다
+
+**Negril ’98** · @andyravens · 2026
+
+친구들과 자메이카에 갔을 때 찍은 사진으로 본인과 친구들이 등장하는 게임을 만들었어요. 제작자가 쓴 모델은 GPT-6.3 Astra예요. 같은 도구를 줘도 다른 사람에게는 그 여행 사진이 없어요. 게임의 출발점을 얘기하기 좋은 사례예요.
+
+[사진과 제작자 글](https://x.com/andyravens/status/2134673008480669784) · [웹에서 열기](https://wsxgruh1.upltf.com/)
+
+### 시제품이 재미없을 때
+
+**슬롯바운드** · 김민 · 최라마 · 조코딩 · 2026
+
+슬롯머신에서 같은 그림이 나란히 뜨면 병사가 나와 싸워요. 김민이 첫 게임을 만들던 일 년을 돌아봐요. 출시한 뒤에도 매일 버그를 고치고 업데이트했다고 해요. 최라마 인터뷰에서 한 게임을 오래 만든 사람의 얘기를 듣고, 조코딩 인터뷰의 8분 43초부터 이어 보세요. 시제품이 재미없었는데도 계속 만든 이유를 얘기해요.
+
+[최라마 인터뷰](https://www.youtube.com/watch?v=zOwBuA6OL78) · [05:36 아이디어](https://www.youtube.com/watch?v=6_cqj13abyI&t=336s) · [08:20 첫 시제품](https://www.youtube.com/watch?v=6_cqj13abyI&t=500s) · [08:43 재미없어도 계속 만든 이유](https://www.youtube.com/watch?v=6_cqj13abyI&t=523s) · [20:41 이용자 피드백](https://www.youtube.com/watch?v=6_cqj13abyI&t=1241s) · [Steam에서 보기](https://store.steampowered.com/app/4459590/Slotbound/) · [출시 일주일 뒤의 기록](https://www.threads.com/@optimaarchgames/post/Df83vAvGQ8p)
 
 ### 스테이플러로 집을 먹는 게임
 
@@ -68,22 +134,6 @@ GPT-6.3 Astra로 만든 산악자전거 게임이에요. 제작자가 올린 24�
 
 [24초 시연](https://x.com/SYM1001/status/2137026294819008823) · [웹에서 열기](https://downhill-world-mtb.rockyvine32768.chatgpt.site/)
 
-### 파도 안쪽에서 보는 바다
-
-**서핑 게임** · @Leo_Elory · 2026
-
-제작자는 게임 엔진 없이 코드와 수식으로 파도를 만들었다고 설명해요. Claude Opus 5.6을 썼어요. 자전거와 서핑을 이어 보세요. 똑같은 1인칭 화면에서 바닥이 물로 바뀌면 어디를 먼저 보게 되나요?
-
-[제작자 시연](https://x.com/Leo_Elory/status/2135137966590984366)
-
-### 물이 빠진 수영장에서 빛을 보다
-
-**Afterlight** · Thomas Ricouard · 2026
-
-깨진 창문을 통과한 햇빛이 물웅덩이에 닿아요. 제작자는 젖은 타일과 마른 콘크리트가 빛을 다르게 받아야 한다고 설명해요. GPT-6.3 Astra로 만든 브라우저 데모예요. 처음 만든 작업실을 걸어 보기까지 28분이 걸렸대요. 수영장에 물이 고인 모습을 만들기까지 어떤 주문이 더 필요했을까요?
-
-[30초 시연](https://x.com/Dimillian/status/2131676819099361417) · [수영장 둘러보기](https://afterlight-piscine-des-ormes.openai.chatgpt.site/) · [제작기](https://developers.openai.com/blog/building-afterlight-with-astra)
-
 ### 별자리를 고르고 노를 젓다
 
 **Astra Marsh** · @JonBMcGuire · 2026
@@ -91,14 +141,6 @@ GPT-6.3 Astra로 만든 산악자전거 게임이에요. 제작자가 올린 24�
 별자리 하나를 고르고 습지를 지나는 게임이에요. 제작자는 1분 15초짜리 영상에서 딱 한 군데를 짚었어요. 1분 6초에 핍의 코를 봐 달라고요. 직접 만든 게임을 보여 주면서 어떤 장면에서 잠깐 멈추고 싶은지 생각해 보세요.
 
 [시연과 제작자 메모](https://x.com/JonBMcGuire/status/2135028167773725030) · [웹에서 열기](https://the-marsh-that-catches-stars.jonathanmcguire.chatgpt.site)
-
-### 1998년 여행 사진 속 친구들을 움직인다
-
-**Negril ’98** · @andyravens · 2026
-
-친구들과 자메이카에 갔을 때 찍은 사진으로 본인과 친구들이 등장하는 게임을 만들었어요. 제작자가 쓴 모델은 GPT-6.3 Astra예요. 같은 도구를 줘도 다른 사람에게는 그 여행 사진이 없어요. 게임의 출발점을 얘기하기 좋은 사례예요.
-
-[사진과 제작자 글](https://x.com/andyravens/status/2134673008480669784) · [웹에서 열기](https://wsxgruh1.upltf.com/)
 
 ### 아들과 같이 만든 레이싱 게임
 
@@ -140,23 +182,31 @@ GPT-6.3 Astra로 만든 산악자전거 게임이에요. 제작자가 올린 24�
 
 [제작자 글](https://www.threads.com/@yuktesha/post/DdawREtiRVt) · [웹에서 열기](https://yuktesha.github.io/wordchain/)
 
-### 시제품이 재미없을 때
-
-**슬롯바운드** · 김민 · 최라마 · 조코딩 · 2026
-
-슬롯머신에서 같은 그림이 나란히 뜨면 병사가 나와 싸워요. 김민이 첫 게임을 만들던 일 년을 돌아봐요. 출시한 뒤에도 매일 버그를 고치고 업데이트했다고 해요. 최라마 인터뷰에서 한 게임을 오래 만든 사람의 얘기를 듣고, 조코딩 인터뷰의 8분 43초부터 이어 보세요. 시제품이 재미없었는데도 계속 만든 이유를 얘기해요.
-
-[최라마 인터뷰](https://www.youtube.com/watch?v=zOwBuA6OL78) · [05:36 아이디어](https://www.youtube.com/watch?v=6_cqj13abyI&t=336s) · [08:20 첫 시제품](https://www.youtube.com/watch?v=6_cqj13abyI&t=500s) · [08:43 재미없어도 계속 만든 이유](https://www.youtube.com/watch?v=6_cqj13abyI&t=523s) · [20:41 이용자 피드백](https://www.youtube.com/watch?v=6_cqj13abyI&t=1241s) · [Steam에서 보기](https://store.steampowered.com/app/4459590/Slotbound/) · [출시 일주일 뒤의 기록](https://www.threads.com/@optimaarchgames/post/Df83vAvGQ8p)
-
 ## 애니메이션에서 눈이 따라가는 것
 
-### 산등성이 너머로 시야가 열릴 때
+### 능선에 올라서기 직전
 
 **Animating Worlds** · OpenAI · 2026
 
-눈에 박히는 피켈을 보다가 능선에 다다르면 설산이 한눈에 들어와요. GPT-Ada로 만든 3D 애니메이션을 소개하는 글의 마지막 장면이에요. 게임을 하는 듯 보여도 조작할 수 있는 게임은 아니에요. 바로 앞에는 같은 장면을 여러 방식으로 바꾸는 예시가 있어요.
+피켈을 찍는 동안엔 눈벽이 화면을 가득 채워요. 능선에 올라서야 반대편 산들이 한꺼번에 보여요. OpenAI가 공개한 GPT-Ada의 1인칭 애니메이션이에요. 이걸 쇼츠에 넣는다면 몇 초부터 시작할까요? 설산이 다 보이는 순간부터 잘라도 같은 느낌일까요?
 
 [설산 장면](https://openai.com/index/animating-worlds/#closing-film) · [장면을 바꾸는 과정](https://openai.com/index/animating-worlds/#making-a-scene-your-own)
+
+### 남이 한 말을 돌처럼 등에 지고 다닌다면
+
+**Less Mean, More Light** · @XinWEN2001 · 2026
+
+모진 말이 빨갛게 빛나는 돌이 돼요. 미드저니로 이미지를 만들고 아홉 장면을 한 장에 놓은 콘티로 Kling 4.5 Preview에 장면 순서를 알려 줬어요. 12월 25일에 단편을 올리고 다음 날 제작 과정을 적었어요. 콘티를 보기 전에 기억나는 장면 하나를 먼저 골라 봐요.
+
+[단편](https://x.com/XinWEN2001/status/2136444926254563384) · [제작자 글](https://x.com/XinWEN2001/status/2136802299020472450) · [콘티 해설](https://karasukami.com/news/xinwen2001-midjourney-kling-45-preview-3x3-storyboard-45s-anime/)
+
+### 추격전에서 인물의 모습이 바뀌면
+
+**Kling 4.5 제작 과정** · Higgsfield Animation · 2026
+
+일상 장면과 마법사 결투, 추격전을 하나씩 만들어 봐요. 마지막에는 움직이는 도중 형태가 바뀌는 문제를 어떻게 고쳤는지도 보여 줘요. 추격전을 먼저 보고 17분 40초로 건너뛰어 보세요. 짧은 결과 영상에서 보이지 않던 일이 나와요.
+
+[00:44 일상](https://www.youtube.com/watch?v=vcQRGKdq1wE&t=44s) · [07:03 결투](https://www.youtube.com/watch?v=vcQRGKdq1wE&t=423s) · [11:54 추격](https://www.youtube.com/watch?v=vcQRGKdq1wE&t=714s) · [16:20 추격전 구성](https://www.youtube.com/watch?v=vcQRGKdq1wE&t=980s) · [17:40 형태 수정](https://www.youtube.com/watch?v=vcQRGKdq1wE&t=1060s)
 
 ### 바람에 날린 빨간 목도리
 
@@ -188,15 +238,7 @@ Kling 4.5 Preview로 45초짜리 액션을 한 번에 생성했다는 공식 시
 
 꿈속 풍경을 모은 영상과 액션 장면을 모은 영상이에요. 둘 다 Kling이 여러 제작자의 작업을 골라서 엮었어요. 마음에 드는 장면 하나를 고른 다음 바로 앞뒤의 장면과 색, 움직임의 속도를 비교해 보세요.
 
-[꿈속 풍경](https://x.com/Kling_ai/status/2133890621157068831) · [애니메이션 액션](https://x.com/Kling_ai/status/2133886621477220521) · [격투 장면](https://x.com/Kling_ai/status/2135374805553541599)
-
-### 추격전에서 인물의 모습이 바뀌면
-
-**Kling 4.5 제작 과정** · Higgsfield Animation · 2026
-
-일상 장면과 마법사 결투, 추격전을 하나씩 만들어 봐요. 마지막에는 움직이는 도중 형태가 바뀌는 문제를 어떻게 고쳤는지도 보여 줘요. 추격전을 먼저 보고 17분 40초로 건너뛰어 보세요. 짧은 결과 영상에서 보이지 않던 일이 나와요.
-
-[00:44 일상](https://www.youtube.com/watch?v=vcQRGKdq1wE&t=44s) · [07:03 결투](https://www.youtube.com/watch?v=vcQRGKdq1wE&t=423s) · [11:54 추격](https://www.youtube.com/watch?v=vcQRGKdq1wE&t=714s) · [17:40 형태 수정](https://www.youtube.com/watch?v=vcQRGKdq1wE&t=1060s)
+[꿈속 풍경](https://x.com/Kling_ai/status/2133890621157068831) · [애니메이션 액션](https://x.com/Kling_ai/status/2133886621477220521) · [격투 장면](https://x.com/Kling_ai/status/2135374805553541599) · [유튜브로 풍경 보기](https://www.youtube.com/watch?v=4kPoNJW-9NY) · [유튜브로 액션 보기](https://www.youtube.com/watch?v=EmuJgn0pNuo)
 
 ### 애니메이션 45초를 한 번에 만들면
 
@@ -361,6 +403,14 @@ AI가 처음 나눈 17개 장면으로는 이야기가 너무 급하게 흘렀�
 같이 공부한 감독들이 각자 만든 영화를 한 영상에 모았어요. 〈SON〉과 〈별〉, 〈첫사랑〉의 시작을 바로 볼 수 있어요. 첫 장면만 차례로 보고 더 보고 싶은 한 편으로 돌아가 보세요. 어떤 차이가 그 선택을 만들었나요?
 
 [00:11 SON](https://www.youtube.com/watch?v=zhVhrjPuqs4&t=11s) · [05:23 별](https://www.youtube.com/watch?v=zhVhrjPuqs4&t=323s) · [25:25 첫사랑](https://www.youtube.com/watch?v=zhVhrjPuqs4&t=1525s)
+
+### 16분을 보고 다음 편을 누를 이유
+
+**Hallows** · Xyikz AMVs · 2026
+
+마법을 쓸 때마다 수명이 줄어드는 세계를 그려요. 첫 편을 공개한 제작자는 Kling 4.5로 만든 이 이야기를 시리즈로 이어 가기로 했어요. 처음 눌러 본 이유와 두 번째 편을 볼 이유를 따로 적어 봐요. 여러 장면을 편집한 에피소드예요.
+
+[1화](https://www.youtube.com/watch?v=wGi5bFaK2Pg) · [2화](https://www.youtube.com/watch?v=1QBmJu7nTZc) · [1화 제작자 글](https://www.reddit.com/r/KlingAI_Videos/comments/1yor3cv/i_made_an_entire_full_16_minute_anime_episode/) · [2화 제작자 글](https://www.reddit.com/r/KlingAI_Videos/comments/1ysg1b3/hallows_episode_2_a_full_16_minute_original_anime/)
 
 ## 레퍼런스가 다시 쓰이는 곳
 
