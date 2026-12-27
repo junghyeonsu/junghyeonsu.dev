@@ -124,6 +124,14 @@ const references = [2, 5];
       image.src = covers[index()].src;
       image.alt = covers[index()].alt;
       heading.textContent = input.value.trim();
+      const onDesk = document.querySelector<HTMLImageElement>("[data-desk-cover]");
+      if (onDesk) {
+        onDesk.src = image.src;
+        onDesk.alt = image.alt;
+      }
+      document.querySelectorAll<HTMLElement>("[data-x-post] [data-caption]").forEach((draft, i) => {
+        draft.hidden = i !== index();
+      });
       status.textContent = `${selection.querySelector("small")?.textContent} · ${heading.textContent}`;
       update();
     };

@@ -9,24 +9,32 @@ interface Props {
 }
 const { lang } = Astro.props;
 const { week } = spark[lang];
+const seconds = 5;
+const clock = (t: number) => `0:${String(t).padStart(2, "0")}`;
 const shots = week.shots.map((name, i) => ({ name, src: `/projects/spark/shot-${i}.webp` }));
 ---
 
-<section id="workspace" class="spark-workspace" aria-label={week.label}>
+<section id="weekly" class="spark-workspace" aria-label={week.label}>
+  <div class="chapter-heading">
+    <span class="process-kicker">psps <span>/</span> {lang === "ko" ? "워크플로" : "Workflow"}</span>
+    <h2>{lang === "ko" ? "주간 쇼츠 자동 제작" : "Automated weekly Shorts"}</h2>
+    <p>{lang === "ko" ? "주제와 일정을 지정하면 에이전트가 매주 영상을 수집해 쇼츠 초안을 만듭니다. 클립 순서와 길이를 조정한 뒤 세로 영상으로 내보낼 수 있습니다." : "Set a topic and schedule. Spark collects clips and assembles a weekly draft. Reorder the clips and adjust their duration before exporting a vertical video."}</p>
+  </div>
   <div class="cut-room" data-cut>
     <div class="cut-bar">
       <div class="cut-brand" aria-hidden="true">
         <span class="window-lights"><i></i><i></i><i></i></span>
         <img src="/projects/spark/wordmark.svg" width="98" height="31" alt="" />
       </div>
-      <h2>{week.title}</h2>
+      <h3>{week.title}</h3>
       <SparkScreen {lang} screen="workflow" compact />
     </div>
     <div class="cut-body">
       <div class="cut-stage" data-active="0" inert>
         {shots.map(({ name, src }, i) => (
           <button type="button" data-place={i}>
-            <img src={src} width="540" height="960" alt={name} fetchpriority="high" draggable="false" />
+            <img src={src} width="540" height="960" alt={name} loading="lazy" draggable="false" />
+            <span class="cut-caption" aria-hidden="true">{name}</span>
           </button>
         ))}
         <span class="cut-hint" aria-hidden="true"><PlaybackIcon size={22} /></span>
@@ -46,7 +54,7 @@ const shots = week.shots.map((name, i) => ({ name, src: `/projects/spark/shot-${
                   </svg>
                   <img src={src} alt="" width="540" height="960" draggable="false" />
                 </span>
-                <span>{name}<small>0:0{i * 2}</small></span>
+                <span>{name}<small>{clock(i * seconds)}</small></span>
               </button>
               {[-1, 1].map((step) => (
                 <button type="button" data-move={step} aria-label={`${name} · ${step === -1 ? week.earlier : week.later}`} disabled={i + step < 0 || i + step >= shots.length}>
@@ -58,6 +66,11 @@ const shots = week.shots.map((name, i) => ({ name, src: `/projects/spark/shot-${
             </li>
           ))}
         </ol>
+        <label class="cut-length" hidden>
+          <span>{lang === "ko" ? "장면 길이" : "Hold"}</span>
+          <input type="range" min="2" max="8" step="1" value={seconds} data-unit={lang === "ko" ? "초" : "s"}/>
+          <b>{seconds}{lang === "ko" ? "초" : "s"}</b>
+        </label>
         <span class="sr-only" role="status"></span>
       </div>
     </div>
@@ -65,11 +78,17 @@ const shots = week.shots.map((name, i) => ({ name, src: `/projects/spark/shot-${
       <button type="button" data-play={week.play} data-pause={week.pause} data-replay={week.replay} aria-label={week.play}>
         <PlaybackIcon size={21} />
       </button>
-      <span class="cut-time" aria-hidden="true"><span>0:00</span><span> / 0:06</span></span>
+      <span class="cut-time" aria-hidden="true"><span>0:00</span><span> / {clock(seconds * shots.length)}</span></span>
       <div class="cut-track">
         {shots.map(({ src }) => <span style={{ backgroundImage: `url("${src}")` }}></span>)}
-        <input aria-label={week.seek} type="range" min="0" max="6" step=".05" value="0" />
+        <input aria-label={week.seek} type="range" min="0" max={seconds * shots.length} step=".05" value="0" />
       </div>
+      <button type="button" data-portrait aria-pressed="false"
+        aria-label={lang === "ko" ? "9:16 세로 미리보기" : "9:16 vertical preview"}
+        title={lang === "ko" ? "9:16 세로 미리보기" : "9:16 vertical preview"}>
+        <svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="1" width="11" height="18" rx="2.5" /><path d="M5 16.2h4"/></svg>
+        <span>9:16</span>
+      </button>
       <button type="button" data-revert aria-label={week.reset} title={week.reset} disabled>
         <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
           <path d="M7 4 3 8l4 4M3 8h9a5 5 0 0 1 0 10h-2" transform="translate(0 -1)"/>
@@ -90,6 +109,9 @@ const shots = week.shots.map((name, i) => ({ name, src: `/projects/spark/shot-${
     inherits: true;
     initial-value: #263c91;
   }
+  .spark-workspace { margin-block:var(--space); scroll-margin-top:6svh; }
+  .spark-workspace .chapter-heading { margin-bottom:clamp(1.8rem,3.8vw,3.3rem); }
+  .spark-workspace .chapter-heading p { max-width:42em; }
   .cut-room {
     --pad: clamp(1rem, min(2.4vw, 8svh - 2.6rem), 2.1rem);
     --border: #ffffff17;
@@ -120,7 +142,7 @@ const shots = week.shots.map((name, i) => ({ name, src: `/projects/spark/shot-${
   .window-lights i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
   .window-lights i:nth-child(2) { background: #ffbd2f; }
   .window-lights i:nth-child(3) { background: #25c840; }
-  .cut-bar h2 { font-size: 1rem; font-weight: 600; }
+  .cut-bar h3 { font-size: 1rem; font-weight: 600; }
   .cut-bar :global(.screen-link) { justify-self: end; color: var(--secondary); }
   .cut-body { display: grid; grid-template-columns: minmax(0, 1fr) clamp(21rem, 32%, 27rem); }
   .cut-stage {
@@ -233,6 +255,66 @@ const shots = week.shots.map((name, i) => ({ name, src: `/projects/spark/shot-${
     gap: 1.1rem;
   }
   .cut-transport button[data-play] { background: #f6f6f8; color: #17181b; border-radius: 50%; }
+  .cut-length:not([hidden]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: .9rem;
+    align-items: center;
+    margin-top: .9rem;
+    border-top: 1px solid var(--border);
+    color: var(--secondary);
+    padding-top: .62rem;
+    font-size: .865rem;
+  }
+  .cut-length input { width:100%; height:44px; cursor:ew-resize; accent-color:var(--light); }
+  .cut-length b { color:var(--light);font-weight:590;min-width:2em;text-align:end; }
+  .cut-room button[data-portrait] {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:auto;
+    gap:.38rem;
+    padding-inline:.65rem;
+    border-radius:.67rem;
+    font-size:.83rem;
+    font-weight:580;
+    color:var(--secondary);
+  }
+  .cut-room button[data-portrait]:hover {background:#ffffff15;}
+  .cut-room button[data-portrait][aria-pressed="true"] {color:var(--light);background:#8aa0ff27;}
+  .cut-caption {display:none;}
+  .cut-room .cut-stage[data-portrait] button {
+    --w:min(50cqh,84cqw);
+    transform:none;
+    transition:none;
+    border-radius:calc(var(--w) * .042);
+    overflow:hidden;
+    display:block;
+  }
+  .cut-stage[data-portrait] [data-place]:not([data-place="0"]) {visibility:hidden;}
+  .cut-stage[data-portrait] .cut-caption {
+    display:block;
+    position:absolute;
+    inset:auto 0 0;
+    padding:24% 8% 18%;
+    background:linear-gradient(transparent,#000b);
+    color:#fff;
+    text-shadow:0 1px 3px #0006;
+    font-size:clamp(.96rem,4.1cqh,1.42rem);
+    font-weight:630;
+    line-height:1.38;
+    text-align:left;
+  }
+  .cut-stage[data-rest] .cut-caption {opacity:0;}
+  .cut-stage[data-portrait] .cut-hint {translate:0 0;}
+  @media(prefers-reduced-motion:no-preference) {
+    .cut-stage[data-portrait] .cut-caption {transition:opacity .23s ease;}
+  }
+  @media(max-width:45rem) {
+    .cut-stage[data-portrait] {height:clamp(19rem,60svh,36rem);max-height:146vw;}
+    .cut-room button[data-portrait] {padding-inline:.52rem;}
+    .cut-room button[data-portrait] svg {display:none;}
+  }
   .cut-time { font-size: .89rem; font-weight: 525; }
   .cut-time span + span { color: var(--secondary); }
   .cut-track {
@@ -292,8 +374,7 @@ const shots = week.shots.map((name, i) => ({ name, src: `/projects/spark/shot-${
     .cut-stage { min-height: 0; height: clamp(14rem, 72vw, 23rem); }
     .cut-room .cut-stage button { --w: min(45cqh, 32cqw); }
     .cut-transport { padding: .57rem 1rem; gap: .72rem; border-bottom: 1px solid var(--border); }
-    .cut-time { font-size: .8rem; }
-    .cut-time span + span { display: none; }
+    .cut-time { font-size: .78rem; white-space: nowrap; }
     .cut-track { height: 2.9rem; }
     .cut-track span { background-size: 2.65rem auto; }
     .cut-transport [data-revert] { margin-right: -.65rem; }
@@ -304,13 +385,14 @@ const shots = week.shots.map((name, i) => ({ name, src: `/projects/spark/shot-${
     .cut-sequence li { padding: .25rem .18rem .25rem .57rem; }
     .shot-handle { width: 4.25rem; }
     .cut-room .shot-skip { gap: .7rem; font-size: .88rem; }
-    .cut-bar h2 { font-size: .9rem; }
+    .cut-bar h3 { font-size: .9rem; }
   }
   @media (max-width: 24rem) {
     .cut-bar { grid-template-columns: 1fr auto; gap: .25rem; }
     .cut-brand { display: none; }
     .cut-transport { padding-inline: .7rem; gap: .56rem; }
     .cut-transport [data-revert] { margin-right: -.4rem; }
+    .cut-time { display: grid; justify-items: end; }
     .cut-sequence { padding: 1rem; }
   }
   @media (scripting: none) {

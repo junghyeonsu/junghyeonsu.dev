@@ -2,6 +2,7 @@ import { still } from "./still";
 
 function initCut(cut: HTMLElement) {
   const stage = cut.querySelector<HTMLElement>(".cut-stage")!;
+  const portrait = cut.querySelector<HTMLButtonElement>("button[data-portrait]")!;
   const hint = stage.querySelector<HTMLElement>(".cut-hint")!;
   const cards = [...stage.querySelectorAll("button")];
   const titles = cards.map((card) => card.querySelector("img")!.alt);
@@ -15,18 +16,45 @@ function initCut(cut: HTMLElement) {
   const clock = cut.querySelector<HTMLElement>(".cut-time span")!;
   const play = cut.querySelector<HTMLButtonElement>("[data-play]")!;
   const reset = cut.querySelector<HTMLButtonElement>("[data-revert]")!;
-  const duration = Number(slider.max);
-  const length = duration / cards.length;
+  const pace = cut.querySelector<HTMLLabelElement>(".cut-length")!;
+  const hold = pace.querySelector("input")!;
+  const value = pace.querySelector("b")!;
+  const total = cut.querySelector<HTMLElement>(".cut-time span + span")!;
+  const defaultLength = hold.valueAsNumber;
+  const lengths = new Map(original.map((row) => [row, defaultLength]));
+  const starts = new Map<HTMLLIElement, number>();
+  let duration = 0;
   const time = (s: number) => `0:${String(Math.floor(s)).padStart(2, "0")}`;
   let frame = 0;
   let elapsed = 0;
   let current: HTMLLIElement | undefined;
 
+  // Reordering keeps each clip's own hold. The handles, filmstrip and seek control
+  // all use this table, including when an edit lands exactly on a cut.
+  function retime() {
+    let offset = 0;
+    order.forEach((row, i) => {
+      starts.set(row, offset);
+      const length = lengths.get(row)!;
+      row.querySelector("small")!.textContent = time(offset);
+      const strip = strips[Number(row.dataset.shot)];
+      strip.style.flexGrow = String(length);
+      strip.style.order = String(i);
+      offset += length;
+    });
+    duration = offset;
+    total.textContent = ` / ${time(duration)}`;
+    slider.max = String(duration);
+    reset.disabled = order.every(
+      (row, i) => row === original[i] && lengths.get(row) === defaultLength,
+    );
+  }
+
   function describe() {
     const shot = Number(stage.dataset.active);
     hint.dataset.state = play.dataset.state;
     cards.forEach((card, i) => {
-      const action = i === shot ? play.ariaLabel : time(order.indexOf(original[i]) * length);
+      const action = i === shot ? play.ariaLabel : time(starts.get(original[i])!);
       card.ariaLabel = `${titles[i]} · ${action}`;
     });
   }
@@ -36,12 +64,21 @@ function initCut(cut: HTMLElement) {
     slider.valueAsNumber = elapsed;
     track.style.setProperty("--cursor", `${(elapsed / duration) * 100}%`);
     const timestamp = time(elapsed);
-    const index = Math.min(order.length - 1, Math.floor(elapsed / length));
+    const index = order.findLastIndex((row) => starts.get(row)! <= elapsed);
     const shot = order[index];
     const changed = current !== shot;
+    // Let the last part of each shot play without a caption.
+    const remaining = starts.get(shot)! + lengths.get(shot)! - elapsed;
+    stage.toggleAttribute("data-rest", remaining <= Math.min(1, lengths.get(shot)! * 0.25));
     if (changed) {
       current = shot;
       stage.dataset.active = shot.dataset.shot;
+      hold.valueAsNumber = lengths.get(shot)!;
+      value.textContent = `${hold.value}${hold.dataset.unit}`;
+      hold.setAttribute(
+        "aria-valuetext",
+        `${titles[Number(shot.dataset.shot)]} · ${value.textContent}`,
+      );
       order.forEach((row, i) => {
         if (row === shot) row.setAttribute("aria-current", "true");
         else row.removeAttribute("aria-current");
@@ -68,6 +105,16 @@ function initCut(cut: HTMLElement) {
     seek(position);
   }
 
+  portrait.addEventListener("click", () => {
+    const active = !stage.hasAttribute("data-portrait");
+    stage.toggleAttribute("data-portrait", active);
+    portrait.setAttribute("aria-pressed", String(active));
+    const transport = portrait.getBoundingClientRect();
+    if (transport.bottom > window.innerHeight || stage.getBoundingClientRect().top < 0) {
+      stage.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+  });
+
   play.addEventListener("click", () => {
     if (frame) return pause();
     if (elapsed === duration) seek(0);
@@ -85,6 +132,15 @@ function initCut(cut: HTMLElement) {
   });
   slider.addEventListener("input", () => pause(slider.valueAsNumber));
   slider.addEventListener("pointerdown", () => pause());
+  hold.addEventListener("pointerdown", () => pause());
+  hold.addEventListener("input", () => {
+    if (!current) return;
+    const shot = current;
+    lengths.set(shot, hold.valueAsNumber);
+    retime();
+    current = undefined;
+    pause(starts.get(shot)!);
+  });
 
   // Tap a side shot to cue it, or tap the center to play the current cut.
   let start: PointerEvent | undefined;
@@ -105,13 +161,13 @@ function initCut(cut: HTMLElement) {
     if (!current || Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     swiped = true;
     const index = (order.indexOf(current) + (dx < 0 ? 1 : -1) + order.length) % order.length;
-    pause(index * length);
+    pause(starts.get(order[index])!);
   });
   cards.forEach((card, index) => {
     card.addEventListener("click", (event) => {
       if (swiped && event.detail) return;
       if (original[index] === current) play.click();
-      else pause(order.indexOf(original[index]) * length);
+      else pause(starts.get(original[index])!);
     });
   });
 
@@ -139,16 +195,14 @@ function initCut(cut: HTMLElement) {
   function reorder(focus: HTMLButtonElement, before = positions()) {
     list.append(...order);
     settle(before);
+    retime();
     order.forEach((row, i) => {
-      strips[Number(row.dataset.shot)].style.order = String(i);
-      row.querySelector("small")!.textContent = time(i * length);
       for (const move of row.querySelectorAll<HTMLButtonElement>("[data-move]")) {
         move.disabled = !order[i + Number(move.dataset.move)];
       }
     });
     current = undefined;
     pause(0);
-    reset.disabled = order.every((shot, index) => shot === original[index]);
     const target = focus.disabled
       ? (focus.closest("li") ?? order[0]).querySelector<HTMLButtonElement>(".shot-skip")!
       : focus;
@@ -163,7 +217,7 @@ function initCut(cut: HTMLElement) {
     const handle = row.querySelector<HTMLElement>(".shot-handle")!;
     let dragged = false;
     skip.addEventListener("click", (event) => {
-      if (!dragged || !event.detail) pause(order.indexOf(row) * length);
+      if (!dragged || !event.detail) pause(starts.get(row)!);
     });
     skip.addEventListener("pointerdown", (event) => {
       if (!event.isPrimary || event.button !== 0) return;
@@ -234,6 +288,7 @@ function initCut(cut: HTMLElement) {
   }
   reset.addEventListener("click", () => {
     order.splice(0, order.length, ...original);
+    for (const row of order) lengths.set(row, defaultLength);
     reorder(reset);
   });
   new IntersectionObserver(([entry]) => {
@@ -243,6 +298,8 @@ function initCut(cut: HTMLElement) {
     if (document.hidden) pause();
   });
   for (const part of cut.querySelectorAll<HTMLElement>("[inert]")) part.inert = false;
+  pace.hidden = false;
+  retime();
   seek(0);
 }
 

@@ -34,7 +34,7 @@ const copy = page.review;
       {copy.notes.map(({ shot, time, name, line, text }, index) => (
         <>
           <label>
-            <input class="sr-only" type="radio" name="review" id={`shot-${index}`} checked={index === 1} aria-controls={`note-${index}`} />
+            <input class="sr-only" type="radio" name="review" id={`shot-${index}`} checked={index === 0} aria-controls={`note-${index}`} />
             <SparkFrame {shot} />
             <span>{name}<small>{time}</small></span>
           </label>

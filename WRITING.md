@@ -137,10 +137,11 @@ import second from "./opened.webp";
 ### Spark 화면 바꾸기
 
 - 프로젝트 목록에서만 8초짜리 무음 영상을 재생해요. `public/projects/spark/`에 `edit.mp4`(1458×900), `edit-mobile.mp4`(864×640), 첫 프레임인 `edit.webp`를 함께 넣어요. 길이를 바꾸면 `SparkPiece.astro`에서 재생 막대의 `max`도 고쳐요.
-- 소개 페이지에서는 장면을 옮기고 대본을 넘기며 편집을 체험해요. 첫 화면의 쇼츠는 `shot-0.webp`부터 `shot-2.webp`까지 세로 사진 세 장을 2초씩 보여 줘요. 장면 이름과 대본은 `src/data/spark.ts`에 한국어와 영어로 적어요.
+- 소개 페이지는 한 브랜드의 영상과 주간 쇼츠로 시작해요. `src/data/spark.ts`의 `reading.lines`에 `review.notes[].line`과 일치하는 대사가 있어야 자료, 녹음, 주석에서 같은 대목을 열 수 있어요. 자료 메모는 `SparkSources.astro`, 발행 예시는 `SparkPublish.astro`에서 함께 확인하세요.
+- 주간 쇼츠에서는 `shot-0.webp`부터 `shot-2.webp`까지 세로 사진 세 장을 5초씩 보여 줘요. 장면 이름은 `src/data/spark.ts`, 기본 길이는 `SparkWeek.astro`에서 바꿔요. 순서를 바꾸면 각 장면의 길이도 따라가요.
 - 각 예시에서 열어 볼 수 있는 앱 화면은 `src/data/spark-screens.ts`에서 관리해요. `file`에는 `public/projects/spark/` 아래의 경로를, `ko`와 `en`에는 화면 이름과 사진 설명을 차례로 적어요.
 - 제목과 썸네일을 비교할 때는 같은 영상의 후보 두 개를 골라요. 새 파일을 `public/projects/spark/stills/`에 넣고 다른 장면에서도 쓰는 사진은 덮어쓰지 않아요.
-- `src/data/spark-comparison.ts`에서 각 후보의 이름(`label`), 사진 설명(`alt`), 영상 제목(`title`)과 예시 설명(`exampleCaption`)을 한국어와 영어로 적어요. `thumbnailOptions`의 첫 번째 후보가 목록과 ‘채널에 올리기’에 처음 보여요.
+- `src/data/spark-comparison.ts`에서 각 후보의 이름(`label`), 사진 설명(`alt`), 영상 제목(`title`)과 예시 설명(`exampleCaption`)을 한국어와 영어로 적어요. `thumbnailOptions`의 첫 번째 후보가 작업실, 유튜브 목록, 발행 준비 화면에 처음 보여요. 발행 예시는 페이지 안에서만 바뀌어요.
 - 편집 화면을 교체하면 `src/data/spark-frames.ts`의 좌표와 각 장면의 대사, 주석도 확인해요. 계정, 비공개 원고, 파일 경로가 노출되지 않도록 공개용 사본만 올려요.
 
 ### 영상과 사진

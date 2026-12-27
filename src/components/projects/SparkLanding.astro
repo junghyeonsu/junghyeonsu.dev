@@ -1,11 +1,13 @@
 ---
 import type { ProjectLanguage } from "@/data/projects";
 import { spark } from "@/data/spark";
-import { thumbnailOptions } from "@/data/spark-comparison";
 import ProjectLayout from "@/layouts/ProjectLayout.astro";
 import SparkCompare from "./SparkCompare.astro";
+import SparkDesk from "./SparkDesk.astro";
+import SparkPublish from "./SparkPublish.astro";
 import SparkReader from "./SparkReader.astro";
 import SparkShelf from "./SparkShelf.astro";
+import SparkSources from "./SparkSources.astro";
 import SparkWeek from "./SparkWeek.astro";
 import SparkWorkspace from "./SparkWorkspace.astro";
 import "@/styles/spark.css";
@@ -16,8 +18,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const copy = spark[lang];
-const { week, reading, publishing, editor, upload, performance, review } = copy;
-const [chosen] = thumbnailOptions;
+const { week, reading, editor, upload, performance, review } = copy;
 ---
 
 <ProjectLayout
@@ -29,57 +30,54 @@ const [chosen] = thumbnailOptions;
   image={`/projects/spark/cover-${lang}.jpg`}
   analytics={false}
   sections={[
-    ["workspace", week.label],
+    ["materials", lang === "ko" ? "자료 수집" : "Sources"],
     ["recording", reading.label],
     ["editor", editor.label],
-    ["references", publishing.label],
+    ["upload", lang === "ko" ? "발행" : "Publishing"],
+    ["weekly", week.label],
   ]}
 >
-  <a slot="action" class="project-cta" href="#workspace">
+  <a slot="action" class="project-cta" href="#materials">
     {copy.open}
     <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14m-6-6 6 6 6-6" /></svg>
   </a>
-  <SparkWeek {lang} />
+  <SparkDesk {lang} />
+  <SparkSources {lang} />
   <SparkReader {lang} />
   <SparkWorkspace {lang} />
   <SparkShelf {lang} />
   <SparkCompare {lang} />
-  <div class="project-section split release-steps">
-    <section id="upload" class="section-copy">
-      <h2>{upload.title}</h2>
+  <SparkPublish {lang} />
+  <div class="release-steps story-block">
+    <details>
+      <summary>{upload.title}</summary>
       <p>{upload.text}</p>
-      <a class="upload-preview" data-spark-selection href="#publishing">
-        <img src={`/projects/spark/stills/${chosen.file}`} alt={chosen[lang].alt} width="960" height="540" loading="lazy" />
-        <span>
-          <small>{publishing.picked}</small>
-          <strong dir="auto">{chosen[lang].title}</strong>
-          <span class="change-pair">{upload.change} ↑</span>
-        </span>
-      </a>
-    </section>
-    <section id="performance" class="section-copy">
-      <h2>{performance.title}</h2>
+    </details>
+    <details id="performance">
+      <summary>{performance.title}</summary>
       <p>{performance.text}</p>
       <p>{performance.compare}</p>
-    </section>
+    </details>
   </div>
+  <SparkWeek {lang} />
   <section class="lesson-band" id="direction" aria-labelledby="lesson-title">
     <div class="story-block lesson-inner">
       <div class="chapter-heading">
         <h2 id="lesson-title">{review.title}</h2>
         <p>{review.next}</p>
-        <a class="project-link" href="/projects/spark/learned.webp" target="_blank" rel="noopener" data-zoom-single data-zoom-alt={review.lessonAlt}>{review.lessons}</a>
+        <a class="project-link" href="/projects/spark/learned.webp" target="_blank" rel="noopener" data-zoom-src="/projects/spark/learned.webp" data-zoom-alt={review.lessonAlt}>{review.lessons}</a>
       </div>
       <figure class="lesson">
         <div class="lesson-bar">
           <span>{review.preview}</span>
-          <a href="/posts/2026-vibe-design/">{review.source}</a>
+          <a href="#materials">{review.source} ↑</a>
         </div>
-        <blockquote class="lesson-page" cite="/posts/2026-vibe-design/">
+        <div class="lesson-page">
+          <small>{review.context}</small>
           <p aria-hidden="true">{review.passage[0]}</p>
           <p><mark>{review.passage[1]}</mark></p>
           <p aria-hidden="true">{review.passage[2]}</p>
-        </blockquote>
+        </div>
         <label>
           <span>{copy.rule}</span>
           <span class="decision">

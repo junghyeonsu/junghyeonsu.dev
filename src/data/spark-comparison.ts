@@ -1,6 +1,6 @@
 // Two title and thumbnail pairs from the same edit. The first is the one picked in Spark.
 export const exampleCaption = {
-  ko: "〈지식 신분제〉의 실제 시안이에요. 바꾼 내용은 이 페이지에서만 보여요.",
+  ko: "〈지식 신분제〉의 실제 썸네일 시안입니다. 변경 사항은 이 페이지에만 적용됩니다.",
   en: "These are drafts for The Knowledge Divide. Your changes stay on this page.",
 };
 

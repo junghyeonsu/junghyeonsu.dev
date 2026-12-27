@@ -7,7 +7,7 @@ interface Props {
   lang: ProjectLanguage;
 }
 const { lang } = Astro.props;
-const { reading } = spark[lang];
+const { reading, board, review } = spark[lang];
 // A stylized waveform for the line selector. The page never requests microphone access.
 const levels = Array.from({ length: 109 }, (_, n) => {
   const group = Math.sin(n * 0.16 + Math.sin(n * 0.4) * 0.4) ** 2;
@@ -18,10 +18,11 @@ const levels = Array.from({ length: 109 }, (_, n) => {
 <section class="reading" id="recording" aria-labelledby="reading-title">
   <div class="story-block reading-flow">
     <div class="chapter-heading">
+      <span class="process-kicker">{board} <span>/</span> {reading.label}</span>
       <h2 id="reading-title">{reading.title}</h2>
       <p>{reading.text}</p>
       <div class="reading-links">
-        <SparkScreen {lang} screen="script" />
+        <a class="project-link" href="#editor">{lang === "ko" ? "이 대목의 주석 보기" : "Review these shots"} ↓</a>
         <SparkScreen {lang} screen="voice" />
       </div>
     </div>
@@ -39,7 +40,10 @@ const levels = Array.from({ length: 109 }, (_, n) => {
         </div>
       </div>
       <div class="prompt-window">
-        <ol>{reading.lines.map(line => <li>{line}</li>)}</ol>
+        <ol>{reading.lines.map(line => {
+          const cue = review.notes.findIndex(note => note.line === line);
+          return <li data-line-cue={cue >= 0 ? cue : undefined}>{line}</li>;
+        })}</ol>
       </div>
       <div class="prompt-wave" hidden>
         <svg viewBox="0 0 544 100" preserveAspectRatio="none" aria-hidden="true">
@@ -65,6 +69,8 @@ const levels = Array.from({ length: 109 }, (_, n) => {
     const wave = prompter.querySelector<HTMLElement>(".prompt-wave")!;
     const slider = wave.querySelector("input")!;
     const status = prompter.querySelector<HTMLElement>('[role="status"]')!;
+    const sources = [...document.querySelectorAll<HTMLInputElement>('input[name="source-line"]')];
+    const notes = [...document.querySelectorAll<HTMLInputElement>('input[name="review"]')];
     let active = 1;
 
     function center() {
@@ -78,6 +84,13 @@ const levels = Array.from({ length: 109 }, (_, n) => {
       const value = String(active + 1);
       slider.value = counter.textContent = value;
       const words = lines[active].textContent ?? "";
+      // The two cited passages lead to the same spot in the original editor.
+      const cue = lines[active].dataset.lineCue;
+      if (cue !== undefined) {
+        const n = Number(cue);
+        if (sources[n]) sources[n].checked = true;
+        if (notes[n]) notes[n].checked = true;
+      }
       slider.setAttribute("aria-valuetext", `${value} / ${lines.length} · ${words}`);
       if (announce) status.textContent = words;
       lines.forEach((line, index) => {
@@ -92,7 +105,17 @@ const levels = Array.from({ length: 109 }, (_, n) => {
 
     controls.hidden = wave.hidden = false;
     prompter.dataset.ready = "";
-    read(active);
+    function follow(n: number) {
+      const position = lines.findIndex(line => line.dataset.lineCue === String(n));
+      if (position !== -1) read(position);
+    }
+    for (const controls of [sources, notes]) {
+      controls.forEach((control, n) => {
+        control.addEventListener("change", () => follow(n));
+        control.addEventListener("click", () => follow(n));
+      });
+    }
+    follow(sources.findIndex(source => source.checked));
     new ResizeObserver(center).observe(text);
     slider.addEventListener("input", () => read(slider.valueAsNumber - 1));
     buttons.forEach(button => {
@@ -167,6 +190,8 @@ const levels = Array.from({ length: 109 }, (_, n) => {
     .reading-flow { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
     .prompt-bar { font-size: .94rem; }
     .prompt-controls { gap: .2rem; }
+    .prompt-bar > span {font-size:.86rem;line-height:1.35;}
+    .prompt-controls {flex:none;}
   }
   @media (max-width: 23rem) {
     .prompt-controls span { display: none; }
