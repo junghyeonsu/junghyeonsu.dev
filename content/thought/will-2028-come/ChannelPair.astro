@@ -6,21 +6,27 @@ const examples = [
   {
     image: naty,
     channel: "네이티",
+    url: "https://www.youtube.com/watch?v=GikgGBkEszE",
+    title: "Claude Code와 Codex의 작동 원리",
     alt: "주황색 캐릭터 아래에 ‘AI Agent를 제대로 이해하고 싶은 분들이 제발 이 영상을 보게 해주세요’라고 적혀 있다.",
   },
   {
     image: page,
     channel: "삭제된 페이지",
+    url: "https://www.youtube.com/watch?v=qrv8uJyIsEk",
+    title: "세상이 가짜라는 걸 눈치챈 사람들",
     alt: "흑백으로 그린 사람의 목덜미에 빨간 케이블이 꽂혀 있다.",
   },
 ];
 ---
 
 <div id="channels" class="not-prose channels">
-  {examples.map(({ image, channel, alt }) => (
+  {examples.map(({ image, channel, url, title, alt }) => (
     <figure class="not-prose">
       <img src={image.src} alt={alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
-      <figcaption>{channel}</figcaption>
+      <figcaption>
+        <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${channel} · ${title}`}>{channel}</a>
+      </figcaption>
     </figure>
   ))}
 </div>
@@ -43,6 +49,15 @@ const examples = [
     outline-offset: -1px;
   }
   .channels figcaption { margin-top: 0.5rem; }
+  figcaption a {
+    display: inline-block;
+    padding-block: 0.25rem;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--quiet);
+    text-underline-offset: 0.2em;
+  }
+  figcaption a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
   @media (max-width: 32rem) {
     .channels { grid-template-columns: minmax(0, 1fr); }
   }
