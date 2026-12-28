@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "test:navigation": "node scripts/test-navigation.js",
     "astro": "astro",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
@@ -41,6 +42,7 @@
     "@biomejs/biome": "^2.3.10",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
+    "playwright-core": "1.62.1",
     "typescript": "^5.9.3"
   }
 }

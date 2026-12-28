@@ -3910,6 +3910,7 @@ __metadata:
     embla-carousel: "npm:^8.6.0"
     embla-carousel-react: "npm:^8.6.0"
     framer-motion: "npm:^12.23.26"
+    playwright-core: "npm:1.62.1"
     react: "npm:^19.2.3"
     react-dom: "npm:^19.2.3"
     reading-time: "npm:^1.5.0"
@@ -5237,6 +5238,15 @@ __metadata:
   version: 4.0.3
   resolution: "picomatch@npm:4.0.3"
   checksum: 10/57b99055f40b16798f2802916d9c17e9744e620a0db136554af01d19598b96e45e2f00014c91d1b8b13874b80caa8c295b3d589a3f72373ec4aaf54baa5962d5
+  languageName: node
+  linkType: hard
+
+"playwright-core@npm:1.62.1":
+  version: 1.62.1
+  resolution: "playwright-core@npm:1.62.1"
+  bin:
+    playwright-core: cli.js
+  checksum: 10/2dab88793a6a5cbfa27641664548ded72a4f869d7eab8d3541e070081b5e09595253aa3dbd42eb4e6eca1b03d96a727c60704359b5b309e71ca58b12549a4c06
   languageName: node
   linkType: hard
 

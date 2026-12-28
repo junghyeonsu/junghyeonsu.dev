@@ -39,6 +39,10 @@ const siteTitle = title ? `${title} | ${author}` : author;
       @view-transition {
         navigation: auto;
       }
+      /* Clip before first paint. A swipe can reveal content positioned above the viewport. */
+      .skip-content:not(:focus-visible) {
+        clip-path: inset(50%);
+      }
     </style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/webp" href="/favicon.webp" />
@@ -111,6 +115,9 @@ const siteTitle = title ? `${title} | ${author}` : author;
       { "journal-page": journal },
     ]}
   >
+    <a class="skip-content" href="#content">
+      {lang === "en" ? "Skip to content" : "본문으로 건너뛰기"}
+    </a>
     <slot />
   </body>
 </html>

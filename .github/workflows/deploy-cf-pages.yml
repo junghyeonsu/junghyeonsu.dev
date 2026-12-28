@@ -24,6 +24,9 @@ jobs:
       - name: Build Astro Project
         run: yarn build
 
+      - name: Check skip links in Chrome
+        run: yarn test:navigation
+
       - name: 서비스를 Cloudflare pages에 배포해요
         run: |
           yarn add --dev wrangler
