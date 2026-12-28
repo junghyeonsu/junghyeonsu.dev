@@ -1,0 +1,163 @@
+---
+import { films, moreFilms } from "./scenes";
+
+const broadcasts = [
+  { day: "09", id: "tYfRXRhD23I", time: "00:00", title: "처음 로블록스 게임을 만들던 날" },
+  { day: "10", id: "atwowo-Nebg", time: "1:08:44", title: "로블록스 맵과 게임 진행 방식" },
+  {
+    day: "11",
+    id: "8xag9P9CjBQ",
+    time: "06:36",
+    title: "전날 만든 로블록스 게임을 고치기 시작한다",
+  },
+  { day: "12", id: "jNshDparTv8", time: "2:18:42", title: "직접 운전해 보면서 조작감을 고친다" },
+  { day: "14", id: "9Ua34HrWjXc", time: "3:25:07", title: "뭐가 안 되는지 모르니까 일단 시켜본다" },
+  { day: "16", id: "TX7pBc03TPs", time: "1:09:09", title: "탁구 게임에 쓸 동작을 직접 녹화한다" },
+  { day: "17", id: "7Jv1UwAP_TE", time: "3:27:55", title: "게임에 들어갈 목소리를 녹음한다" },
+  { day: "18", id: "u2UZ82Neimo", time: "53:48", title: "이번엔 손동작을 녹화한다" },
+  { day: "20", id: "Mxs30_4E8iA", time: "2:12:12", title: "The Last Drive의 스토리보드" },
+  { day: "22", id: "8JgklFfu6uU", time: "13:15", title: "치즈를 굴리는 생쥐, Rolly의 시작" },
+  { day: "23", id: "WkorNij7MKw", time: "4:56:12", title: "에이전트 사무실을 만들기 시작한다" },
+  { day: "25", id: "GDSMbldhdA0", time: "18:34", title: "Rootfall을 처음 만드는 장면" },
+  {
+    day: "27",
+    id: "1px6TSbWnhk",
+    time: "3:54:06",
+    title: "사무실을 돌아다니며 작업 보고서를 읽는다",
+  },
+];
+
+const reading = [
+  { title: "광장", by: "YouTube", url: "https://www.youtube.com/@%EA%B4%91%EC%9E%A5" },
+  {
+    title: "GPT-Ada와 지치지 않는 창작의 리듬",
+    by: "AI Frontier Korea",
+    url: "https://www.youtube.com/watch?v=HrVQ5GRuDdA&t=2437s",
+  },
+  {
+    title: "Claude Code와 Codex의 작동 원리",
+    by: "네이티",
+    url: "https://www.youtube.com/watch?v=GikgGBkEszE",
+  },
+  {
+    title: "세상이 가짜라는 걸 눈치챈 사람들",
+    by: "삭제된 페이지",
+    url: "https://www.youtube.com/watch?v=qrv8uJyIsEk",
+  },
+  {
+    title: "2027년을 앞두고 주변에서 들은 이야기",
+    by: "비즈까페",
+    url: "https://www.youtube.com/post/UgkxfwVEx9q3NMFk5YQkZRpTDCa7fjbRJoGv",
+  },
+  {
+    title: "xQc가 방송에서 확인한 Claude 사용액",
+    by: "@konemuted",
+    url: "https://x.com/konemuted/status/2130520444474474901",
+  },
+  {
+    title: "게임을 만들며 추가로 쓴 금액",
+    by: "Streamcentric",
+    url: "https://streamcentric.co/explainers/how-xqc-went-viral-bossing-around-ai-agents-while-building-a-roblox-game",
+  },
+];
+const works = [...films, ...moreFilms].map(({ source, playUrl }) => ({
+  title: playUrl ? `${source.work} 직접 플레이하기` : source.work,
+  by: source.by,
+  url: playUrl ?? source.url,
+}));
+const groups = [
+  { title: "함께 본 글과 영상", links: reading },
+  { title: `게임과 애니메이션 ${works.length}편`, links: works },
+];
+---
+
+<section class="references not-prose" id="references" aria-labelledby="references-title">
+  <h2 id="references-title">참고 자료</h2>
+  {groups.map(({ title, links }) => (
+    <details>
+      <summary>{title}</summary>
+      <ul>
+        {links.map(({ title, by, url }) => (
+          <li>
+            <a href={url}>
+              <span class="name">{title}</span>
+              <span class="meta">{by} <span aria-hidden="true">↗</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  ))}
+  <details id="broadcasts">
+    <summary>xQc의 12월 게임 제작 방송 {broadcasts.length}편</summary>
+    <ol>
+      {broadcasts.map(({ day, id, time, title }) => {
+        const start = time.split(":").reduce((total, part) => total * 60 + Number(part), 0);
+        return (
+          <li>
+            <a href={`https://www.youtube.com/watch?v=${id}&t=${start}s`}>
+              <time datetime={`2026-12-${day}`}>12.{day}</time>
+              <span class="name">{title}</span>
+              <span class="meta">{time} <span aria-hidden="true">↗</span></span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  </details>
+</section>
+
+<style>
+  .references {
+    margin-top: clamp(3.5rem, 6vw, 5rem);
+    font-size: 0.93rem;
+    line-height: 1.52;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.015em;
+    --rule: 1px solid color-mix(in srgb, currentColor 13%, transparent);
+    border-bottom: var(--rule);
+  }
+  .references, details { scroll-margin-top: 5rem; }
+  .references h2 { font-size: 1.12rem; line-height: 1.4; margin: 0 0 1.1rem; }
+  details { border-top: var(--rule); }
+  summary, a { align-items: center; gap: 0.8rem; min-height: 46px; }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.3rem 0.25rem 0.3rem 0;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 550;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    flex: none;
+    border-right: 1.5px solid;
+    border-bottom: 1.5px solid;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+  ul, ol { margin: 0; padding: 0 0 0.8rem; list-style: none; }
+  li { margin: 0; padding: 0; }
+  a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    color: inherit;
+    text-decoration: none;
+    padding-block: 0.35rem;
+    overflow-wrap: anywhere;
+  }
+  ol a { grid-template-columns: 3.5em minmax(0, 1fr) auto; }
+  time, .meta { font-size: 0.84rem; color: var(--soft); white-space: nowrap; }
+  a:is(:hover, :focus-visible) .name { text-decoration: underline; text-underline-offset: 0.24em; }
+  @media (max-width: 35rem) {
+    .references { font-size: 0.88rem; }
+    ul a { grid-template-columns: 1fr; gap: 0.12rem; padding-block: 0.6rem; }
+    ol a { grid-template-columns: 2.6rem minmax(0, 1fr) auto; gap: 0.45rem; }
+    time, .meta { font-size: 0.8rem; }
+  }
+</style>

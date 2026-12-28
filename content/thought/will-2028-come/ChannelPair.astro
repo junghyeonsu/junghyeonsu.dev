@@ -1,0 +1,49 @@
+---
+import naty from "./naty.jpg";
+import page from "./page.jpg";
+
+const examples = [
+  {
+    image: naty,
+    channel: "네이티",
+    alt: "주황색 캐릭터 아래에 ‘AI Agent를 제대로 이해하고 싶은 분들이 제발 이 영상을 보게 해주세요’라고 적혀 있다.",
+  },
+  {
+    image: page,
+    channel: "삭제된 페이지",
+    alt: "흑백으로 그린 사람의 목덜미에 빨간 케이블이 꽂혀 있다.",
+  },
+];
+---
+
+<div id="channels" class="not-prose channels">
+  {examples.map(({ image, channel, alt }) => (
+    <figure class="not-prose">
+      <img src={image.src} alt={alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+      <figcaption>{channel}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<style>
+  .channels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 0.75rem;
+    margin-block: 2rem;
+  }
+  figure { margin: 0; }
+  .channels :global(.zoom-still) { width: 100%; }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.45rem;
+    outline: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+    outline-offset: -1px;
+  }
+  .channels figcaption { margin-top: 0.5rem; }
+  @media (max-width: 32rem) {
+    .channels { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

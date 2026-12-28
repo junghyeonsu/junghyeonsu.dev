@@ -1,0 +1,289 @@
+.prose .scenes {
+  --wall: min(94vw, 80vw + 8rem, 900px, 200svh);
+  --gutter: clamp(3px, 0.3vw, 6px);
+  position: relative;
+  width: var(--wall);
+  margin-inline: calc((100% - var(--wall)) / 2);
+  margin-block: clamp(1.55rem, 2.8vw, 2.75rem) clamp(1.6rem, 2.6vw, 2.5rem);
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.48;
+  letter-spacing: -0.012em;
+}
+.prose .scenes[data-kind="work"] {
+  --gutter: clamp(6px, 0.7vw, 12px);
+}
+.scenes .scene-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gutter);
+}
+.scenes[data-kind="work"] .scene-grid { row-gap: 1.1rem; }
+.scenes .peek {
+  display: block;
+  scroll-margin-block: 5rem;
+  color: inherit;
+  text-decoration: none;
+  cursor: zoom-in;
+  border-radius: 3px;
+}
+.scenes[data-kind="work"] .peek { border-radius: 0.55rem; }
+.scenes .frame {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: inherit;
+  background: var(--inset);
+}
+.scenes .frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
+  pointer-events: none;
+}
+.scenes .frame :is(img, video) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  margin: 0;
+}
+.scenes .frame video {
+  pointer-events: none;
+  opacity: 0;
+}
+.scenes .frame video[data-ready] {
+  opacity: 1;
+}
+.scenes .enlarge {
+  position: absolute;
+  left: 0.55rem;
+  top: 0.55rem;
+  background: #101010a6;
+  color: #fff;
+  padding: 2px;
+  border-radius: 50%;
+  box-sizing: content-box;
+  opacity: 0;
+}
+.scenes .peek:focus-visible .enlarge {
+  opacity: 1;
+}
+.scenes .credit {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 0.56em;
+  padding: 2.15em 1.15em 0.9em;
+  color: #fff;
+  text-shadow: 0 1px 3px #000a;
+  background: linear-gradient(0deg, rgb(0 0 0 / 59%), transparent);
+  font-size: clamp(0.72rem, 0.86vw, 0.84rem);
+  font-weight: 610;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+.scenes .credit span { font-weight: 435; }
+.scenes[data-kind="xqc"] .credit {
+  inset: 0 0 auto;
+  padding-block: 0.84em 2.15em;
+  text-shadow: 0 1px 3px #000;
+  background: linear-gradient(180deg, rgb(0 0 0 / 65%), transparent);
+}
+.scenes .project {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.52rem;
+  margin-top: 0.56rem;
+  font-size: 1rem;
+  font-weight: 670;
+  letter-spacing: -0.025em;
+}
+.scenes .project span {
+  color: var(--soft);
+  font-size: 0.85rem;
+  font-weight: 460;
+}
+.scenes details[open] .scene-grid { padding-top: var(--gutter); }
+.scenes summary {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  overflow-anchor: none;
+}
+.scenes summary,
+.scenes .motion:not([hidden]) {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  gap: 0.35rem;
+  padding: 0;
+  min-height: 44px;
+  font-weight: 550;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.scenes summary {
+  list-style: none;
+}
+.scenes summary::-webkit-details-marker {
+  display: none;
+}
+.scenes details[open] summary svg {
+  transform: rotate(180deg);
+}
+.scenes details[open] .show-more,
+.scenes details:not([open]) .show-less,
+.scenes .motion[data-paused] .pause,
+.scenes .motion:not([data-paused]) .play,
+.scenes [hidden] {
+  display: none;
+}
+.scenes .scene-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.35rem 1rem;
+  margin-top: 0.45rem;
+  color: var(--soft);
+  font-size: 0.84rem;
+}
+.scenes .motion {
+  flex: none;
+  color: inherit;
+  white-space: nowrap;
+}
+.scenes :is(button, a, summary):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .scenes .peek:hover .enlarge { opacity: 1; }
+  .scenes .motion:hover { color: var(--ink); }
+  .scenes summary:hover { text-decoration: underline; text-underline-offset: 0.23em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scenes .enlarge { transition: opacity 150ms ease; }
+}
+@media (max-width: 46rem) {
+  .prose .scenes[data-kind] {
+    --wall: calc(100vw - 1.25rem);
+    --gutter: 3px;
+  }
+  .scenes .scene-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scenes .credit { font-size: 0.69rem; padding: 1.7em 0.72em 0.64em; }
+  .scenes .project {
+    display: block;
+    margin: 0.45rem 0.2rem 0;
+    font-size: 0.93rem;
+  }
+  .scenes .project span { display: block; font-size: 0.8rem; }
+  .scenes[data-kind="work"] .scene-grid { gap: 0.9rem 0.5rem; }
+  .scenes .scene-foot {
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    gap: 0.1rem;
+    margin-inline: 0.35rem;
+  }
+  .scenes summary { margin-left: 0.35rem; font-size: 0.815rem; }
+}
+@media (max-width: 22rem) {
+  .prose .scenes[data-kind] { --wall: calc(100vw - 0.875rem); --gutter: 2px; }
+  .scenes .credit { font-size: 0.66rem; }
+}
+@media (max-width: 18rem) {
+  .scenes .scene-grid { grid-template-columns: 1fr; }
+  .scenes summary { position: static; }
+}
+html:has(.scenes dialog[open]) { overflow: hidden; }
+.scenes dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(90rem, 100% - 2rem, (100dvh - 11rem) * 16 / 9);
+  min-width: min(100% - 2rem, 22rem);
+  max-width: 100%;
+  max-height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 0 0.75rem;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  color-scheme: dark;
+}
+.scenes dialog::backdrop { background: rgb(9 9 10 / 97%); }
+.scenes .controls {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.45rem;
+  font-variant-numeric: tabular-nums;
+}
+.scenes .count { margin-right: auto; letter-spacing: 0.03em; }
+.scenes .controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: inherit;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.scenes .controls button svg {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+  fill: none;
+}
+.scenes .controls button:hover { background: #ffffff20; }
+.scenes .controls [data-close] { margin-inline: 1rem -0.55rem; }
+.scenes dialog :is(a, button, video):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+.scenes dialog video {
+  display: block;
+  margin: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #111;
+  border-radius: 0.6rem;
+}
+.scenes dialog video::cue {
+  font-size: clamp(0.82rem, 1.85vw, 1.8rem);
+}
+.scenes .description {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin-top: 1rem;
+  font-size: 0.94rem;
+}
+.scenes .description-title { font-weight: 680; font-size: 1.05rem; }
+.scenes .description-text { grid-column: 1; color: #d3d3d3; }
+.scenes .description a {
+  color: inherit;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  padding: 0.7rem 0.1rem;
+  font-size: 0.875rem;
+  text-align: end;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+@media (max-width: 40rem) {
+  .scenes .description { grid-template-columns: 1fr; font-size: 0.9rem; }
+  .scenes .description a { grid-column: 1; grid-row: auto; text-align: start; }
+}

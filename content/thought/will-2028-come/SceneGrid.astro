@@ -1,0 +1,112 @@
+---
+import { companyOf, type Scene } from "./scenes";
+
+interface Props {
+  kind: "films" | "work" | "xqc";
+  label: string;
+  items: Scene[];
+  more?: Scene[];
+}
+
+const { kind, label, items, more } = Astro.props;
+const groups = more ? [items, more] : [items];
+const files = import.meta.glob<string>("./motion/*.{mp4,webp}", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+
+function file(name: string) {
+  const url = files[`./motion/${name}`];
+  if (!url) throw new Error(`Missing scene: ${name}`);
+  return url;
+}
+---
+
+<section id={kind} class="wide not-prose scenes" data-scenes data-kind={kind} aria-label={label}>
+  {groups.map((group, index) => {
+    const Group = index === 0 ? "div" : "details";
+    return (
+      <Group>
+        {index > 0 && (
+          <summary>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+              <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="show-more">영상 {group.length}편 더 보기</span>
+            <span class="show-less">추가 영상 접기</span>
+          </summary>
+        )}
+        <div class="scene-grid">
+          {group.map((scene) => {
+            const { id, title, caption, alt, source } = scene;
+            const clip = file(id + ".mp4");
+            const company = companyOf(scene);
+            const accessibleTitle = [...new Set([title, caption, company, source?.by])].filter(Boolean).join(", ");
+            return (
+              <a
+                id={id}
+                class="peek"
+                href={clip}
+                data-source={source?.url}
+                data-title={title}
+                data-work={source?.work}
+                data-by={source?.by}
+                data-subtitles={source?.subtitles}
+                aria-label={`${accessibleTitle} 크게 보기`}
+              >
+                <span class="frame">
+                  <img loading="lazy" src={file(id + ".webp")} alt={alt} width="960" height="540" />
+                  <video muted loop playsinline preload="none" data-src={file(id + ".small.mp4")} aria-hidden="true" />
+                  {source && (
+                    <span class="credit">{caption ?? title}{company && <span>{company}</span>}</span>
+                  )}
+                  <svg class="enlarge" aria-hidden="true" width="26" height="26" viewBox="0 0 26 26">
+                    <path d="M14 6h6v6m0-6-6 6m-2 8H6v-6m0 6 6-6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+                  </svg>
+                </span>
+                {!source && <span class="project">{title}<span>{caption}</span></span>}
+              </a>
+            );
+          })}
+        </div>
+      </Group>
+    )
+  })}
+  <div class="scene-foot">
+    <button type="button" class="motion" hidden>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path class="pause" d="M4 3h3v10H4zm5 0h3v10H9z" />
+        <path class="play" d="M4 2.5v11L13 8z" />
+      </svg>
+      <span>모두 멈추기</span>
+    </button>
+  </div>
+  <dialog aria-label={label + " 크게 보기"}>
+    <div class="controls">
+      <span class="count"></span>
+      <button type="button" data-step="-1" aria-label="이전 장면">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m13 4-6 6 6 6" /></svg>
+      </button>
+      <button type="button" data-step="1" aria-label="다음 장면">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" /></svg>
+      </button>
+      <button type="button" data-close aria-label="닫기" autofocus>
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16" /></svg>
+      </button>
+    </div>
+    <video controls playsinline muted loop preload="none"></video>
+    <div class="description" aria-live="polite" aria-atomic="true">
+      <span class="description-title"></span>
+      <span class="description-text"></span>
+      <a target="_blank" rel="noopener noreferrer" hidden></a>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  import "./scene-grid";
+</script>
+<style is:global>
+  @import "./scene-grid.css";
+</style>
