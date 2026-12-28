@@ -2,7 +2,7 @@ import ai from "@/assets/portfolio/ai-direction.webp";
 import home from "@/assets/portfolio/asset-town-home.webp";
 import charts from "@/assets/portfolio/charts.webp";
 import color from "@/assets/portfolio/color.png";
-import follow from "@/assets/portfolio/follow.png";
+import follow from "@/assets/portfolio/follow-usage.webp";
 import migration from "@/assets/portfolio/how-seed-evolved.webp";
 import preview from "@/assets/portfolio/icon-preview.png";
 import icona from "@/assets/portfolio/icona.webp";
@@ -87,18 +87,6 @@ export const workGalleries = (en: boolean) => ({
         : "Asset Storage에서 SEED 이미지를 미리 보고 WebP나 PNG를 고르는 화면",
       image: photos.storage,
       caption: en ? "Asset Storage · Export" : "Asset Storage · 내보내기",
-    },
-  ],
-  follow: [
-    {
-      id: "e-follow-plan",
-      image: follow,
-      caption: en
-        ? "Choosing which repositories to update · Sample data"
-        : "저장소별로 코드 변경 여부를 고르는 화면 · 예시 데이터",
-      alt: en
-        ? "Follow shows checks for two sample repositories. Only one is selected for migration."
-        : "Follow에서 예제 저장소 두 곳의 검사 결과를 확인하고 한 곳만 수정 대상으로 선택한 모습",
     },
   ],
   surveys: [

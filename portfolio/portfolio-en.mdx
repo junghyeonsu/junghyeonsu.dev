@@ -60,15 +60,27 @@ I optimized the animations that drove the most [CDN traffic](#e-asset-town-traff
 
 </ProjectSection>
 
-<ProjectSection title="Follow" project="follow" summary="SEED observability and code migrations across repositories">
+<ProjectSection title="Follow" project="follow" summary="Tracking SEED usage and rolling out changes across repos">
 
-Which products would a change to a SEED button affect? I built **SEED Observability** in Follow, from collecting usage data in code to displaying it. Teams can see which version of SEED each product uses and track adoption of React and CSS components, design tokens and snippets over time.
+<section id="work-follow-observability">
+<h5>SEED Observability</h5>
 
-I also built the **migration** workflow. When we optimize an animation in [Asset Town](#work-assets), for instance, Follow finds references to the old file across repositories and opens a pull request for each team to review.
+Before retiring a button style, we need to know who still uses it. Follow shows [how often each variant appears](#e-follow-props) and links to the [source files](#e-follow-files) that use the button.
 
-Early users told me that even test repositories were getting pull requests. I added a preview so people can choose exactly where to send a change.
+I built the scanner that counts uses of SEED components, design tokens and snippets across our repos, along with the dashboard for comparing those counts month to month.
 
-<WorkGallery group="follow" />
+<WorkTour group="observability" />
+</section>
+
+<section id="work-follow-migration">
+<h5>Migration</h5>
+
+Even after we optimize an animation in [Asset Town](#work-assets), products that still point to the original keep downloading the larger file. I built a workflow that finds those references across repos and opens a pull request for each team.
+
+Early on, teams told me they were getting pull requests even for test repos. I added a step to [choose which repos to update](#e-follow-plan) before sending anything. A [shared view](#e-follow-progress) shows which changes have merged and which tests failed.
+
+<WorkTour group="migrations" />
+</section>
 
 </ProjectSection>
 

@@ -1,3 +1,4 @@
+import type { ImageMetadata } from "astro";
 import brand from "@/assets/portfolio/asset-town-brand.webp";
 import folder from "@/assets/portfolio/asset-town-folder.webp";
 import home from "@/assets/portfolio/asset-town-home.webp";
@@ -9,6 +10,24 @@ import gallery from "@/assets/portfolio/atlas-gallery.webp";
 import path from "@/assets/portfolio/atlas-path.webp";
 import regions from "@/assets/portfolio/atlas-regions.webp";
 import sites from "@/assets/portfolio/atlas-sites.webp";
+import changes from "@/assets/portfolio/follow-changes.webp";
+import changesMobile from "@/assets/portfolio/follow-changes-mobile.webp";
+import checks from "@/assets/portfolio/follow-checks.webp";
+import checksMobile from "@/assets/portfolio/follow-checks-mobile.webp";
+import files from "@/assets/portfolio/follow-files.webp";
+import filesMobile from "@/assets/portfolio/follow-files-mobile.webp";
+import migrations from "@/assets/portfolio/follow-migrations.webp";
+import migrationsMobile from "@/assets/portfolio/follow-migrations-mobile.webp";
+import plan from "@/assets/portfolio/follow-plan.webp";
+import planMobile from "@/assets/portfolio/follow-plan-mobile.webp";
+import progress from "@/assets/portfolio/follow-progress.webp";
+import progressMobile from "@/assets/portfolio/follow-progress-mobile.webp";
+import props from "@/assets/portfolio/follow-props.webp";
+import propsMobile from "@/assets/portfolio/follow-props-mobile.webp";
+import usage from "@/assets/portfolio/follow-usage.webp";
+import usageMobile from "@/assets/portfolio/follow-usage-mobile.webp";
+import versions from "@/assets/portfolio/follow-versions.webp";
+import versionsMobile from "@/assets/portfolio/follow-versions-mobile.webp";
 import analysis from "@/assets/portfolio/form-analysis.webp";
 import editor from "@/assets/portfolio/form-editor.webp";
 import dark from "@/assets/portfolio/screen-dark.webp";
@@ -16,9 +35,10 @@ import large from "@/assets/portfolio/screen-large.webp";
 import map from "@/assets/portfolio/screen-map.webp";
 import type { Picture } from "@/lib/media";
 
-interface Screen {
+export interface Screen {
   id: string;
   image: Picture;
+  mobile?: ImageMetadata;
   title: string;
   caption: string;
   alt: string;
@@ -98,6 +118,133 @@ export const projectTours = (en: boolean) =>
           alt: en
             ? "A sample trend line and tables of MCP calls by tool and client."
             : "MCP 호출 추이를 그린 선 그래프 아래로 도구와 호출자별 분포를 정리한 예시",
+          sample: true,
+        },
+      ],
+    },
+    observability: {
+      name: "Follow · SEED Observability",
+      screens: [
+        {
+          id: "e-follow-usage",
+          image: usage,
+          mobile: usageMobile,
+          title: en ? "SEED usage over time" : "월별 SEED 사용량",
+          caption: en
+            ? "I check how many repos we scanned alongside the usage count. Adding a repo can explain a jump in the chart."
+            : "사용량이 갑자기 늘면 그달에 새로 집계한 레포가 있는지도 같이 봐요.",
+          alt: en
+            ? "A year of component usage, with counts for repos and distinct components above the chart."
+            : "1월부터 12월까지의 사용량 그래프 위에 사용 레포 수와 컴포넌트 종류가 나란히 있는 화면",
+          sample: true,
+        },
+        {
+          id: "e-follow-changes",
+          image: changes,
+          mobile: changesMobile,
+          title: en ? "Changes by component" : "사용량이 달라진 컴포넌트",
+          caption: en
+            ? "Between September and December, ActionButton gained 74 uses and InlineBanner lost 52."
+            : "9월과 12월을 비교해 보니 ActionButton은 74번 더 쓰였고, InlineBanner는 52번 줄었어요.",
+          alt: en
+            ? "Blue bars extend right for increases and orange bars extend left for decreases, with counts for each component."
+            : "컴포넌트별 사용 횟수가 늘면 오른쪽에 파란 막대가, 줄면 왼쪽에 주황 막대가 표시된 차트",
+          sample: true,
+        },
+        {
+          id: "e-follow-props",
+          image: props,
+          mobile: propsMobile,
+          title: en ? "Button variants" : "버튼 스타일별 사용 횟수",
+          caption: en
+            ? "The variant prop tells us which styles are in use. Here, 118 of 308 buttons use neutralSolid."
+            : "버튼 308개 중 118개가 neutralSolid 스타일이에요. 다른 스타일도 variant 값으로 구분해요.",
+          alt: en
+            ? "The Props panel ranks seven ActionButton variants by their use in code."
+            : "Props 패널에서 ActionButton의 일곱 가지 스타일을 사용 횟수순으로 비교하는 화면",
+          sample: true,
+        },
+        {
+          id: "e-follow-files",
+          image: files,
+          mobile: filesMobile,
+          title: en ? "From a component to its code" : "버튼을 쓴 파일",
+          caption: en
+            ? "I can open the product page and checkout code to see how each team uses the same button."
+            : "상품 상세와 결제 화면의 코드를 열어 같은 버튼을 어떻게 다르게 쓰는지 확인해요.",
+          alt: en
+            ? "A list of repos, file paths and counts for ActionButton, starting with ProductDetail.tsx and PaymentFooter.tsx."
+            : "상품 상세와 결제 화면을 비롯해 ActionButton을 쓴 파일의 경로와 사용 횟수가 보이는 목록",
+          sample: true,
+        },
+        {
+          id: "e-follow-versions",
+          image: versions,
+          mobile: versionsMobile,
+          title: en ? "SEED versions in use" : "월별 SEED 버전 분포",
+          caption: en
+            ? "The stacked bars show how many repos have picked up each release of the React package."
+            : "SEED React의 새 버전이 나온 뒤 몇 개 레포가 업데이트했는지 월별로 봐요.",
+          alt: en
+            ? "Stacked bars show how many repos use each version of SEED React each month."
+            : "월별 막대그래프에서 SEED React 버전별로 레포 수를 색으로 구분한 모습",
+          sample: true,
+        },
+      ],
+    },
+    migrations: {
+      name: "Follow · Migration",
+      screens: [
+        {
+          id: "e-follow-plan",
+          image: plan,
+          mobile: planMobile,
+          title: en ? "Choosing repos to update" : "파일을 교체할 레포 선택",
+          caption: en
+            ? "Nine repos reference the animation. I left Storybook and the UI tests out of the update."
+            : "축하 모션을 쓰는 레포 아홉 곳 중 스토리북과 UI 테스트를 빼고 일곱 곳을 골랐어요.",
+          alt: en
+            ? "The migration preview shows seven repos selected, with Storybook and UI tests unchecked."
+            : "모션 파일을 찾은 레포 목록에서 마지막 두 곳만 선택을 해제한 모습",
+          sample: true,
+        },
+        {
+          id: "e-follow-migrations",
+          image: migrations,
+          mobile: migrationsMobile,
+          title: en ? "Migration plans" : "마이그레이션 목록",
+          caption: en
+            ? "I track changes that span teams, from replacing animations to renaming color tokens."
+            : "모션 파일 교체나 컬러 토큰 이름 변경처럼 여러 팀이 함께 진행하는 작업을 모아 봐요.",
+          alt: en
+            ? "A list of migration plans with open pull requests, merge progress and the date each plan was created."
+            : "작업별로 열린 풀 리퀘스트 수와 머지 비율, 만든 날짜를 비교하는 목록",
+          sample: true,
+        },
+        {
+          id: "e-follow-progress",
+          image: progress,
+          mobile: progressMobile,
+          title: en ? "Merge status by repo" : "레포별 반영 상태",
+          caption: en
+            ? "Three of seven changes have merged. The checkout pull request is open with a failing check."
+            : "일곱 곳 중 세 곳에서 새 파일을 반영했어요. 결제 화면은 수정안이 올라갔지만 검사를 통과하지 못했어요.",
+          alt: en
+            ? "Separate columns show execution, pull request and check status for each repo."
+            : "레포별로 작업 실행 결과와 풀 리퀘스트 상태, 자동 검사 결과를 구분한 표",
+          sample: true,
+        },
+        {
+          id: "e-follow-checks",
+          image: checks,
+          mobile: checksMobile,
+          title: en ? "Checking what failed" : "실패한 검사 확인",
+          caption: en
+            ? "The build and type check passed. The visual test failed, so I know to check how the animation looks."
+            : "빌드와 타입 검사는 통과했지만 화면 비교 테스트가 실패했어요. 모션이 어떻게 보이는지 다시 확인해요.",
+          alt: en
+            ? "The checkout panel shows a failed visual test above the instructions for replacing the animation."
+            : "결제 레포의 화면 비교 테스트 결과 아래에 모션 교체 지침과 완료 기준을 펼친 모습",
           sample: true,
         },
       ],

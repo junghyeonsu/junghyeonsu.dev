@@ -8,6 +8,19 @@ export function initTour(tour: HTMLElement, onBrowse: (id: string) => void) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let current = 0;
 
+  // Each mobile source is a single full-size capture. Match it in the viewer and new tabs.
+  for (const link of links) {
+    const mobile = link.querySelector("source");
+    if (!mobile) continue;
+    const desktop = link.href;
+    const compact = matchMedia(mobile.media);
+    const sync = () => {
+      link.href = link.dataset.zoomSrc = compact.matches ? mobile.srcset : desktop;
+    };
+    sync();
+    compact.addEventListener("change", sync);
+  }
+
   function select(index: number) {
     const previous = current;
     current = index;

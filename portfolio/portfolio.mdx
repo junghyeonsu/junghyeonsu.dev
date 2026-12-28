@@ -59,15 +59,27 @@ Asset Town이 이름과 파일을 검사한 뒤 담당자가 승인하면 배포
 
 </ProjectSection>
 
-<ProjectSection title="Follow" project="follow" summary="SEED 사용 현황 관측과 코드 마이그레이션을 위한 사내 플랫폼">
+<ProjectSection title="Follow" project="follow" summary="SEED 사용처를 찾고 여러 레포에 수정안을 보내는 도구">
 
-SEED의 버튼 하나를 바꾸면 어떤 제품에 영향을 줄까요? Follow의 **SEED Observability**를 만들면서 코드에서 사용 현황을 수집하는 일부터 결과를 보여 주는 화면까지 맡았어요. 제품마다 어떤 버전의 SEED를 쓰는지, React와 CSS 컴포넌트, 디자인 토큰, 스니펫 사용량이 어떻게 달라지는지 볼 수 있어요.
+<section id="work-follow-observability">
+<h5>SEED Observability</h5>
 
-여러 저장소의 코드를 한 번에 고칠 수 있는 **마이그레이션** 기능도 만들었어요. 예를 들어 [Asset Town](#work-assets)에서 모션 파일을 가볍게 만들면 Follow가 이전 파일을 쓰는 코드를 찾아 각 팀에 풀 리퀘스트를 보내요.
+SEED에서 버튼 스타일 하나를 없애려면 어디에 얼마나 쓰이는지부터 알아야 해요. Follow에서는 [스타일별 사용 횟수](#e-follow-props)를 보고 [버튼을 쓴 코드](#e-follow-files)까지 바로 열어 볼 수 있어요.
 
-처음에는 테스트용 저장소에도 수정안이 도착한다는 피드백을 받았어요. 그래서 고칠 곳을 먼저 보여 주고, 어디에 수정안을 보낼지 직접 고르게 바꿨어요.
+각 레포에서 컴포넌트와 디자인 토큰, 스니펫이 몇 번씩 쓰였는지 세는 스캐너를 만들었어요. 사용량이 어떻게 달라졌는지 월별로 비교할 수 있는 대시보드도 만들었고요.
 
-<WorkGallery group="follow" />
+<WorkTour group="observability" />
+</section>
+
+<section id="work-follow-migration">
+<h5>Migration</h5>
+
+[Asset Town](#work-assets)에서 모션 파일 용량을 줄여도 앱이 예전 파일을 불러오면 사용자는 여전히 큰 파일을 받아요. 그래서 Follow가 여러 레포에서 예전 파일을 쓰는 코드를 찾아 팀마다 풀 리퀘스트를 보내도록 했어요.
+
+처음엔 테스트용 레포에도 풀 리퀘스트가 온다는 피드백을 받았어요. 그래서 보내기 전에 [수정할 레포를 직접 고르도록](#e-follow-plan) 바꿨어요. 어느 팀이 반영했고 어디서 테스트가 실패했는지도 [한 화면에서 확인해요](#e-follow-progress).
+
+<WorkTour group="migrations" />
+</section>
 
 </ProjectSection>
 

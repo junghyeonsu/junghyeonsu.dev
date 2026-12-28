@@ -73,14 +73,6 @@ const pictures = await Promise.all(
   @media screen {
     /* The public Icona diagram has wide, empty margins around the two panels. */
     [data-group="icona"] img { scale: 1.55; }
-    [data-group="follow"] .work-image {
-      padding: clamp(.65rem, 3vw, 1.7rem);
-      background: linear-gradient(130deg, #ffe7b6, #c3e4f0 50%, #fedf9c);
-    }
-    [data-group="follow"] img {
-      border-radius: .44rem;
-      box-shadow: 0 .6rem 1.3rem #4c3b2717, 0 .1rem .3rem #4c3b2721;
-    }
   }
   .caption {
     display: flex;
@@ -121,7 +113,6 @@ const pictures = await Promise.all(
     [data-group="icona"] img { max-height: 6.5rem; }
     [data-group="workbench"] img { max-height: 3.25rem; }
     [data-group="assets"] img { max-height: 5.3rem; }
-    [data-group="follow"] img { max-height: 16rem; }
     [data-group="surveys"] img { max-height: 16rem; }
     [data-group="buttons"] img { max-height: 12rem; }
     [data-group="charts"] img { max-height: 24rem; }

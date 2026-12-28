@@ -1,7 +1,7 @@
 ---
 import { getImage } from "astro:assets";
-import { projectTours } from "@/data/portfolio-tours";
-import { dimensionsOf, urlOf } from "@/lib/media";
+import { projectTours, type Screen } from "@/data/portfolio-tours";
+import { dimensionsOf, type Picture, urlOf } from "@/lib/media";
 
 const en = Astro.url.pathname.startsWith("/en/");
 const tours = projectTours(en);
@@ -10,16 +10,27 @@ interface Props {
 }
 const { group } = Astro.props;
 const { name, screens } = tours[group];
+const sampleLabel = en ? "Sample data" : "예시 데이터";
+const compact = "screen and (max-width: 36rem)";
+async function preview(image: Picture, width: number) {
+  if (typeof image === "string" || image.width <= width) return urlOf(image);
+  const result = await getImage({
+    src: image,
+    width,
+    format: "webp",
+    quality: width < 200 ? 80 : 90,
+  });
+  return result.src;
+}
 const slides = await Promise.all(
-  screens.map(async ({ image, ...info }) => {
-    const src = urlOf(image);
-    const preview = async (width: number) =>
-      typeof image === "string" || image.width <= width
-        ? src
-        : (await getImage({ src: image, width, format: "webp", quality: width < 200 ? 80 : 90 }))
-            .src;
-    const [large, small] = await Promise.all([preview(1344), preview(144)]);
-    return { ...info, src, large, small, ...(await dimensionsOf(image)) };
+  screens.map(async ({ image, ...info }: Screen) => {
+    const [large, small, mobileThumb, dimensions] = await Promise.all([
+      preview(image, 1344),
+      preview(image, 144),
+      info.mobile && preview(info.mobile, 144),
+      dimensionsOf(image),
+    ]);
+    return { ...info, ...dimensions, src: urlOf(image), large, small, mobileThumb };
   }),
 );
 ---
@@ -30,9 +41,13 @@ const slides = await Promise.all(
     {slides.map((slide, i) => (
       <figure>
         <a id={slide.id} class="no-underline work-image" draggable="false" href={slide.src} target="_blank" rel="noopener"
-          data-zoom-src={slide.src} data-zoom-alt={slide.alt}
+          data-zoom-src={slide.src} data-zoom-alt={slide.sample ? `${sampleLabel} · ${slide.alt}` : slide.alt}
           aria-label={(en ? "Enlarge image — " : "사진 크게 보기 · ") + slide.title}>
-          <img src={slide.large} width={slide.width} height={slide.height} alt={slide.alt} loading="lazy" decoding="async" draggable="false" />
+          <picture>
+            {slide.mobile && <source media={compact} srcset={slide.mobile.src}
+              width={slide.mobile.width} height={slide.mobile.height} />}
+            <img src={slide.large} width={slide.width} height={slide.height} alt={slide.alt} loading="lazy" decoding="async" draggable="false" />
+          </picture>
           <span class="magnifier" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
               <circle cx="8.5" cy="8.5" r="6" /><path d="m13 13 4.4 4.4M6 8.5h5M8.5 6v5" />
@@ -42,7 +57,7 @@ const slides = await Promise.all(
         <figcaption class="caption">
           <div class="tour-heading">
             <strong>{slide.title}</strong>
-            {"sample" in slide && slide.sample && <span class="tour-sample">{en ? "Sample data" : "예시 데이터"}</span>}
+            {slide.sample && <span class="tour-sample">{sampleLabel}</span>}
             <span class="tour-count">{i + 1} / {slides.length}</span>
           </div>
           <span class="tour-description">{slide.caption}</span>
@@ -57,7 +72,10 @@ const slides = await Promise.all(
     <div class="tour-thumbs">
       {slides.map((slide, i) => (
         <button type="button" aria-pressed={i === 0 ? "true" : "false"} aria-label={`${i + 1} / ${slides.length} · ${slide.title}`} title={slide.title}>
-          <img src={slide.small} width="72" height="48" alt="" loading="lazy" decoding="async" />
+          <picture>
+            {slide.mobileThumb && <source media={compact} srcset={slide.mobileThumb} />}
+            <img src={slide.small} width="72" height="48" alt="" loading="lazy" decoding="async" />
+          </picture>
         </button>
       ))}
     </div>
@@ -140,8 +158,10 @@ const slides = await Promise.all(
     }
     [data-ready] .tour-slides { scrollbar-width: none; }
     .work-tour figure { flex: 0 0 100%; scroll-snap-align: start; }
-    .work-tour .work-image { aspect-ratio: 1.5; }
-    .work-tour .work-image img { position: absolute; inset: 0; height: 100%; object-fit: contain; }
+    /* Paired screenshots reserve their own frame with the dimensions on picture sources. */
+    .work-tour .work-image:not(:has(source)) { aspect-ratio: 1.5; }
+    .work-tour .work-image:not(:has(source)) img { position: absolute; inset: 0; height: 100%; object-fit: contain; }
+    picture { display: contents; }
     :is(#e-atlas-apps, #e-atlas-sites, #e-atlas-regions) { background: #f5f5f5; }
     /* The full app frame remains available through the zoom link. */
     .work-tour #e-asset-town-home img { scale: 1.5; transform-origin: 50% 34%; }
@@ -256,5 +276,13 @@ const slides = await Promise.all(
     strong { font-size: 8pt; font-weight: 590; }
     .tour-sample { font-size: 7pt; padding: 0; }
     [data-group="library"] .tour-slides { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; }
+    [data-group="observability"] .tour-slides { grid-template-columns: 45% 1fr 1fr; }
+    [data-group="observability"] figure:first-child { grid-row: span 2; align-self: center; }
+    [data-group="migrations"] .tour-slides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :is([data-group="observability"], [data-group="migrations"]) .tour-heading {
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.2;
+    }
   }
 </style>
