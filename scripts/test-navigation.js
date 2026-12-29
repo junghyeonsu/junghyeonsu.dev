@@ -48,15 +48,16 @@ async function checkReaderBar(page) {
       return [Math.round(left), Math.round(right)];
     };
     return {
-      viewport: [0, document.documentElement.clientWidth],
+      // A stable scrollbar gutter can count toward clientWidth even when scrollbars are hidden.
+      page: edges(document.documentElement),
       bar: edges(bar),
       progress: edges(bar.querySelector(".read-distance")),
       controls: edges(bar.querySelector(".reading-controls")),
       text: edges(document.querySelector(".essay .prose")),
     };
   });
-  assert.deepEqual(bounds.bar, bounds.viewport, "The sticky bar must cover wide media");
-  assert.deepEqual(bounds.progress, bounds.viewport, "Reading progress must reach both edges");
+  assert.deepEqual(bounds.bar, bounds.page, "The sticky bar must cover wide media");
+  assert.deepEqual(bounds.progress, bounds.page, "Reading progress must reach both edges");
   assert.deepEqual(bounds.controls, bounds.text, "Reading controls must align with the text");
 }
 
