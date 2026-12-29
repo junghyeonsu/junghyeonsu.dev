@@ -37,6 +37,29 @@ async function checkKeyboard(page, path) {
   assert.ok(await link.evaluate((el) => !el.matches(":focus")), path);
 }
 
+async function checkReaderBar(page) {
+  await page.locator(".essay .prose").evaluate(async (article) => {
+    await document.fonts.ready;
+    article.scrollIntoView({ block: "end", behavior: "instant" });
+  });
+  const bounds = await page.locator(".reader-bar.stuck").evaluate((bar) => {
+    const edges = (element) => {
+      const { left, right } = element.getBoundingClientRect();
+      return [Math.round(left), Math.round(right)];
+    };
+    return {
+      viewport: [0, document.documentElement.clientWidth],
+      bar: edges(bar),
+      progress: edges(bar.querySelector(".read-distance")),
+      controls: edges(bar.querySelector(".reading-controls")),
+      text: edges(document.querySelector(".essay .prose")),
+    };
+  });
+  assert.deepEqual(bounds.bar, bounds.viewport, "The sticky bar must cover wide media");
+  assert.deepEqual(bounds.progress, bounds.viewport, "Reading progress must reach both edges");
+  assert.deepEqual(bounds.controls, bounds.text, "Reading controls must align with the text");
+}
+
 try {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
@@ -53,10 +76,11 @@ try {
       await checkHidden(page);
       await page.goBack();
       await checkHidden(page);
+      await checkReaderBar(page);
       for (const path of ["/", "/posts/taste-and-optimism/", "/portfolio/", "/en/projects/xref/"]) {
         await checkKeyboard(page, path);
       }
-      console.log(`Skip links OK at ${width}px`);
+      console.log(`Skip links and reader bar OK at ${width}px`);
     }
   } finally {
     await browser.close();
